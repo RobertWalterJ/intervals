@@ -1,10 +1,10 @@
 /* Intervals service worker.
    Bump VERSION whenever the app shell changes (index.html, icons, this file), and keep APP_VERSION in index.html in step.
    A new VERSION makes a new shell cache; the old one is deleted on activate. */
-const VERSION = "1.2.1";
-const PRECACHE = ["./", "index.html", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "badge-96.png"];
+const VERSION = "1.3.0";
+const PRECACHE = ["./", "index.html", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "badge-96.png", "maplibre-gl.js", "maplibre-gl.css"];
 const FONTS = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap";
-const SHELL = "intervals-shell-" + VERSION, RUNTIME = "intervals-runtime";
+const SHELL = "intervals-shell-" + VERSION, RUNTIME = "intervals-runtime", TILES = "intervals-tiles", TILE_CAP = 300;
 
 self.addEventListener("install", (e) => {
   // Fonts are best effort: a failed stylesheet fetch must not block the install.
@@ -36,6 +36,12 @@ self.addEventListener("fetch", (e) => {
     // App shell: cache first, so the app opens with no signal. Navigations fall back to the cached index.html.
     e.respondWith(caches.open(SHELL).then((c) => c.match(req, { ignoreSearch: true }).then((hit) =>
       hit || fetch(req).catch(() => req.mode === "navigate" ? c.match("index.html") : Response.error()))));
+  } else if (url.hostname === "tiles.openfreemap.org") {
+    // Map tiles: network first, with a small capped copy so a route reopens offline. Never the shell cache.
+    e.respondWith(caches.open(TILES).then((c) => fetch(req).then((r) => {
+      if (r && r.ok) { c.put(req, r.clone()).then(() => c.keys()).then((ks) => Promise.all(ks.slice(0, Math.max(0, ks.length - TILE_CAP)).map((k) => c.delete(k)))).catch(() => {}); }
+      return r;
+    }).catch(() => c.match(req).then((hit) => hit || Response.error()))));
   } else if (/^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
     // Fonts: serve the cached copy, refresh it in the background.
     e.respondWith(caches.open(RUNTIME).then((c) => c.match(req).then((hit) => {

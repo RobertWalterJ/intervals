@@ -1,6 +1,6 @@
 # intervals
 
-Run and walk interval timer: presets, a workout builder, GPS or pace-based distance, voice cues and a session history.
+Run and walk interval timer: presets, a workout builder, GPS-only distance, voice cues, route maps with elevation gain and a session history.
 
 ## PWA identity rules (shared origin)
 

@@ -34,17 +34,17 @@ try{var t=JSON.parse(localStorage.getItem("intervals:settings")||"{}").theme;if(
   --rest:#8C98A4; --on-rest:#000000;
   --warm:#FFE100; --on-warm:#000000;
   --cool:#1F5BFF; --on-cool:#FFFFFF;
-  --f:"Archivo","Arial Narrow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --inv:0; --f:"Archivo","Arial Narrow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --shadow:0 -8px 32px rgba(0,0,0,.18);
   --nav-h:64px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   color-scheme:dark;
-  --bg:#000000; --surface:#111111; --sunk:#1A1A1A; --ink:#FFFFFF; --muted:#9B9B9B; --line:#272727; --stop:#FF5A6E;
+  --bg:#000000; --surface:#111111; --sunk:#1A1A1A; --ink:#FFFFFF; --muted:#9B9B9B; --line:#272727; --stop:#FF5A6E; --inv:1;
   --shadow:0 -8px 32px rgba(0,0,0,.7)}}
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#000000; --surface:#111111; --sunk:#1A1A1A; --ink:#FFFFFF; --muted:#9B9B9B; --line:#272727; --stop:#FF5A6E;
+  --bg:#000000; --surface:#111111; --sunk:#1A1A1A; --ink:#FFFFFF; --muted:#9B9B9B; --line:#272727; --stop:#FF5A6E; --inv:1;
   --shadow:0 -8px 32px rgba(0,0,0,.7)}
 :root[data-theme="light"]{color-scheme:light}
 
@@ -337,6 +337,53 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
 @media (prefers-reduced-motion:reduce){.shape.go i,.rpill.pulse i{animation:none!important}#pocket{transition:none}}
 @media (max-height:700px){.rb.big{width:76px;height:76px}.rb.sm{width:52px;height:52px}.rstrip{--sh:36px}.actname{font-size:3rem}.count{font-size:clamp(100px,30vw,160px)}#runLive{gap:8px}}
 @media (prefers-reduced-motion:reduce){.sheet,.scrim,.sw span,.sw span::after,.toast{transition:none!important}.pop,#rWipe.go{animation:none!important}}
+
+/* ---------- route map, profile, splits, sessions ---------- */
+#runFin>*{flex:none}
+#runFin>.mt{margin-top:auto}
+.mapcard{border-radius:24px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+.mapbox{position:relative;height:46vh;min-height:250px;background:var(--surface);overflow:hidden}
+.mapbox .rsvg{position:absolute;inset:0;width:100%;height:100%}
+.mapbox .mapgl{position:absolute;inset:0;opacity:0;transition:opacity .25s}
+.mapbox .mapgl.on{opacity:1}
+.mapbox .maplibregl-ctrl-attrib{background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--muted);font-family:var(--f);font-size:10px}
+.mapbox .maplibregl-ctrl-attrib a{color:var(--muted)}
+.mapbox .maplibregl-ctrl-attrib.maplibregl-compact{background:color-mix(in srgb,var(--bg) 78%,transparent)}
+.mapbox .maplibregl-ctrl-attrib-button{background-color:transparent;filter:invert(var(--inv))}
+.mapnote{position:absolute;left:14px;bottom:12px;font-size:.72rem;font-weight:800;font-stretch:70%;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.prof{padding:12px 14px 12px}
+.prof .ph2{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.prof .ph2 b{font-weight:900;font-stretch:62%;font-size:1.25rem;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+.prof svg{width:100%;height:90px;overflow:visible}
+.prof .pc{position:relative}
+.prof .pl{position:absolute;left:0;font-size:.72rem;font-weight:800;font-stretch:70%;letter-spacing:.04em;color:var(--ink);line-height:1}
+.prof .pn{font-size:.84rem;color:var(--muted);padding:6px 0 2px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px 20px;--ns:3.7rem}
+.splits{display:flex;flex-direction:column}
+.splits .sp{display:grid;grid-template-columns:14px 1fr auto auto;gap:12px;align-items:center;min-height:48px;border-top:1px solid var(--line)}
+.splits .sp:last-child{border-bottom:1px solid var(--line)}
+.splits .sp i{width:14px;height:14px;border-radius:50%;background:var(--act)}
+.splits .sp .n{font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:1.15rem;letter-spacing:.01em}
+.splits .sp .dd,.splits .sp .pp{font-weight:800;font-stretch:70%;font-size:1.1rem;font-variant-numeric:tabular-nums;text-align:right}
+.splits .sp .pp{min-width:84px}
+.splits .sp .pp small{font-size:.7rem;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-left:3px}
+.warnline{display:flex;gap:8px;align-items:flex-start;font-size:.88rem;color:var(--muted)}
+#sSession{z-index:75;height:calc(100% - env(safe-area-inset-top,0px) - 12px);max-height:none}
+#sSession .sh-body>*{flex:none}
+#sSession .sh-head h2{font-size:2.3rem}
+.glist .srow:has(+ .srow[hidden]){border-bottom:0}
+#sSession .sh-head .eyebrow{margin-bottom:2px}
+.hbtn{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:2px 14px;padding:12px 0;align-items:center;min-height:84px}
+.hbtn .th{grid-row:1/3;width:60px;height:60px;border-radius:14px;background:var(--surface);display:grid;place-items:center;color:var(--muted)}
+.hbtn .th svg{width:100%;height:100%;padding:7px}
+.hbtn .th svg.dot{width:20px;height:20px;padding:0}
+.hbtn b{font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:1.3rem;letter-spacing:-.005em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.05}
+.hbtn .d{font-size:.84rem;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbtn .r{font-weight:800;font-stretch:62%;font-size:1.3rem;font-variant-numeric:tabular-nums;text-align:right;line-height:1.05}
+.hbtn .r2{font-weight:700;font-stretch:70%;font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;letter-spacing:.02em}
+.hbtn .tags{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.wk .stats.g4{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;--ns:3rem}
+.est{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-stretch:70%}
 </style>
 </head>
 <body>
@@ -371,17 +418,21 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
   <section class="screen page" id="s-settings" aria-label="Settings" hidden>
     <div class="page-inner">
       <header><div class="eyebrow">Make it yours</div><h1 class="title">Settings</h1></header>
-      <div class="group"><h2 class="lbl">Pace per kilometre</h2>
+      <div class="group"><h2 class="lbl">Plan estimates</h2>
         <div class="glist">
-          <div class="srow"><div class="tx"><b>Run pace</b></div><div id="paceRun"></div></div>
-          <div class="srow"><div class="tx"><b>Walk pace</b></div><div id="paceWalk"></div></div>
-        </div></div>
+          <div class="srow"><div class="tx"><b>Run pace</b><span>Per kilometre</span></div><div id="paceRun"></div></div>
+          <div class="srow"><div class="tx"><b>Walk pace</b><span>Per kilometre</span></div><div id="paceWalk"></div></div>
+        </div>
+        <p class="muted small" style="margin-top:8px">Only used for the totals marked Est. on workout cards. Your real distance always comes from GPS.</p></div>
       <div class="group"><h2 class="lbl">Sounds</h2>
         <div class="glist">
           <div class="srow"><div class="tx"><b>Sounds</b><span>Movement tags and countdown ticks</span></div><label class="sw"><input type="checkbox" role="switch" id="tSound" aria-label="Sounds"><span></span></label></div>
           <div class="srow"><div class="tx"><b>Volume</b></div><input type="range" class="vol" id="vol" min="0.1" max="1" step="0.05" aria-label="Volume"></div>
           <div class="srow col"><div class="tx"><b>Voice</b><span>Spoken just after each tag</span></div>
             <div class="seg" id="voiceSeg" role="group" aria-label="Voice"><button type="button" data-v="off" aria-pressed="false">Off</button><button type="button" data-v="short" aria-pressed="false">Short</button><button type="button" data-v="full" aria-pressed="false">Full</button></div></div>
+          <div class="srow col"><div class="tx"><b>Your audio</b><span>Podcasts and audiobooks pause for each cue and resume. Music may dip instead.</span></div>
+            <div class="seg" id="audSeg" role="group" aria-label="Your audio"><button type="button" data-v="pause" aria-pressed="false">Pause for cues</button><button type="button" data-v="mix" aria-pressed="false">Mix over</button></div></div>
+          <div class="srow" id="rowLockCtl" hidden><div class="tx"><b>Lock-screen controls</b><span>Shows the workout on the lock screen. Pauses your other audio for the whole run.</span></div><label class="sw"><input type="checkbox" role="switch" id="tLockCtl" aria-label="Lock-screen controls"><span></span></label></div>
         </div>
         <h2 class="lbl" style="margin:16px 0 8px">Sound lab</h2>
         <div class="lab" id="lab"></div></div>
@@ -389,6 +440,10 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
         <div class="glist">
           <div class="srow"><div class="tx"><b>Countdown ticks</b><span>Last three seconds of a step</span></div><label class="sw"><input type="checkbox" role="switch" id="tCd" aria-label="Countdown ticks"><span></span></label></div>
           <div class="srow"><div class="tx"><b>Vibration</b><span>Not on every phone or browser</span></div><label class="sw"><input type="checkbox" role="switch" id="tVib" aria-label="Vibration"><span></span></label></div>
+        </div></div>
+      <div class="group"><h2 class="lbl">Route</h2>
+        <div class="glist">
+          <div class="srow"><div class="tx"><b>Record route</b><span>Saves a map, distance and climb with every session. Asks for location at Start.</span></div><label class="sw"><input type="checkbox" role="switch" id="tRoute" aria-label="Record route"><span></span></label></div>
         </div></div>
       <div class="group"><h2 class="lbl">Screen off</h2>
         <div class="glist">
@@ -404,7 +459,7 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
       <div class="group"><h2 class="lbl">App</h2>
         <div class="glist">
           <button class="srow" id="rowInstall" type="button" hidden><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></span><span class="tx" style="flex:1"><b>Install app</b><span id="rowInstallSub">Open it from your home screen</span></span></button>
-          <button class="srow" id="rowClear" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span><span class="tx" style="flex:1"><b>Clear history</b><span>Removes every logged session</span></span></button>
+          <button class="srow" id="rowClear" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span><span class="tx" style="flex:1"><b>Clear history</b><span>Removes every logged session and route</span></span></button>
         </div></div>
       <div class="about">
         <h2 class="lbl">About</h2>
@@ -430,7 +485,7 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
       <div class="stats" id="dStats" style="--ns:3rem"></div>
       <div id="dStrip" style="--sh:64px"></div>
       <div class="rail" id="dRail"></div>
-      <p class="muted small">Distance is estimated from your paces in Settings.</p>
+      <p class="muted small">Est. distance uses the paces in Settings. Your real distance comes from GPS.</p>
     </div>
     <div class="sh-foot"><button class="btn primary full tall" id="dStart" type="button" style="min-height:56px;font-size:1.3rem">Start</button><div class="row" id="dActs"></div></div>
   </div>
@@ -481,7 +536,7 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
       </div>
       <div class="rnext" id="rNext"></div>
       <div class="stripwrap rstrip" id="rStrip"><div class="ph" id="rPh" style="left:0"></div></div>
-      <div class="rstats"><div><span class="v" id="rEl">0:00</span><span class="k">Elapsed</span></div><div><span class="v" id="rRem">0:00</span><span class="k">Remaining</span></div></div>
+      <div class="rstats"><div><span class="v" id="rEl">0:00</span><span class="k">Elapsed</span></div><div><span class="v" id="rRem">0:00</span><span class="k" id="rRemK">Remaining</span></div></div>
       <div class="rctl">
         <button class="rb sm" id="cPrev" type="button" aria-label="Previous step"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.5v14H6zM20 5.5v13a1 1 0 0 1-1.6.8L9.6 12.8a1 1 0 0 1 0-1.6l8.8-6.5a1 1 0 0 1 1.6.8z"/></svg></button>
         <button class="rb big" id="cPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
@@ -500,12 +555,19 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
     </div>
     <div id="runFin" hidden>
       <div><div class="eyebrow" id="fEyebrow">Workout complete</div><h1 class="ft" id="fTitle" style="margin-top:6px">Done</h1><div class="lbl" id="fName" style="margin-top:10px;color:var(--ink)"></div></div>
-      <div class="stats" id="fStats"></div>
-      <div id="fStrip"></div>
+      <div id="fBody" style="display:flex;flex-direction:column;gap:22px"></div>
       <div><div class="saved" id="fSaved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Saved to History</div>
       <p class="muted small" id="fNote" style="margin-top:6px"></p></div>
-      <button class="btn primary full tall" id="fDone" type="button" style="margin-top:auto">Done</button>
+      <button class="btn primary full tall mt" id="fDone" type="button">Done</button>
     </div>
+  </div>
+
+  <!-- session sheet (opened from History) -->
+  <div class="sheet" id="sSession" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+    <div class="grab"></div>
+    <div class="sh-head"><div style="min-width:0"><div class="eyebrow" id="sDate"></div><h2 id="sTitle"></h2></div><button class="sq" type="button" id="sClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sh-body" id="sBody"></div>
+    <div class="sh-foot"><div class="row" id="sActs"></div></div>
   </div>
 
   <div id="conf" hidden role="alertdialog" aria-modal="true" aria-labelledby="confMsg">
@@ -517,7 +579,7 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.2.1'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.3.0'; /* keep in step with VERSION in sw.js */
 const $ = id => document.getElementById(id);
 const h = (tag, a = {}, kids = []) => {
   const e = document.createElement(tag);
@@ -555,7 +617,7 @@ const PRESETS = [
   { id: 'p4', name: 'Pyramid', preset: true, items: [st('Warm-up','time',300), st('Run','time',60), st('Walk','time',60), st('Run','time',120), st('Walk','time',60), st('Run','time',180), st('Walk','time',90), st('Run','time',120), st('Walk','time',60), st('Run','time',60), st('Cool-down','time',300)] }
 ];
 let user = [], hist = [], selId = 'p1';
-const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, volume: 0.9, vib: true, cd: true, theme: 'system', screenOff: true, alerts: false, distPocket: true };
+const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, volume: 0.9, vib: true, cd: true, theme: 'system', screenOff: true, alerts: false, distPocket: true, audioMode: 'pause', lockCtl: false, route: true };
 (() => {
   const u = S.get('workouts'); if (Array.isArray(u)) user = u;
   const hh = S.get('history'); if (Array.isArray(hh)) hist = hh;
@@ -563,6 +625,7 @@ const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, vol
     if (typeof s.voice === 'boolean') settings.voice = s.voice ? 'short' : 'off';
     if (s.beep === false && !('sound' in s)) settings.sound = false;
     if (!['off', 'short', 'full'].includes(settings.voice)) settings.voice = 'short';
+    if (!['pause', 'mix'].includes(settings.audioMode)) settings.audioMode = 'pause';
     settings.volume = Math.min(1, Math.max(0, +settings.volume || 0.9)); }
   const sel = S.get('sel'); if (sel) selId = sel;
 })();
@@ -592,6 +655,8 @@ function stat(value, unit, label) {
 }
 const timeStat = (sec, label) => stat(fmtHM(sec), '', label || 'Time');
 const distStat = (m, label) => { const p = distParts(m); return stat(p[0], p[1], label || 'Distance'); };
+const km2 = m => m >= 1000 ? [(m / 1000).toFixed(2), 'km'] : [String(Math.round(m)), 'm'];
+const paceTxt = (sec, m) => m >= 50 && sec > 0 ? fmt(Math.round(sec / (m / 1000))) : '\u2013';
 /* width = duration, height = intensity, bottom aligned */
 function strip(flat, ink) {
   const e = h('div', { class: 'strip' + (ink ? ' ink' : ''), 'aria-hidden': 'true' });
@@ -656,40 +721,41 @@ function renderWorkouts() {
   $('today').textContent = new Date().toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' });
   const w = cur(), ct = totals(w.items);
   $('heroName').textContent = w.name; $('heroSum').textContent = summary(w.items);
-  const hs = $('heroStats'); hs.textContent = ''; hs.append(timeStat(ct.t, 'Total time'), distStat(ct.d));
+  const hs = $('heroStats'); hs.textContent = ''; hs.append(timeStat(ct.t, 'Total time'), distStat(ct.d, 'Est. distance'));
   $('heroStrip').replaceChildren(strip(ct.f));
   const l = $('wlist'); l.textContent = '';
   all().forEach(x => {
     const t = totals(x.items), dp = distParts(t.d);
     l.append(h('button', { class: 'wrow', type: 'button', 'aria-pressed': String(x.id === selId), onclick: () => openDetail(x.id) }, [
       h('b', { text: x.name }),
-      h('div', { class: 'r' }, [fmtHM(t.t), h('span', { text: dp[0] + ' ' + dp[1] })]),
+      h('div', { class: 'r' }, [fmtHM(t.t), h('span', { text: 'Est. ' + dp[0] + ' ' + dp[1] })]),
       h('div', { class: 'sm', text: summary(x.items) }),
       strip(t.f)]));
   });
 }
 
 /* ---------- detail sheet ---------- */
-let sheetOpen = { sDetail: false, sBuild: false, sChoice: false };
+let sheetOpen = { sDetail: false, sBuild: false, sChoice: false, sSession: false };
 function showSheet(id) { $(id).classList.add('on'); sheetOpen[id] = true; $('scrim').classList.add('on'); }
-function hideSheet(id) { $(id).classList.remove('on'); sheetOpen[id] = false; if (!Object.values(sheetOpen).some(Boolean)) $('scrim').classList.remove('on'); }
+function hideSheet(id) { $(id).classList.remove('on'); sheetOpen[id] = false; if (id === 'sSession') sessionClosed(); if (!Object.values(sheetOpen).some(Boolean)) $('scrim').classList.remove('on'); }
 function openSheet(id) { if (sheetOpen[id]) return; showSheet(id); pushLayer(id, () => hideSheet(id)); }
 const closeTop = () => popLayersTo(layers.length - 1);
 $('scrim').addEventListener('click', closeTop);
 $('dClose').addEventListener('click', closeTop);
 $('bClose').addEventListener('click', closeTop);
 $('cClose').addEventListener('click', closeTop);
+$('sClose').addEventListener('click', closeTop);
 $('chPocket').addEventListener('click', () => { settings.distPocket = true; saveSettings(); startRun({ pocket: true }); });
 $('chNormal').addEventListener('click', () => startRun({ pocket: false }));
 
 let confirmDel = false;
-function openDetail(id) { selId = id; S.set('sel', id); confirmDel = false; renderWorkouts(); renderDetail(); openSheet('sDetail'); warmGps(); }
+function openDetail(id) { selId = id; S.set('sel', id); confirmDel = false; renderWorkouts(); renderDetail(); openSheet('sDetail'); warmGps(); idleWarm(); }
 $('heroMore').addEventListener('click', () => openDetail(selId));
 function railStep(s) { return h('div', { class: 'st a-' + AK[s.act] }, [h('span', { class: 'n', text: s.act }), h('span', { class: 'v', text: s.kind === 'time' ? fmt(s.val) : s.val + ' m' })]); }
 function renderDetail() {
   const w = cur(), t = totals(w.items);
   $('dTitle').textContent = w.name; $('dTag').hidden = !w.preset;
-  const ds = $('dStats'); ds.textContent = ''; ds.append(timeStat(t.t, 'Total time'), distStat(t.d), stat(String(t.n), '', 'Steps'));
+  const ds = $('dStats'); ds.textContent = ''; ds.append(timeStat(t.t, 'Total time'), distStat(t.d, 'Est. distance'), stat(String(t.n), '', 'Steps'));
   $('dStrip').replaceChildren(strip(t.f));
   const rail = $('dRail'); rail.textContent = '';
   w.items.forEach(it => {
@@ -792,7 +858,7 @@ function renderBuilder() {
 }
 const cleanItems = () => D.items.filter(it => it.type === 'step' || it.steps.length);
 function updTot() {
-  const t = totals(cleanItems()); const bs = $('bStats'); bs.textContent = ''; bs.append(timeStat(t.t, 'Total time'), distStat(t.d));
+  const t = totals(cleanItems()); const bs = $('bStats'); bs.textContent = ''; bs.append(timeStat(t.t, 'Total time'), distStat(t.d, 'Est. distance'));
   $('bStrip').replaceChildren(strip(t.f));
 }
 $('bAddStep').addEventListener('click', () => { D.items.push(st('Run', 'time', 60)); renderBuilder(); const b = $('bItems').parentNode; b.scrollTop = b.scrollHeight; });
@@ -809,36 +875,390 @@ $('bSave').addEventListener('click', () => {
   popLayersTo(0); renderWorkouts(); toast('Workout saved');
 });
 
+/* ---------- tracks: IndexedDB "intervals-db", store "tracks", key = session id ---------- */
+const memTr = new Map();
+const DB = (() => {
+  let p = null;
+  const open = () => p || (p = new Promise((res, rej) => { try {
+    const q = indexedDB.open('intervals-db', 1);
+    q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains('tracks')) q.result.createObjectStore('tracks'); };
+    q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); q.onblocked = () => rej(new Error('blocked'));
+  } catch (e) { rej(e); } }));
+  const run = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction('tracks', mode), r = fn(t.objectStore('tracks')); t.oncomplete = () => res(r ? r.result : undefined); t.onerror = t.onabort = () => rej(t.error); }));
+  return {
+    get: k => run('readonly', st => st.get(k)).then(v => v || memTr.get(k) || null, () => memTr.get(k) || null),
+    put: (k, v) => run('readwrite', st => st.put(v, k)).catch(() => { memTr.set(k, v); }),
+    del: k => { memTr.delete(k); return run('readwrite', st => st.delete(k)).catch(() => {}); },
+    clear: () => { memTr.clear(); return run('readwrite', st => st.clear()).catch(() => {}); }
+  };
+})();
+
+/* ---------- geometry ---------- */
+const hav = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2), q = x * x + Math.cos(a * r) * Math.cos(c * r) * y * y; return 12742000 * Math.asin(Math.sqrt(q)); };
+/* Douglas-Peucker on one run of points (iterative, so a long run cannot overflow the stack) */
+function dpKeep(xs, ys, a, b, tol, keep) {
+  const stack = [[a, b]]; keep[a] = 1; keep[b] = 1;
+  while (stack.length) {
+    const [i, j] = stack.pop(); let md = -1, mk = -1;
+    const dx = xs[j] - xs[i], dy = ys[j] - ys[i], L = dx * dx + dy * dy;
+    for (let k = i + 1; k < j; k++) {
+      let t = L ? ((xs[k] - xs[i]) * dx + (ys[k] - ys[i]) * dy) / L : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ex = xs[i] + t * dx - xs[k], ey = ys[i] + t * dy - ys[k], d = ex * ex + ey * ey;
+      if (d > md) { md = d; mk = k; }
+    }
+    if (mk > 0 && md > tol * tol) { keep[mk] = 1; stack.push([i, mk], [mk, j]); }
+  }
+}
+/* simplify without ever dropping a step boundary or a break: each run (one step, no break) is simplified on its own */
+function simplifyTrack(pts, brk, tol) {
+  const n = pts.length, bm = new Map(brk.map(b => [b[0], b[1]])), keep = new Uint8Array(n);
+  if (!n) return { pts: [], brk: [] };
+  const lat0 = pts[0][0], lon0 = pts[0][1], kx = 111320 * Math.cos(lat0 * Math.PI / 180), xs = new Float64Array(n), ys = new Float64Array(n);
+  for (let i = 0; i < n; i++) { xs[i] = (pts[i][1] - lon0) * kx; ys[i] = (pts[i][0] - lat0) * 110574; }
+  let a = 0;
+  for (let i = 1; i <= n; i++) if (i === n || bm.has(i) || pts[i][3] !== pts[i - 1][3]) { dpKeep(xs, ys, a, i - 1, tol, keep); a = i; }
+  const np = [], nb = [];
+  for (let i = 0; i < n; i++) if (keep[i]) { if (bm.has(i)) nb.push([np.length, bm.get(i)]); np.push(pts[i]); }
+  return { pts: np, brk: nb };
+}
+/* distance along the stored track at each point; a pause break adds nothing, a screen-off gap adds its straight line */
+function cumDist(pts, brk) {
+  const bm = new Map(brk.map(b => [b[0], b[1]])), d = [0];
+  for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + (bm.get(i) === 'p' ? 0 : hav(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1])));
+  return d;
+}
+/* a point every 25 m along the track (at most 2000), with the step it belongs to and the GPS altitude when there is one */
+function sampleTrack(rec) {
+  const P = rec.pts, n = P.length, out = { d: [], lat: [], lon: [], s: [], alt: [] };
+  if (!n) return out;
+  const cd = cumDist(P, rec.brk), tot = cd[n - 1], step = Math.max(25, tot / 1999), targets = [];
+  for (let t = 0; t < tot; t += step) targets.push(t); targets.push(tot);
+  let j = 0;
+  targets.forEach(t => {
+    while (j < n - 2 && cd[j + 1] < t) j++;
+    const a = P[j], b = P[Math.min(n - 1, j + 1)], L = cd[Math.min(n - 1, j + 1)] - cd[j], f = L > 0 ? Math.min(1, Math.max(0, (t - cd[j]) / L)) : 1;
+    out.d.push(t); out.lat.push(a[0] + (b[0] - a[0]) * f); out.lon.push(a[1] + (b[1] - a[1]) * f); out.s.push(f >= 0.5 ? b[3] : a[3]);
+    out.alt.push(a[4] != null && b[4] != null ? a[4] + (b[4] - a[4]) * f : a[4] != null ? a[4] : b[4]);
+  });
+  return out;
+}
+const median5 = a => a.map((_, i) => { const w = a.slice(Math.max(0, i - 2), i + 3).sort((x, y) => x - y); return w[w.length >> 1]; });
+const mean3 = a => a.map((_, i) => { let s = 0, c = 0; for (let k = Math.max(0, i - 1); k <= Math.min(a.length - 1, i + 1); k++) { s += a[k]; c++; } return s / c; });
+/* total climb: only rises that stand clear of the last turning point by `thr` metres count */
+function gainOf(e, thr) {
+  if (e.length < 2) return 0;
+  let pivot = e[0], ext = e[0], dir = 0, gain = 0;
+  for (let i = 1; i < e.length; i++) { const v = e[i];
+    if (dir === 0) { if (Math.abs(v - pivot) >= thr) { dir = v > pivot ? 1 : -1; ext = v; } }
+    else if (dir === 1) { if (v > ext) ext = v; else if (ext - v >= thr) { gain += ext - pivot; pivot = ext; dir = -1; ext = v; } }
+    else { if (v < ext) ext = v; else if (v - ext >= thr) { pivot = ext; dir = 1; ext = v; } } }
+  if (dir === 1) gain += ext - pivot;
+  return gain;
+}
+async function fetchElev(sam) {
+  const out = [], n = sam.lat.length;
+  for (let i = 0; i < n; i += 100) {
+    const la = sam.lat.slice(i, i + 100).map(v => v.toFixed(5)).join(','), lo = sam.lon.slice(i, i + 100).map(v => v.toFixed(5)).join(',');
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
+    let r; try { r = await fetch('https://api.open-meteo.com/v1/elevation?latitude=' + la + '&longitude=' + lo, { signal: ctl.signal }); } finally { clearTimeout(to); }
+    if (!r.ok) throw new Error('elevation ' + r.status);
+    const j = await r.json();
+    if (!j || !Array.isArray(j.elevation) || j.elevation.length !== Math.min(100, n - i) || j.elevation.some(v => typeof v !== 'number')) throw new Error('elevation shape');
+    for (const v of j.elevation) out.push(v);
+  }
+  return out;
+}
+/* ground elevation (DEM) when online, GPS altitude otherwise; the result is saved on the track */
+const elevJobs = new Map();
+function elevate(rec) {
+  if (elevJobs.has(rec.id)) return elevJobs.get(rec.id);
+  const job = (async () => {
+    const sam = sampleTrack(rec); let src = 'dem', e = null, thr = 2;
+    if (navigator.onLine !== false && sam.d.length > 1) { try { e = await fetchElev(sam); } catch (x) { e = null; } }
+    if (e) e = mean3(median5(e));
+    else {
+      src = 'gps'; thr = 5;
+      const have = sam.alt.filter(v => v != null).length;
+      if (sam.d.length > 1 && have >= Math.max(2, sam.alt.length * 0.6)) { let last = sam.alt.find(v => v != null); e = mean3(median5(sam.alt.map(v => v == null ? last : (last = v)))); }
+      else src = 'none';
+    }
+    rec.elev = e ? { src, d: sam.d.map(Math.round), e: e.map(v => +v.toFixed(1)), s: sam.s, gain: Math.round(gainOf(e, thr)), min: Math.round(Math.min.apply(null, e)), max: Math.round(Math.max.apply(null, e)) } : { src: 'none' };
+    await DB.put(rec.id, rec);
+    const he = hist.find(x => x.trackId === rec.id);
+    if (he) { he.gain = rec.elev.src === 'none' ? null : rec.elev.gain; S.set('history', hist); }
+    return rec;
+  })().finally(() => elevJobs.delete(rec.id));
+  elevJobs.set(rec.id, job); return job;
+}
+
+/* ---------- building a track from a finished run ---------- */
+function thumbOf(rec) {
+  let sm = { pts: rec.pts, brk: rec.brk }, tol = 4;
+  while (sm.pts.length > 48 && tol < 4000) { sm = simplifyTrack(rec.pts, rec.brk, tol); tol *= 1.7; }
+  const P = sm.pts; if (P.length < 2) return null;
+  let la0 = 1e9, la1 = -1e9, lo0 = 1e9, lo1 = -1e9; P.forEach(p => { la0 = Math.min(la0, p[0]); la1 = Math.max(la1, p[0]); lo0 = Math.min(lo0, p[1]); lo1 = Math.max(lo1, p[1]); });
+  const kx = Math.cos((la0 + la1) / 2 * Math.PI / 180), W = (lo1 - lo0) * kx, Hh = la1 - la0, sc = 86 / Math.max(W, Hh, 1e-9), ox = (100 - W * sc) / 2, oy = (100 - Hh * sc) / 2;
+  const bm = new Map(sm.brk.map(b => [b[0], 1]));
+  return P.map((p, i) => [Math.round(ox + (p[1] - lo0) * kx * sc), Math.round(oy + (la1 - p[0]) * sc), Math.max(0, ACTS.findIndex(a => a[1] === rec.acts[p[3]])), bm.has(i) ? 1 : 0]);
+}
+function buildTrack(r, id, dur) {
+  if (!r.rec || r.trk.length < 2) return null;
+  const sm = simplifyTrack(r.trk, r.brk, 2.5), bm = new Map(r.brk.map(b => [b[0], 1])); let mv = 0;
+  for (let i = 1; i < r.trk.length; i++) { if (bm.has(i)) continue; const a = r.trk[i - 1], b = r.trk[i], dt = (b[2] - a[2]) / 1000; if (dt > 0 && hav(a[0], a[1], b[0], b[1]) / dt >= 0.5) mv += dt; }
+  return { id, v: 1, name: r.w.name, t0: r.t0, dur, mov: Math.min(dur, Math.round(mv)) || dur, dist: Math.round(r.gpsTot), gaps: r.gaps,
+    acts: r.seq.map(s => AK[s.act]),
+    pts: sm.pts.map(p => [+p[0].toFixed(6), +p[1].toFixed(6), p[2], p[3], p[4] == null ? null : +p[4].toFixed(1), Math.round(p[5])]), brk: sm.brk,
+    splits: r.log.filter(x => RUNLIKE[x.a] && (x.ms > 3000 || x.d > 10)).slice(0, 150).map(x => [x.a, Math.round(x.d), Math.round(x.ms / 1000)]), elev: null };
+}
+
+/* ---------- route drawing: SVG (fallback and thumbnails) and the MapLibre map ---------- */
+const actColor = k => { try { return getComputedStyle(document.documentElement).getPropertyValue('--' + k).trim() || '#FF4B1F'; } catch (e) { return '#FF4B1F'; } };
+/* one line per step, joined to the next step's line; screen-off gaps are kept apart */
+function routeGeo(rec) {
+  const P = rec.pts, bm = new Map(rec.brk.map(b => [b[0], b[1]])), feats = [], gaps = []; let run = null;
+  for (let i = 0; i < P.length; i++) {
+    const p = [P[i][1], P[i][0]], k = bm.get(i), si = P[i][3];
+    if (k && i > 0) { if (run) { feats.push(run); run = null; } if (k === 'g') gaps.push([[P[i - 1][1], P[i - 1][0]], p]); }
+    if (!run || run.si !== si) { const prev = run ? run.c[run.c.length - 1] : null; if (run) feats.push(run); run = { si, key: rec.acts[si] || 'run', c: prev ? [prev] : [] }; }
+    run.c.push(p);
+  }
+  if (run) feats.push(run);
+  return { feats: feats.filter(f => f.c.length > 1), gaps };
+}
+function routeBounds(rec) { let w = 1e9, s = 1e9, e = -1e9, n = -1e9; rec.pts.forEach(p => { w = Math.min(w, p[1]); e = Math.max(e, p[1]); s = Math.min(s, p[0]); n = Math.max(n, p[0]); }); return [[w, s], [e, n]]; }
+function routeSvg(rec) {
+  const [[lo0, la0], [lo1, la1]] = routeBounds(rec), kx = Math.cos((la0 + la1) / 2 * Math.PI / 180), W = Math.max((lo1 - lo0) * kx, 1e-7), Hh = Math.max(la1 - la0, 1e-7), sc = 1000 / Math.max(W, Hh, 1e-7), pad = 90;
+  const X = lon => (pad + (lon - lo0) * kx * sc).toFixed(1), Y = lat => (pad + (la1 - lat) * sc).toFixed(1), g = routeGeo(rec);
+  const d = c => c.map((q, i) => (i ? 'L' : 'M') + X(q[0]) + ' ' + Y(q[1])).join('');
+  const P = rec.pts, a = P[0], z = P[P.length - 1], ne = 'vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+  const dot = (p, ring, fill) => '<path d="M' + X(p[1]) + ' ' + Y(p[0]) + 'h0" stroke="' + ring + '" stroke-width="17" ' + ne + '/><path d="M' + X(p[1]) + ' ' + Y(p[0]) + 'h0" stroke="' + fill + '" stroke-width="9" ' + ne + '/>';
+  const html = '<svg class="rsvg" viewBox="0 0 ' + (W * sc + pad * 2).toFixed(0) + ' ' + (Hh * sc + pad * 2).toFixed(0) + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Route">'
+    + g.gaps.map(c => '<path d="' + d(c) + '" stroke="#8C98A4" stroke-width="3" stroke-dasharray="6 6" ' + ne + '/>').join('')
+    + g.feats.map(f => '<path d="' + d(f.c) + '" stroke="#0A0A0A" stroke-opacity=".9" stroke-width="9" ' + ne + '/>').join('')
+    + g.feats.map(f => '<path d="' + d(f.c) + '" stroke="' + actColor(f.key) + '" stroke-width="5" ' + ne + '/>').join('')
+    + dot(a, '#000', '#fff') + dot(z, '#fff', '#000') + '</svg>';
+  const w = document.createElement('div'); w.innerHTML = html; return w.firstChild;
+}
+function thumbSvg(th) {
+  const casing = [], col = []; let cur = null;
+  th.forEach((p, i) => {
+    if (i === 0 || p[3]) { cur = null; return; }
+    const q = th[i - 1], key = ACTS[p[2]] ? ACTS[p[2]][1] : 'run', seg = 'M' + q[0] + ' ' + q[1] + 'L' + p[0] + ' ' + p[1];
+    casing.push(seg);
+    if (cur && cur.key === key) cur.d += 'L' + p[0] + ' ' + p[1]; else { cur = { key, d: seg }; col.push(cur); }
+  });
+  const a = th[0], z = th[th.length - 1], st = 'fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  const html = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="' + casing.join('') + '" stroke="var(--ink)" stroke-opacity=".9" stroke-width="9" ' + st + '/>'
+    + col.map(c => '<path d="' + c.d + '" stroke="var(--' + c.key + ')" stroke-width="5" ' + st + '/>').join('')
+    + '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="5" fill="#fff" stroke="#000" stroke-width="2.4"/><circle cx="' + z[0] + '" cy="' + z[1] + '" r="5" fill="#000" stroke="#fff" stroke-width="2.4"/></svg>';
+  const w = document.createElement('div'); w.innerHTML = html; return w.firstChild;
+}
+/* the base map is our own label-free style over OpenFreeMap vector tiles (OpenMapTiles layer names) */
+const MP = {
+  light: { bg: '#F4F4F4', cover: '#ECECEC', park: '#E4E4E4', water: '#D2D2D2', bldg: '#EAEAEA', minor: '#FFFFFF', major: '#FFFFFF', casing: '#D6D6D6' },
+  dark: { bg: '#000000', cover: '#0B0B0B', park: '#101010', water: '#1F1F1F', bldg: '#0E0E0E', minor: '#262626', major: '#454545', casing: '#000000' }
+};
+const isDark = () => settings.theme === 'dark' || (settings.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+function mapStyle() {
+  const P = MP[isDark() ? 'dark' : 'light'], cls = a => ['match', ['get', 'class'], a, true, false], z = (a, b, c, d) => ['interpolate', ['exponential', 1.4], ['zoom'], a, b, c, d];
+  const road = (id, filt, color, w, extra) => Object.assign({ id, type: 'line', source: 'ofm', 'source-layer': 'transportation', filter: filt, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': color, 'line-width': w } }, extra || {});
+  const MAJ = ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'], MIN = ['minor', 'service', 'track', 'path', 'pedestrian'];
+  return { version: 8, sources: { ofm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } }, layers: [
+    { id: 'bg', type: 'background', paint: { 'background-color': P.bg } },
+    { id: 'cover', type: 'fill', source: 'ofm', 'source-layer': 'landcover', paint: { 'fill-color': P.cover } },
+    { id: 'park', type: 'fill', source: 'ofm', 'source-layer': 'park', paint: { 'fill-color': P.park } },
+    { id: 'water', type: 'fill', source: 'ofm', 'source-layer': 'water', paint: { 'fill-color': P.water } },
+    { id: 'waterway', type: 'line', source: 'ofm', 'source-layer': 'waterway', paint: { 'line-color': P.water, 'line-width': z(8, 0.4, 16, 3) } },
+    { id: 'bldg', type: 'fill', source: 'ofm', 'source-layer': 'building', minzoom: 14, paint: { 'fill-color': P.bldg, 'fill-opacity': 0.8 } },
+    road('rd-minor', cls(MIN), P.minor, z(12, 0.4, 17, 3.2), { minzoom: 12 }),
+    road('rd-case', cls(MAJ), P.casing, z(7, 1, 17, 11), { minzoom: 7 }),
+    road('rd-major', cls(MAJ), P.major, z(7, 0.5, 17, 8), { minzoom: 7 })
+  ] };
+}
+const MAPL = { p: null };
+function loadMapLib() {
+  if (window.maplibregl) return Promise.resolve(window.maplibregl);
+  if (MAPL.p) return MAPL.p;
+  MAPL.p = new Promise((res, rej) => {
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'maplibre-gl.css';
+    const css = new Promise(r => { l.onload = l.onerror = r; }); document.head.append(l);
+    const sc = document.createElement('script'); sc.src = 'maplibre-gl.js';
+    sc.onload = () => css.then(() => window.maplibregl ? res(window.maplibregl) : rej(new Error('maplibre missing')));
+    sc.onerror = () => { MAPL.p = null; rej(new Error('maplibre did not load')); };
+    document.head.append(sc);
+  });
+  return MAPL.p;
+}
+function addRoute(map, rec) {
+  const g = routeGeo(rec), P = rec.pts, pt = (p, t) => ({ type: 'Feature', properties: { t }, geometry: { type: 'Point', coordinates: [p[1], p[0]] } });
+  map.addSource('gaps', { type: 'geojson', data: { type: 'FeatureCollection', features: g.gaps.map(c => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: c } })) } });
+  map.addSource('route', { type: 'geojson', data: { type: 'FeatureCollection', features: g.feats.map(f => ({ type: 'Feature', properties: { c: actColor(f.key) }, geometry: { type: 'LineString', coordinates: f.c } })) } });
+  map.addSource('ends', { type: 'geojson', data: { type: 'FeatureCollection', features: [pt(P[0], 's'), pt(P[P.length - 1], 'f')] } });
+  const ln = { 'line-cap': 'round', 'line-join': 'round' };
+  map.addLayer({ id: 'gap', type: 'line', source: 'gaps', layout: { 'line-cap': 'butt' }, paint: { 'line-color': '#8C98A4', 'line-width': 3, 'line-dasharray': [2, 2] } });
+  map.addLayer({ id: 'route-case', type: 'line', source: 'route', layout: ln, paint: { 'line-color': '#0A0A0A', 'line-opacity': 0.9, 'line-width': 9 } });
+  map.addLayer({ id: 'route', type: 'line', source: 'route', layout: ln, paint: { 'line-color': ['get', 'c'], 'line-width': 5 } });
+  map.addLayer({ id: 'end-s', type: 'circle', source: 'ends', filter: ['==', ['get', 't'], 's'], paint: { 'circle-radius': 6, 'circle-color': '#FFFFFF', 'circle-stroke-color': '#000000', 'circle-stroke-width': 3 } });
+  map.addLayer({ id: 'end-f', type: 'circle', source: 'ends', filter: ['==', ['get', 't'], 'f'], paint: { 'circle-radius': 6, 'circle-color': '#000000', 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 3 } });
+}
+/* the SVG drawing is always there; the live map fades in over it once its tiles have drawn, and is dropped if they fail */
+function buildMapBox(rec) {
+  const box = h('div', { class: 'mapbox' }); box.append(routeSvg(rec)); box.dataset.map = 'svg';
+  let map = null, dead = false;
+  const kill = () => { dead = true; try { if (map) map.remove(); } catch (e) {} map = null; };
+  if (navigator.onLine !== false) loadMapLib().then(ml => {
+    if (dead) return;
+    const el = h('div', { class: 'mapgl' }); box.append(el);
+    let shown = false, failed = false, tm = null;
+    const fail = () => { if (shown || failed) return; failed = true; clearTimeout(tm); try { if (map) map.remove(); } catch (e) {} map = null; el.remove(); };
+    try { map = new ml.Map({ container: el, style: mapStyle(), attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, touchPitch: false, fadeDuration: 0, renderWorldCopies: false, maxZoom: 18 }); } catch (e) { fail(); return; }
+    map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
+    map.on('error', ev => { if (!shown && !(ev && ev.error && ev.error.status === 404)) fail(); });
+    map.on('load', () => { try { const at = el.querySelector('.maplibregl-ctrl-attrib'); if (at) { at.classList.remove('maplibregl-compact-show'); at.removeAttribute('open'); } addRoute(map, rec); map.fitBounds(routeBounds(rec), { padding: 46, animate: false, maxZoom: 17 }); } catch (e) { fail(); } });
+    map.on('idle', () => { if (!shown && !failed && map && map.areTilesLoaded() && map.getLayer('route')) { shown = true; clearTimeout(tm); el.classList.add('on'); box.dataset.map = 'gl'; } });
+    tm = setTimeout(fail, 9000);
+    setTimeout(() => { try { if (map) map.resize(); } catch (e) {} }, 400);
+  }).catch(() => {});
+  return { el: box, kill };
+}
+
+/* ---------- elevation profile and splits ---------- */
+function profileEl(rec) {
+  const wrap = h('div', { class: 'prof' }), E = rec.elev;
+  if (!E || E.src === 'none') {
+    wrap.append(h('div', { class: 'ph2' }, [h('span', { class: 'lbl', text: 'Elevation' })]),
+      h('p', { class: 'pn', text: E ? 'Elevation needs a connection. It is added when you open this session online.' : 'Working out elevation…' })); return wrap;
+  }
+  const n = E.e.length, tot = Math.max(1, E.d[n - 1]), lo = E.min, hi = E.max, range = Math.max(hi - lo, 10), base = lo - (range - (hi - lo)) / 2;
+  const X = i => (E.d[i] / tot * 360).toFixed(1), Y = v => (76 - (v - base) / range * 66).toFixed(1);
+  let line = ''; for (let i = 0; i < n; i++) line += (i ? 'L' : 'M') + X(i) + ' ' + Y(E.e[i]);
+  let bands = '', a = 0;
+  for (let i = 1; i <= n; i++) if (i === n || E.s[i] !== E.s[a]) { const x0 = E.d[a] / tot * 360, x1 = (i === n ? tot : E.d[i]) / tot * 360; bands += '<rect x="' + x0.toFixed(1) + '" y="82" width="' + Math.max(0.6, x1 - x0).toFixed(1) + '" height="6" fill="var(--' + (rec.acts[E.s[a]] || 'run') + ')"/>'; a = i; }
+  const svg = '<svg viewBox="0 0 360 90" preserveAspectRatio="none" role="img" aria-label="Elevation profile"><path d="' + line + 'L360 76L0 76Z" fill="var(--line)"/><path d="' + line + '" fill="none" stroke="var(--ink)" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>' + bands + '</svg>';
+  const host = h('div', { class: 'pc' }); host.innerHTML = svg;
+  host.append(h('span', { class: 'pl', style: 'top:0', text: hi + ' m' }), h('span', { class: 'pl', style: 'bottom:15px', text: lo + ' m' }));
+  wrap.append(h('div', { class: 'ph2' }, [h('span', { class: 'lbl', text: 'Elevation' + (E.src === 'gps' ? ' (GPS altitude)' : '') }), h('b', { text: '+' + E.gain + ' m' })]), host);
+  return wrap;
+}
+function splitsEl(rec) {
+  const rows = rec.splits || []; if (!rows.length) return null;
+  const list = h('div', { class: 'splits' }), cnt = {};
+  rows.forEach(([act, d, t]) => { cnt[act] = (cnt[act] || 0) + 1;
+    list.append(h('div', { class: 'sp a-' + AK[act] }, [h('i'), h('span', { class: 'n', text: act + ' ' + cnt[act] }), h('span', { class: 'dd', text: d >= 50 ? fmtDist(d) : '\u2013' }), h('span', { class: 'pp' }, [paceTxt(t, d), h('small', { text: '/km' })])])); });
+  return h('div', {}, [h('h2', { class: 'lbl', text: 'Splits', style: 'margin-bottom:8px' }), list]);
+}
+function setStat(el, v, unit, label) {
+  const sv = el.querySelector('.sv'); sv.firstChild.textContent = v;
+  let su = sv.querySelector('.su'); if (unit) { if (!su) { su = h('span', { class: 'su' }); sv.append(su); } su.textContent = unit; } else if (su) su.remove();
+  if (label) el.querySelector('.k').textContent = label;
+}
+/* map + profile, the four numerals, splits: one view for the finish screen and the History sheet */
+function mountSession(host, e, rec, o) {
+  o = o || {}; const m = { dead: false, kills: [] }, els = []; let profHost = null;
+  if (rec && rec.pts.length > 1) {
+    const mb = buildMapBox(rec); m.kills.push(mb.kill); profHost = h('div');
+    els.push(h('div', { class: 'mapcard' }, [mb.el, profHost]));
+  }
+  const gainEl = stat('\u2013', '', 'Elevation gain'), dd = km2(e.dist), pt = paceTxt(e.mov || e.dur, e.dist);
+  els.push(h('div', { class: 'sgrid' }, [stat(e.measured ? dd[0] : '\u2013', e.measured ? dd[1] : '', 'Distance (GPS)'), timeStat(e.dur, 'Time'), gainEl, stat(pt, pt === '\u2013' ? '' : '/km', 'Avg pace')]));
+  if (o.strip) els.push(h('div', {}, [strip(o.strip)]));
+  const sp = rec && splitsEl(rec); if (sp) els.push(sp);
+  host.append.apply(host, els);
+  const paint = () => {
+    if (m.dead || !rec || !profHost) return;
+    profHost.replaceChildren(profileEl(rec));
+    const E = rec.elev, ok = E && E.src !== 'none';
+    setStat(gainEl, ok ? String(E.gain) : '\u2013', ok ? 'm' : '', E && E.src === 'gps' ? 'Gain (GPS altitude)' : 'Elevation gain');
+  };
+  m.paint = paint;
+  if (rec) { paint(); if (!rec.elev || (rec.elev.src !== 'dem' && navigator.onLine !== false)) elevate(rec).then(paint).catch(() => {}); }
+  m.kill = () => { m.dead = true; m.kills.forEach(k => k()); };
+  return m;
+}
+
+/* ---------- GPX export ---------- */
+const xesc = t => String(t).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
+function toGpx(e, rec) {
+  const cd = cumDist(rec.pts, rec.brk), bm = new Map(rec.brk.map(b => [b[0], b[1]])), E = rec.elev && rec.elev.src === 'dem' ? rec.elev : null;
+  const eleAt = (i) => { if (E) { const d = cd[i]; let lo = 0, hi = E.d.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (E.d[mid] <= d) lo = mid; else hi = mid; } const L = E.d[hi] - E.d[lo], f = L > 0 ? Math.min(1, Math.max(0, (d - E.d[lo]) / L)) : 0; return E.e[lo] + (E.e[hi] - E.e[lo]) * f; } return rec.pts[i][4]; };
+  let segs = '', open = false;
+  rec.pts.forEach((p, i) => {
+    if (i === 0 || bm.has(i)) { if (open) segs += '</trkseg>'; segs += '<trkseg>'; open = true; }
+    const el = eleAt(i);
+    segs += '<trkpt lat="' + p[0].toFixed(6) + '" lon="' + p[1].toFixed(6) + '">' + (el != null ? '<ele>' + (+el).toFixed(1) + '</ele>' : '') + '<time>' + new Date(rec.t0 + p[2]).toISOString() + '</time></trkpt>';
+  });
+  if (open) segs += '</trkseg>';
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Intervals" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>' + xesc(e.name) + '</name><time>' + new Date(rec.t0).toISOString() + '</time></metadata><trk><name>' + xesc(e.name) + '</name>' + segs + '</trk></gpx>\n';
+}
+const ymd = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function exportGpx() {
+  if (!SESS || !SESS.rec) return;
+  const blob = new Blob([toGpx(SESS.e, SESS.rec)], { type: 'application/gpx+xml' }), url = URL.createObjectURL(blob);
+  const a = h('a', { href: url, download: 'intervals-' + ymd(SESS.e.t0 || SESS.e.ts) + '.gpx' }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000); toast('GPX saved');
+}
+
 /* ---------- history tab ---------- */
 function weekStart(ts) { const d = new Date(ts); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
+const gDist = e => e.measured ? e.dist : 0; /* sessions logged before 1.3.0 with a pace estimate do not count */
 function renderHistory() {
   const box = $('hist'); box.textContent = '';
   /* this week: totals and a seven day chart */
-  const w0 = weekStart(Date.now()), days = [0, 0, 0, 0, 0, 0, 0]; let wDur = 0, wDist = 0, wN = 0;
-  hist.forEach(e => { if (e.ts >= w0) { wDur += e.dur; wDist += e.dist; wN++; const di = Math.min(6, Math.floor((e.ts - w0) / 864e5)); days[di] += e.dur; } });
+  const w0 = weekStart(Date.now()), days = [0, 0, 0, 0, 0, 0, 0]; let wDur = 0, wDist = 0, wGain = 0, wN = 0;
+  hist.forEach(e => { if (e.ts >= w0) { wDur += e.dur; wDist += gDist(e); wGain += e.gain || 0; wN++; const di = Math.min(6, Math.floor((e.ts - w0) / 864e5)); days[di] += e.dur; } });
   const todayI = (new Date().getDay() + 6) % 7, mx = Math.max.apply(null, days.concat([1]));
   const chart = h('div', { class: 'chart', role: 'img', 'aria-label': 'Minutes per day this week' }, days.map((v, i) =>
     h('div', { class: 'col' + (i === todayI ? ' today' : '') }, [h('div', { class: 'bar' + (v ? ' on' : ''), style: 'height:' + (v ? Math.max(6, v / mx * 100 * 0.78) : 0) + '%' }), h('span', { class: 'd', text: 'MTWTFSS'[i] })])));
-  const wk = h('div', { class: 'wk' }, [h('h2', { class: 'lbl', text: 'This week' }), h('div', { class: 'stats' }, [timeStat(wDur, 'Time'), distStat(wDist), stat(String(wN), '', wN === 1 ? 'Session' : 'Sessions')]), chart]);
+  const wk = h('div', { class: 'wk' }, [h('h2', { class: 'lbl', text: 'This week' }), h('div', { class: 'stats g4' }, [timeStat(wDur, 'Time'), distStat(wDist), stat(String(Math.round(wGain)), 'm', 'Elevation gain'), stat(String(wN), '', wN === 1 ? 'Session' : 'Sessions')]), chart]);
   box.append(wk);
-  if (!hist.length) { box.append(h('div', { class: 'empty' }, [h('div', { class: 'disp', text: 'No sessions yet' }), h('p', { text: 'Finish a workout, or end one early, and it will show up here with time, distance and whether the distance was measured or estimated.' })])); return; }
+  if (!hist.length) { box.append(h('div', { class: 'empty' }, [h('div', { class: 'disp', text: 'No sessions yet' }), h('p', { text: 'Finish a workout, or end one early, and it will show up here with its route, GPS distance and climb.' })])); return; }
   const groups = new Map();
   hist.slice().sort((a, b) => b.ts - a.ts).forEach(e => { const k = weekStart(e.ts); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); });
   groups.forEach((list, k) => {
-    const dur = list.reduce((a, e) => a + e.dur, 0), dist = list.reduce((a, e) => a + e.dist, 0);
+    const dur = list.reduce((a, e) => a + e.dur, 0), dist = list.reduce((a, e) => a + gDist(e), 0), gain = list.reduce((a, e) => a + (e.gain || 0), 0);
     const g = h('div', { class: 'group' }, [h('div', { class: 'week' }, [h('b', { class: 'lbl', text: 'Week of ' + new Date(k).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }) }),
-      h('span', { class: 'lbl', text: list.length + (list.length === 1 ? ' session' : ' sessions') + ' · ' + fmtHM(dur) + ' · ' + fmtDist(dist) })])]);
+      h('span', { class: 'lbl', text: list.length + (list.length === 1 ? ' session' : ' sessions') + ' · ' + fmtHM(dur) + ' · ' + fmtDist(dist) + (gain > 0 ? ' · +' + Math.round(gain) + ' m' : '') })])]);
     const hl = h('div', { class: 'hlist' }); g.append(hl);
     list.forEach(e => {
-      const d = new Date(e.ts);
-      hl.append(h('div', { class: 'hrow' }, [
-        h('b', { text: e.name }), h('span', { class: 'r', text: fmtHM(e.dur) }),
+      const d = new Date(e.ts), th = h('span', { class: 'th' });
+      if (e.th && e.th.length > 1) th.append(thumbSvg(e.th)); else th.innerHTML = '<svg class="dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3"/></svg>';
+      hl.append(h('button', { class: 'hbtn', type: 'button', 'data-id': e.id, 'aria-label': e.name + ', open session', onclick: () => openSession(e.id) }, [
+        th, h('b', { text: e.name }), h('span', { class: 'r', text: e.measured ? fmtDist(e.dist) : '\u2013' }),
         h('span', { class: 'd', text: d.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hour12: false }) }),
-        h('span', { class: 'r', text: fmtDist(e.dist) }),
-        h('div', { class: 'tags' }, [h('span', { class: 'tag ' + (e.measured ? 'ok' : ''), text: e.measured ? 'Measured' : 'Estimated' }), h('span', { class: 'tag ' + (e.completed ? '' : 'warn'), text: e.completed ? 'Completed' : 'Ended early' })])]));
+        h('span', { class: 'r2', text: fmtHM(e.dur) + (typeof e.gain === 'number' && e.gain > 0 ? ' · +' + e.gain + ' m' : '') }),
+        h('div', { class: 'tags' }, [h('span', { class: 'tag ' + (e.completed ? '' : 'warn'), text: e.completed ? 'Completed' : 'Ended early' })].concat(e.measured ? [] : [h('span', { class: 'tag', text: 'No GPS' })]))]));
     });
     box.append(g);
   });
+}
+
+/* ---------- session sheet ---------- */
+let SESS = null;
+function sessionClosed() { if (SESS && SESS.m) SESS.m.kill(); SESS = null; }
+async function openSession(id) {
+  const e = hist.find(x => x.id === id); if (!e) return;
+  const rec = e.trackId ? await DB.get(e.trackId) : null;
+  SESS = { e, rec, del: false, m: null };
+  const d = new Date(e.ts);
+  $('sDate').textContent = d.toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' }) + ', ' + d.toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hour12: false });
+  $('sTitle').textContent = e.name;
+  const body = $('sBody'); body.textContent = ''; body.scrollTop = 0;
+  SESS.m = mountSession(body, e, rec);
+  if (e.gaps) body.append(h('p', { class: 'warnline', text: 'GPS paused while the screen was off.' }));
+  paintActs(); openSheet('sSession');
+}
+function paintActs() {
+  const a = $('sActs'); a.textContent = '';
+  if (SESS.del) {
+    a.append(h('p', { style: 'width:100%;font-weight:700', text: 'Delete this session' + (SESS.rec ? ' and its route' : '') + '?' }),
+      h('button', { class: 'btn', type: 'button', text: 'Keep it', onclick: () => { SESS.del = false; paintActs(); } }),
+      h('button', { class: 'btn danger', type: 'button', id: 'sDelYes', text: 'Delete', onclick: () => {
+        const e = SESS.e; hist = hist.filter(x => x !== e); S.set('history', hist); if (e.trackId) DB.del(e.trackId);
+        closeTop(); renderHistory(); toast('Session deleted'); } }));
+    return;
+  }
+  if (SESS.rec) a.append(h('button', { class: 'btn', type: 'button', id: 'sGpx', text: 'Export GPX', onclick: exportGpx }));
+  a.append(h('button', { class: 'btn ghost', type: 'button', id: 'sDel', style: 'color:var(--stop)', text: 'Delete', onclick: () => { SESS.del = true; paintActs(); } }));
 }
 
 /* ---------- settings tab ---------- */
@@ -849,7 +1269,7 @@ function applyTheme() {
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', settings.theme === 'system' ? (m.media.includes('dark') ? '#000000' : '#FFFFFF') : (dark ? '#000000' : '#FFFFFF')));
 }
 let settingsBuilt = false;
-const TOG = [['tCd', 'cd'], ['tVib', 'vib'], ['tSound', 'sound'], ['tScreenOff', 'screenOff'], ['tDistPocket', 'distPocket']];
+const TOG = [['tCd', 'cd'], ['tVib', 'vib'], ['tSound', 'sound'], ['tScreenOff', 'screenOff'], ['tDistPocket', 'distPocket'], ['tRoute', 'route'], ['tLockCtl', 'lockCtl']];
 const LAB = [['run', 'Run'], ['sprint', 'Sprint'], ['jog', 'Jog'], ['walk', 'Walk'], ['rest', 'Rest'], ['warm', 'Warm-up'], ['cool', 'Cool-down'], ['finish', 'Finish'], ['cdUp', 'Countdown up'], ['cdDown', 'Countdown down'], ['half', 'Halfway'], ['lastOne', 'Last one']];
 let audH = null;
 function audition(name) { ensureAudio(); if (!AC || !CH) return; if (audH) killNodes(audH, true); try { audH = SND.demo(name, AC, CH.bus, AC.currentTime + 0.03); } catch (e) {} }
@@ -866,13 +1286,14 @@ function renderSettings() {
       try { Notification.requestPermission().then(p => { if (p === 'granted') { settings.alerts = true; saveSettings(); } else { off(); toast('Notifications are blocked for this app'); } }).catch(off); } catch (e) { off(); }
     });
     $('voiceSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings.voice = b.dataset.v; saveSettings(); renderSettings(); if (R) return; ensureAudio(); if (settings.voice !== 'off') speak(settings.voice === 'full' ? 'Run. One minute. Up next, walk.' : 'Run. One minute.'); }));
+    $('audSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings.audioMode = b.dataset.v; saveSettings(); renderSettings(); idleWarm(); }));
     const vol = $('vol');
     vol.addEventListener('input', () => { settings.volume = +vol.value; if (CH) CH.master.gain.value = settings.volume; saveSettings(); });
     vol.addEventListener('change', () => audition('run'));
     const lab = $('lab');
     LAB.forEach(([k, name]) => lab.append(h('button', { type: 'button', class: 'labb', 'data-k': k, onclick: () => audition(k) }, [(() => { const g = h('span', { class: 'gl' }); g.innerHTML = glyph(k); return g; })(), h('span', { text: name })])));
     $('themeSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings.theme = b.dataset.v; saveSettings(); applyTheme(); renderSettings(); }));
-    $('rowClear').addEventListener('click', () => ask('Clear all logged sessions?', 'Clear', 'Cancel', () => { hist = []; S.set('history', hist); toast('History cleared'); }));
+    $('rowClear').addEventListener('click', () => ask('Clear all logged sessions and their routes?', 'Clear', 'Cancel', () => { hist = []; S.set('history', hist); DB.clear(); toast('History cleared'); }));
     $('rowInstall').addEventListener('click', doInstall);
     $('ver').textContent = APP_VERSION;
   }
@@ -881,6 +1302,8 @@ function renderSettings() {
   $('vol').value = settings.volume;
   $('voiceSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === settings.voice)));
   $('themeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === settings.theme)));
+  $('audSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === settings.audioMode)));
+  $('rowLockCtl').hidden = settings.audioMode !== 'mix';
   renderInstall();
 }
 
@@ -1063,7 +1486,11 @@ function glyph(name) {
 const HAP = { run: [60, 60, 60, 60, 120], sprint: [40, 40, 40, 40, 40, 40, 160], jog: [80, 100, 80], walk: [250, 150, 250], rest: [600], warm: [100, 80, 160, 80, 240], cool: [240, 80, 160, 80, 100], finish: [80, 60, 80, 60, 400] };
 const HARD = { run: 1, sprint: 1, jog: 1 };
 
-/* ---------- audio runtime: one AudioContext, cues scheduled on its clock ---------- */
+/* ---------- audio runtime ----------
+   Pause for cues (default): every cue is rendered once into a short WAV and played as ONE short <audio> element
+   (under 4.8 s), so Android asks for transient audio focus and the runner's podcast pauses, or music dips, then resumes.
+   Web Audio only carries a quiet keep-alive bed, which never takes audio focus.
+   Mix over: cues play through Web Audio on a shared clock and other apps keep playing at full volume. */
 let AC = null, CH = null;
 function ensureAudio() {
   try {
@@ -1076,57 +1503,193 @@ const killNodes = (nodes, fade) => nodes.forEach((n, i) => {
   try { if (fade && i === 0 && n.gain && AC) { n.gain.cancelScheduledValues(AC.currentTime); n.gain.setValueAtTime(n.gain.value, AC.currentTime); n.gain.linearRampToValueAtTime(0, AC.currentTime + 0.05); }
     else { if (typeof n.stop === 'function') n.stop(); n.disconnect(); } } catch (e) {} });
 function playNow(fn, delay) { if (!AC || !CH || !settings.sound) return null; try { return fn(AC.currentTime + 0.01 + (delay || 0)); } catch (e) { return null; } }
+const pauseMode = () => settings.audioMode !== 'mix';
 
-/* scheduled cues: id -> { at (wall ms), kind, h (nodes), done } */
+/* ---- cue clips ---- */
+const CLIP_SR = 32000, CLIP_MAX = 4.7, CLIP_T = 0.02;
+const CDSET = { l: SND.CD.level, u: SND.CD.up, d: SND.CD.down };
+const CLIPS = new Map(), LIVE = new Set(), clipJobs = new Map();
+let clipQ = [], clipRun = false;
+/* key: tag:<countdown n|u|d|l>:<tag>:<last one 0|1>, half:h, half:s, near, d100, d50, pause, resume, step */
+function clipDef(key) {
+  const p = key.split(':');
+  if (p[0] === 'tag') {
+    const set = CDSET[p[1]] || null, off = CLIP_T + (set ? 3 : 0);
+    return { off, build: (c, d) => { if (set) set.forEach((f, i) => SND.tick(c, d, f, CLIP_T + i, 0.15)); SND.tag(p[2], c, d, off); if (p[3] === '1') SND.last(p[2], c, d, off + 0.4); } };
+  }
+  const one = fn => ({ off: CLIP_T, build: (c, d) => fn(c, d, CLIP_T) });
+  switch (p[0]) {
+    case 'half': return one((c, d, t) => SND.tick(c, d, SND.note(p[1] === 'h' ? 'D5' : 'A4'), t, 0.14));
+    case 'near': return one((c, d, t) => SND.dbl(c, d, SND.note('D5'), t, 0.12));
+    case 'd100': return one((c, d, t) => SND.tick(c, d, SND.note('D5'), t, 0.12));
+    case 'd50': return one((c, d, t) => SND.dbl(c, d, SND.note('A4'), t, 0.12));
+    case 'pause': return one((c, d, t) => SND.pauseS(c, d, t));
+    case 'resume': return one((c, d, t) => SND.resumeS(c, d, t));
+    case 'step': return one((c, d, t) => SND.tick(c, d, SND.note('E5'), t, 0.16));
+  }
+  return null;
+}
+function encodeWav(f32, sr) {
+  const n = f32.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-32768, Math.min(32767, Math.round(f32[i] * 32767))), true);
+  return buf;
+}
+async function renderClip(key) {
+  const def = clipDef(key); if (!def) throw new Error('no clip ' + key);
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, n = Math.round(CLIP_SR * CLIP_MAX), oc = new OC(1, n, CLIP_SR), ch = SND.chain(oc, 1);
+  def.build(oc, ch.bus);
+  const d = (await oc.startRendering()).getChannelData(0);
+  let last = n - 1; while (last > 0 && Math.abs(d[last]) < 0.0008) last--;
+  const len = Math.min(n, last + 1 + Math.round(CLIP_SR * 0.08)), fade = Math.round(CLIP_SR * (last + 1 >= n - 2 ? 0.3 : 0.06)), out = new Float32Array(len);
+  out.set(d.subarray(0, len)); for (let i = 0; i < fade && i < len; i++) out[len - 1 - i] *= i / fade;
+  const dur = len / CLIP_SR;
+  return { key, url: URL.createObjectURL(new Blob([encodeWav(out, CLIP_SR)], { type: 'audio/wav' })), dur, off: def.off, tail: Math.max(0, dur - def.off) };
+}
+function needClip(key, urgent) {
+  if (CLIPS.has(key)) return Promise.resolve(CLIPS.get(key));
+  let j = clipJobs.get(key);
+  if (!j) { j = {}; j.p = new Promise(r => { j.res = r; }); clipJobs.set(key, j); clipQ.push(key); }
+  if (urgent) { const i = clipQ.indexOf(key); if (i > 0) { clipQ.splice(i, 1); clipQ.unshift(key); } }
+  pumpClips(); return j.p;
+}
+async function pumpClips() {
+  if (clipRun) return; clipRun = true;
+  while (clipQ.length) {
+    const key = clipQ.shift(), j = clipJobs.get(key); let cl = null;
+    try { cl = await renderClip(key); CLIPS.set(key, cl); } catch (e) {}
+    clipJobs.delete(key); if (j) j.res(cl);
+    await new Promise(r => setTimeout(r, R ? 0 : 25));
+  }
+  clipRun = false;
+}
+/* countdown set that leads into the step after k: n none, l level, u up (easy to hard), d down */
+function cdOf(seq, k) {
+  const s = seq[k]; if (!settings.sound || !settings.cd || s.kind !== 'time' || s.val < 8) return null;
+  const hard = !!HARD[AK[s.act]], nx = seq[k + 1], nh = nx ? !!HARD[AK[nx.act]] : false;
+  return hard === nh && nx ? 'l' : (!hard && nh ? 'u' : 'd');
+}
+const isLastIn = (seq, k) => { const s = seq[k]; return !!(s.rep && s.rep.n > 1 && s.rep.i === s.rep.n && s.rj === 0); };
+const clipKey = (cd, key, last) => 'tag:' + cd + ':' + key + ':' + (last ? 1 : 0);
+/* render everything a workout will ask for, in the order it will ask, so nothing is made in a hurry */
+function warmClips(seq) {
+  if (!settings.sound || !pauseMode() || !(window.OfflineAudioContext || window.webkitOfflineAudioContext)) return;
+  const keys = [], later = [], add = (k, to) => { if (!CLIPS.has(k) && !clipJobs.has(k) && keys.indexOf(k) < 0 && later.indexOf(k) < 0) (to || keys).push(k); };
+  let anyTime = false, anyNear = false, anyDist = false;
+  seq.forEach((s, k) => {
+    const key = AK[s.act], last = isLastIn(seq, k), cd = k === 0 ? 'l' : (cdOf(seq, k - 1) || 'n');
+    add(clipKey(cd, key, last)); add(clipKey('n', key, last), later);
+    if (s.kind === 'time') { if (s.val >= 60) anyTime = true; if ((key === 'run' || key === 'sprint') && s.val > 45) anyNear = true; } else anyDist = true;
+  });
+  add(clipKey(cdOf(seq, seq.length - 1) || 'n', 'finish', false)); add(clipKey('n', 'finish', false), later);
+  if (anyTime) { add('half:h'); add('half:s'); } if (anyNear) add('near'); if (anyDist) { add('d100'); add('d50'); }
+  add('pause'); add('resume');
+  keys.concat(later).forEach(k => needClip(k, false));
+}
+let warmT = null;
+const idleWarm = () => { clearTimeout(warmT); warmT = setTimeout(() => { if (!R) warmClips(flatten(cur().items)); }, 1200); };
+
+const makeAudio = cl => { const a = new Audio(cl.url); a.preload = 'auto'; a.volume = settings.volume; return a; };
+function playClip(cl, e, seek) {
+  const a = (e && e.aud) || makeAudio(cl);
+  a.volume = settings.volume; if (seek > 0.03) { try { a.currentTime = Math.min(seek, Math.max(0, cl.dur - 0.05)); } catch (x) {} }
+  LIVE.add(a); a.addEventListener('ended', () => LIVE.delete(a), { once: true });
+  if (e) e.aud = a;
+  try { const p = a.play(); if (p && p.catch) p.catch(() => { LIVE.delete(a); if (e && e.fb) e.fb(); }); } catch (x) { LIVE.delete(a); if (e && e.fb) e.fb(); }
+}
+/* run fn at a wall-clock time, corrected against performance.now so a slow timer cannot drift */
+function atWall(ms, fn) {
+  const target = performance.now() + (ms - Date.now()), hd = { t: 0, x: false };
+  const loop = () => { if (hd.x) return; const rem = target - performance.now(); if (rem <= 3) { fn(); return; } hd.t = setTimeout(loop, rem > 60 ? rem - 40 : Math.max(1, rem - 2)); };
+  loop(); return hd;
+}
+/* a cue played right now (pause, resume, 100 m ticks, manual skip): a clip when it is ready, else Web Audio */
+function cueNow(key, web) {
+  if (!settings.sound) return;
+  if (pauseMode()) { const cl = CLIPS.get(key); if (cl) { playClip(cl, null, 0); return; } needClip(key, true); }
+  if (web) playNow(web);
+}
+function stopClips(fast) { LIVE.forEach(a => { try { if (fast) a.volume = 0; a.pause(); } catch (e) {} }); LIVE.clear(); }
+
+/* scheduled cues: id -> { at (wall ms), kind: audio | clip | speech, h (nodes), aud, tm, done } */
 const SCH = new Map();
-function cancelEntry(e) { if (e.h) killNodes(e.h, false); SCH.delete(e.id); }
+function cancelEntry(e) {
+  if (e.h) killNodes(e.h, false);
+  if (e.tm) { e.tm.x = true; clearTimeout(e.tm.t); }
+  if (e.aud) { try { e.aud.pause(); } catch (x) {} LIVE.delete(e.aud); }
+  SCH.delete(e.id);
+}
 function cancelPending(except) { const now = Date.now(); SCH.forEach(e => { if (e.done || (except && except.indexOf(e.id) >= 0)) return; if (e.at > now + 20) cancelEntry(e); }); }
-function fadeRinging() { const now = Date.now(); SCH.forEach(e => { if (e.kind === 'audio' && e.h && e.at <= now && now - e.at < 3000) killNodes(e.h, true); }); }
+function fadeRinging() { const now = Date.now(); SCH.forEach(e => { if (e.kind === 'audio' && e.h && e.at <= now && now - e.at < 3000) killNodes(e.h, true); }); stopClips(true); }
+/* pausing: stop whatever is playing, and forget a countdown that had not reached its tag so resume can re-arm it */
+function pauseCues() { const now = Date.now(); SCH.forEach(e => { if (e.kind === 'clip' && !e.pin && e.tagAt > now) cancelEntry(e); }); stopClips(true); }
 function schedule(c) {
-  const e = { id: c.id, at: c.at, kind: c.kind, pin: !!c.pin, done: false, h: null, text: c.text }; SCH.set(c.id, e);
+  const e = { id: c.id, at: c.at, kind: c.kind, pin: !!c.pin, done: false, h: null, text: c.text, tagAt: c.tagAt, fb: c.fb }; SCH.set(c.id, e);
   if (c.kind === 'audio') { if (!AC || !CH) { e.done = true; return e; } try { e.h = c.play(AC.currentTime + Math.max(0.005, (c.at - Date.now()) / 1000)); } catch (err) { e.done = true; } }
+  else if (c.kind === 'clip') {
+    e.key = c.key; e.lead = c.lead;
+    const cl = CLIPS.get(c.key); if (cl) e.aud = makeAudio(cl); else needClip(c.key, true);
+    e.tm = atWall(c.at, () => {
+      e.done = true; const k = CLIPS.get(e.key);
+      if (!k) { if (e.fb) e.fb(); return; }
+      playClip(k, e, Math.min(Math.max(0, Date.now() - e.at), e.lead) / 1000);
+    });
+  }
   return e;
 }
 const HOR = 6000;
-const isLastOne = k => { const s = R.seq[k]; return !!(s.rep && s.rep.n > 1 && s.rep.i === s.rep.n && s.rj === 0); };
-function stepCues(k, vis, at, pin) {
-  const s = R.seq[k], key = AK[s.act], id = k + '.' + vis + ':', out = [], last = isLastOne(k);
-  if (settings.sound) out.push({ id: id + 'tag', at, pin, kind: 'audio', play: w => { const n = SND.tag(key, AC, CH.bus, w); return last ? n.concat(SND.last(key, AC, CH.bus, w + 0.4)) : n; } });
-  const vt = voiceText(k); if (vt) out.push({ id: id + 'say', at: at + 900, pin, kind: 'speech', text: vt });
+const isLastOne = k => isLastIn(R.seq, k);
+/* the tag for step k as one clip: the countdown ticks (when there is one) lead straight into the movement tag */
+function tagClip(id, tagAt, cd, key, last, pin) {
+  const off = (cd === 'n' ? CLIP_T : CLIP_T + 3) * 1000, set = CDSET[cd];
+  return { id, at: tagAt - off, tagAt, kind: 'clip', key: clipKey(cd, key, last), lead: off, pin: !!pin,
+    fb: () => {   /* the clip was not ready: the same cues through Web Audio */
+      if (!AC || !CH || !settings.sound) return; const now = Date.now(), w = ms => AC.currentTime + Math.max(0.005, (ms - now) / 1000);
+      if (set) set.forEach((f, i) => { const t = tagAt - (3 - i) * 1000; if (t >= now - 150) SND.tick(AC, CH.bus, f, w(t), 0.15); });
+      if (tagAt >= now - 2000) { SND.tag(key, AC, CH.bus, w(tagAt)); if (last) SND.last(key, AC, CH.bus, w(tagAt) + 0.4); }
+    } };
+}
+function stepCues(k, vis, at, pin, cd) {
+  const s = R.seq[k], key = AK[s.act], id = k + '.' + vis + ':', out = [], last = isLastOne(k), clip = pauseMode();
+  if (settings.sound) {
+    if (clip) out.push(tagClip(id + 'tag', at, cd || 'n', key, last, pin));
+    else out.push({ id: id + 'tag', at, pin, kind: 'audio', play: w => { const n = SND.tag(key, AC, CH.bus, w); return last ? n.concat(SND.last(key, AC, CH.bus, w + 0.4)) : n; } });
+  }
+  const vt = voiceText(k);
+  if (vt) { let sa = at + 900; if (clip && settings.sound) { const cl = CLIPS.get(clipKey(cd || 'n', key, last)); sa = at + (cl ? cl.tail * 1000 + 40 : 1500); } out.push({ id: id + 'say', at: sa, pin, kind: 'speech', text: vt }); }
   return out;
 }
-/* where a step ends on the wall clock, or null when it cannot be known yet */
-function endWall(k, S, now) {
-  const s = R.seq[k];
-  if (s.kind === 'time') return S + s.val * 1000;
-  if (R.gps !== 'ok') return S + planSec(s) * 1000;
-  if (!R.estOn) return null;
-  const v = R.estV || 1000 / pace(s.act);
-  return k === R.idx ? now + Math.max(0, s.val - R.stepGps) / v * 1000 : S + s.val / v * 1000;
-}
+/* where a step ends on the wall clock; a distance step ends when GPS says so, so it has no end time */
+function endWall(k, S, now) { const s = R.seq[k]; return s.kind === 'time' ? S + s.val * 1000 : null; }
 function desired(now) {
-  const out = [], seq = R.seq; let S = now - (R.stepMs + (now - R.last)), k = R.idx, end = true;
+  const out = [], seq = R.seq, clip = pauseMode(); let S = now - (R.stepMs + (now - R.last)), k = R.idx, end = true, lead = null;
   for (; k < seq.length; k++) {
     if (S > now + HOR + 500) { end = false; break; }
     const s = seq[k], key = AK[s.act], vis = (R.vis[k] || 0) + (k > R.idx ? 1 : 0), id = k + '.' + vis + ':', E = endWall(k, S, now);
-    if (k > R.idx) stepCues(k, vis, S).forEach(c => out.push(c));
+    if (k > R.idx) stepCues(k, vis, S, false, lead).forEach(c => out.push(c));
+    lead = null;
     if (s.kind === 'time' && E != null) {
-      const hard = !!HARD[key], nx = seq[k + 1], nh = nx ? !!HARD[AK[nx.act]] : false;
+      const hard = !!HARD[key], cd = cdOf(seq, k);
       if (s.val >= 60) {
         const at = S + s.val * 500;
-        if (settings.sound) out.push({ id: id + 'half', at, kind: 'audio', play: w => SND.tick(AC, CH.bus, SND.note(hard ? 'D5' : 'A4'), w, 0.14) });
+        if (settings.sound) out.push(clip ? { id: id + 'half', at, kind: 'clip', key: 'half:' + (hard ? 'h' : 's'), lead: CLIP_T * 1000, tagAt: at + CLIP_T * 1000, fb: () => { if (AC && CH) SND.tick(AC, CH.bus, SND.note(hard ? 'D5' : 'A4'), AC.currentTime + 0.01, 0.14); } }
+          : { id: id + 'half', at, kind: 'audio', play: w => SND.tick(AC, CH.bus, SND.note(hard ? 'D5' : 'A4'), w, 0.14) });
         if (settings.voice === 'full') out.push({ id: id + 'halfsay', at, kind: 'speech', text: 'Halfway.' });
       }
-      if (settings.sound && (key === 'run' || key === 'sprint') && s.val > 45) out.push({ id: id + 'near', at: E - 10000, kind: 'audio', play: w => SND.dbl(AC, CH.bus, SND.note('D5'), w, 0.12) });
-      if (settings.sound && settings.cd && s.val >= 8) {
-        const set = hard === nh && nx ? SND.CD.level : (!hard && nh ? SND.CD.up : SND.CD.down);
-        for (let i = 0; i < 3; i++) out.push({ id: id + 'cd' + i, at: E - (3 - i) * 1000, kind: 'audio', play: w => SND.tick(AC, CH.bus, set[i], w, 0.15) });
+      if (settings.sound && (key === 'run' || key === 'sprint') && s.val > 45) {
+        const at = E - 10000;
+        out.push(clip ? { id: id + 'near', at, kind: 'clip', key: 'near', lead: CLIP_T * 1000, tagAt: at + CLIP_T * 1000, fb: () => { if (AC && CH) SND.dbl(AC, CH.bus, SND.note('D5'), AC.currentTime + 0.01, 0.12); } }
+          : { id: id + 'near', at, kind: 'audio', play: w => SND.dbl(AC, CH.bus, SND.note('D5'), w, 0.12) });
+      }
+      if (cd) {
+        if (clip) lead = cd;
+        else for (let i = 0; i < 3; i++) out.push({ id: id + 'cd' + i, at: E - (3 - i) * 1000, kind: 'audio', play: w => SND.tick(AC, CH.bus, CDSET[cd][i], w, 0.15) });
       }
     }
     if (E == null) { end = false; break; }
     S = E;
   }
-  if (end && k >= seq.length && settings.sound) out.push({ id: 'fin', at: S, kind: 'audio', play: w => SND.tag('finish', AC, CH.bus, w) });
+  if (end && k >= seq.length && settings.sound) out.push(clip ? tagClip('fin', S, lead || 'n', 'finish', false) : { id: 'fin', at: S, kind: 'audio', play: w => SND.tag('finish', AC, CH.bus, w) });
   return out;
 }
 /* the lookahead scheduler: reconcile what should sound in the next few seconds with what is already queued */
@@ -1137,13 +1700,15 @@ function pump() {
   const want = desired(now), wm = new Map(); want.forEach(c => wm.set(c.id, c));
   SCH.forEach(e => {
     if (e.done || e.pin) return;
-    if (e.kind === 'audio' && e.at <= now + 20) { e.done = true; return; }
+    if ((e.kind === 'audio' || e.kind === 'clip') && e.at <= now + 20) { e.done = true; return; }
     const c = wm.get(e.id); if (!c || Math.abs(c.at - e.at) > 120) cancelEntry(e);
   });
   want.forEach(c => {
     if (SCH.has(c.id) || c.at > now + HOR) return;
-    if (c.kind === 'audio' && c.at < now - 300 && !/:tag$/.test(c.id)) { SCH.set(c.id, { id: c.id, done: true, at: c.at }); return; }
-    if (/:tag$/.test(c.id) && c.at < now - 2000) { SCH.set(c.id, { id: c.id, done: true, at: c.at }); return; }
+    const tagLike = /:tag$/.test(c.id) || c.id === 'fin', skip = () => { SCH.set(c.id, { id: c.id, done: true, at: c.at }); };
+    if (c.kind === 'clip') { if (now > c.tagAt + (tagLike ? 2000 : 300)) return skip(); }
+    else if (c.kind === 'audio' && c.at < now - 300 && !/:tag$/.test(c.id)) return skip();
+    else if (/:tag$/.test(c.id) && c.at < now - 2000) return skip();
     schedule(c);
   });
 }
@@ -1188,30 +1753,46 @@ function speak(text) {
 }
 function vib(p) { if (!settings.vib || document.hidden) return; try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
-/* ---------- screen-off mode: a quiet audio bed keeps the page alive ---------- */
-let BED = null, bedURL = null;
-function makeBedWav() {
+/* ---------- screen-off mode: a very quiet noise bed keeps the page audible, so Android lets it run with the screen off ----------
+   It lives in the Web Audio graph (no audio focus, so other apps are left alone). Only "Mix over" with
+   "Lock-screen controls" on uses a real <audio> element, which also gives the lock-screen card but takes audio focus. */
+let BED = null, bedURL = null, BEDSRC = null, bedArr = null;
+function bedSamples() {
+  if (bedArr) return bedArr;
   const sr = 8000, n = sr * 10, d = new Float32Array(n); let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, ss = 0;
   for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1;
     b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852; b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898;
     const p = b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362; b6 = w * 0.115926; d[i] = p; ss += p * p; }
-  const gain = Math.pow(10, -50 / 20) / Math.sqrt(ss / n), fade = Math.round(sr * 0.05);
-  const buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-  str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true);
-  for (let i = 0; i < n; i++) { let x = d[i] * gain; if (i < fade) x *= i / fade; else if (i >= n - fade) x *= (n - 1 - i) / fade; v.setInt16(44 + i * 2, Math.max(-32768, Math.min(32767, Math.round(x * 32767))), true); }
-  return buf;
+  const gain = Math.pow(10, -50 / 20) / Math.sqrt(ss / n), fade = Math.round(sr * 0.05);   /* about -50 dBFS */
+  for (let i = 0; i < n; i++) { let x = d[i] * gain; if (i < fade) x *= i / fade; else if (i >= n - fade) x *= (n - 1 - i) / fade; d[i] = x; }
+  return (bedArr = d);
 }
-function bedStart() {
-  if (!settings.screenOff) return;
+const bedWebOn = () => !!BEDSRC;
+const bedAudioOn = () => !!(BED && !BED.paused);
+function bedWebStart() {
+  if (BEDSRC || !AC) return;
   try {
-    if (!BED) { if (!bedURL) bedURL = URL.createObjectURL(new Blob([makeBedWav()], { type: 'audio/wav' })); BED = new Audio(bedURL); BED.loop = true; BED.preload = 'auto'; BED.volume = 1; BED.muted = false;
-      BED.addEventListener('pause', () => { if (R && !R.paused && !R.pre && document.hidden) setTimeout(() => { if (R && !R.paused && BED && BED.paused) BED.play().catch(() => {}); }, 300); }); }
+    const a = bedSamples(), b = AC.createBuffer(1, a.length, 8000); b.getChannelData(0).set(a);
+    const src = AC.createBufferSource(); src.buffer = b; src.loop = true; src.connect(AC.destination); src.start();   /* straight to the output, not through the compressor */
+    src.onended = () => { if (BEDSRC === src) BEDSRC = null; }; BEDSRC = src;
+  } catch (e) {}
+}
+function bedWebStop() { try { if (BEDSRC) { const s = BEDSRC; BEDSRC = null; s.stop(); s.disconnect(); } } catch (e) {} }
+function bedAudioStart() {
+  try {
+    if (!BED) { if (!bedURL) bedURL = URL.createObjectURL(new Blob([encodeWav(bedSamples(), 8000)], { type: 'audio/wav' })); BED = new Audio(bedURL); BED.loop = true; BED.preload = 'auto'; BED.volume = 1; BED.muted = false;
+      BED.addEventListener('pause', () => { if (R && !R.paused && !R.pre && document.hidden && settings.audioMode === 'mix' && settings.lockCtl) setTimeout(() => { if (R && !R.paused && BED && BED.paused) BED.play().catch(() => {}); }, 300); }); }
     const p = BED.play(); if (p && p.catch) p.catch(() => { document.addEventListener('pointerdown', () => { if (R && !R.paused) bedStart(); }, { once: true }); });
   } catch (e) {}
 }
-const bedPause = () => { try { if (BED) BED.pause(); } catch (e) {} };
-const bedStop = () => { try { if (BED) { BED.pause(); BED.currentTime = 0; } } catch (e) {} };
-function kick() { if (AC && AC.state !== 'running') AC.resume().catch(() => {}); if (R && !R.paused && settings.screenOff && BED && BED.paused) bedStart(); }
+function bedAudioStop() { try { if (BED) { BED.pause(); BED.currentTime = 0; } } catch (e) {} }
+function bedStart() {
+  if (!settings.screenOff) return;
+  if (settings.audioMode === 'mix' && settings.lockCtl) { bedWebStop(); bedAudioStart(); } else { bedAudioStop(); bedWebStart(); }
+}
+const bedPause = () => { bedWebStop(); try { if (BED) BED.pause(); } catch (e) {} };
+const bedStop = () => { bedWebStop(); bedAudioStop(); };
+function kick() { if (AC && AC.state !== 'running') AC.resume().catch(() => {}); if (R && !R.paused && settings.screenOff && !bedWebOn() && !bedAudioOn()) bedStart(); }
 
 /* ---------- media session: the lock-screen card and its buttons ---------- */
 const MS = 'mediaSession' in navigator ? navigator.mediaSession : null;
@@ -1248,11 +1829,14 @@ let wl = null;
 function getWL() { try { if (R && !wl && navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(l => { wl = l; l.addEventListener('release', () => { wl = null; }); }).catch(() => {}); } catch (e) {} }
 function relWL() { try { if (wl) wl.release(); } catch (e) {} wl = null; }
 
-/* ---------- GPS: warmed up before Start so a fix is likely by GO ---------- */
+/* ---------- GPS: warmed up before Start so a fix is likely by GO ----------
+   Distance comes from GPS and nothing else. Fixes worse than 25 m are dropped, a move smaller than max(3 m, accuracy / 2)
+   is jitter, a jump faster than 25 km/h is a glitch, and the distance runs along a 3-point moving average. */
 const G = { watch: null, pos: null, acc: null, goodAt: 0, denied: false, na: false, warmT: null };
+const GPS_ACC = 25, GPS_MAXV = 25 / 3.6;
 function onGeoErr(err) {
-  if (err && err.code === 1) { G.denied = true; if (R && R.hasDist) R.gps = 'denied'; }
-  else if (R && R.gps !== 'ok' && R.gps !== 'denied') R.gps = 'fail';
+  if (err && err.code === 1) { G.denied = true; if (R && R.use) R.gps = 'denied'; }
+  else if (R && R.use && R.gps !== 'ok' && R.gps !== 'denied') R.gps = 'fail';
 }
 function startWatch() {
   if (G.watch != null) return;
@@ -1261,6 +1845,37 @@ function startWatch() {
 function stopWatch() { clearTimeout(G.warmT); if (G.watch != null) { try { navigator.geolocation.clearWatch(G.watch); } catch (e) {} G.watch = null; } }
 const hasDistSteps = w => flatten(w.items).some(s => s.kind === 'dist');
 function warmGps() { if (R || !hasDistSteps(cur())) return; startWatch(); clearTimeout(G.warmT); G.warmT = setTimeout(() => { if (!R) stopWatch(); }, 90000); }
+function onFix(p) {
+  const c = p.coords, now = Date.now(); G.acc = c.accuracy; G.denied = false;
+  if (!(c.accuracy <= GPS_ACC)) return;
+  G.goodAt = now; G.pos = { lat: c.latitude, lon: c.longitude, t: p.timestamp };
+  if (R) trackFix(R, c, p.timestamp, now);
+}
+function trackFix(r, c, ts, now) {
+  r.fixAt = now; r.gps = 'ok';
+  if (r.pre || r.hold) return;
+  if (r.paused) { r.ref = null; r.win = []; r.sm = null; r.segNew = 'p'; return; }
+  const lat = c.latitude, lon = c.longitude, acc = c.accuracy, alt = typeof c.altitude === 'number' && isFinite(c.altitude) ? c.altitude : null, f = r.ref;
+  if (!f) { const b = r.segNew; r.segNew = null; addPt(r, lat, lon, ts, alt, acc, b, null); return; }
+  const d = hav(f.lat, f.lon, lat, lon), dt = (ts - f.t) / 1000;
+  if (dt <= 0) return;
+  /* GPS went quiet while the screen was off: the straight line to the first good fix after it, if that is a believable speed */
+  const gap = r.hid && dt > 10; if (!document.hidden) r.hid = false;
+  if (gap) { r.gaps++; addPt(r, lat, lon, ts, alt, acc, 'g', d / dt <= GPS_MAXV ? d : 0); return; }
+  if (d / dt > GPS_MAXV) return;
+  if (d < Math.max(3, acc / 2)) return;
+  addPt(r, lat, lon, ts, alt, acc, null, null);
+}
+function addPt(r, lat, lon, ts, alt, acc, brk, gapD) {
+  r.ref = { lat, lon, t: ts };
+  if (brk) { r.win = []; r.sm = null; }
+  r.win.push([lat, lon]); if (r.win.length > 3) r.win.shift();
+  const sl = r.win.reduce((a, q) => a + q[0], 0) / r.win.length, so = r.win.reduce((a, q) => a + q[1], 0) / r.win.length;
+  const d = brk === 'g' ? gapD : r.sm ? hav(r.sm[0], r.sm[1], sl, so) : 0;
+  r.sm = [sl, so];
+  if (d > 0) { r.gpsTot += d; r.stepGps += d; if (r.cur) r.cur.d += d; }
+  if (r.rec) { if (brk && r.trk.length) r.brk.push([r.trk.length, brk]); r.trk.push([sl, so, Math.max(0, ts - r.t0), r.idx, alt, acc]); }
+}
 
 /* ---------- pocket mode: pure black, keeps the screen on so GPS and cues keep working ---------- */
 let pocketOn = false, pkDimT = null;
@@ -1270,7 +1885,7 @@ function exitPocket() { pocketOn = false; $('pocket').hidden = true; clearTimeou
 function updatePocket(act, time) {
   if (!pocketOn) return;
   if (act != null) { $('pkAct').textContent = act; $('pkTime').textContent = time; }
-  $('pkGps').className = 'pk-gps ' + (R && R.hasDist ? (R.gps === 'ok' ? 'live' : 'off') : 'none');
+  $('pkGps').className = 'pk-gps ' + (R && R.use ? (R.gps === 'ok' ? 'live' : 'off') : 'none');
 }
 (() => {
   const btn = $('pkHold'), ring = btn.querySelector('.ring'), C = 125.66; let t0 = 0, raf = 0;
@@ -1285,7 +1900,6 @@ function updatePocket(act, time) {
 
 /* ---------- run engine (Date.now based, so a throttled timer never loses time) ---------- */
 let R = null, timer = null, pumpT = null, wipeT = null;
-const hav = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2), q = x * x + Math.cos(a * r) * Math.cos(c * r) * y * y; return 12742000 * Math.asin(Math.sqrt(q)); };
 function popEl(el) { if (reduced()) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 /* Start: distance workouts offer pocket mode first, so the screen stays on and GPS keeps tracking */
 function requestStart() {
@@ -1300,17 +1914,18 @@ function startRun(opts) {
   S.set('last', w.id); ensureAudio(); SCH.clear();
   let plan = 0; seq.forEach(s => { plan += planSec(s); });
   const t0 = Date.now();
-  R = { w, seq, idx: 0, stepMs: 0, el: 0, paused: false, hold: false, last: t0, est: 0, gpsTot: 0, stepGps: 0, gps: 'off', gpsT0: t0, fix: null, fixAt: 0, spd: null, estOn: false, estV: 0, estHid: false, done: 0, lb: null, carry: 0, plan, hasDist: seq.some(s => s.kind === 'dist'), ri: -1, rk: null, vis: [], d100: 0, d50: false, t0,
-    pre: { end: t0 + 3000, n: 4, go: 0 }, cum: [] };
+  const hasDist = seq.some(s => s.kind === 'dist'), use = hasDist || settings.route;
+  R = { w, seq, idx: 0, stepMs: 0, el: 0, paused: false, hold: false, last: t0, gpsTot: 0, stepGps: 0, gps: 'off', gpsT0: t0, fixAt: 0, done: 0, carry: 0, plan, hasDist, use, rec: settings.route, ri: -1, rk: null, vis: [], d100: 0, d50: false, t0,
+    pre: { end: t0 + 3000, n: 4, go: 0 }, cum: [], trk: [], brk: [], win: [], sm: null, ref: null, segNew: null, hid: false, gaps: 0, log: [], cur: null };
   let c = 0; seq.forEach(s => { R.cum.push(c); c += planSec(s); }); R.cumTot = c || 1;
-  if (R.hasDist) {
+  if (use) {
     R.gps = G.denied ? 'denied' : G.na ? 'fail' : 'wait'; startWatch();
-    if (G.pos && t0 - G.goodAt < 10000 && !G.denied) { R.fix = { lat: G.pos.lat, lon: G.pos.lon, t: G.pos.t }; R.fixAt = t0; R.gps = 'ok'; }
+    if (G.pos && t0 - G.goodAt < 10000 && !G.denied) { R.gps = 'ok'; R.fixAt = t0; }
   }
-  getWL(); bedStart(); msInit(); msState('playing');
-  /* the 3, 2, 1 and the first tag, on the audio clock */
-  if (settings.sound) [3, 2, 1].forEach(i => schedule({ id: 'pre' + i, at: R.pre.end - i * 1000, kind: 'audio', pin: true, play: x => SND.tick(AC, CH.bus, SND.note('E5'), x, 0.16) }));
-  stepCues(0, 1, R.pre.end, true).forEach(schedule);
+  getWL(); bedStart(); msInit(); msState('playing'); warmClips(seq);
+  /* the 3, 2, 1 and the first tag: one clip in "Pause for cues", or ticks and a tag on the audio clock in "Mix over" */
+  if (settings.sound && !pauseMode()) [3, 2, 1].forEach(i => schedule({ id: 'pre' + i, at: R.pre.end - i * 1000, kind: 'audio', pin: true, play: x => SND.tick(AC, CH.bus, SND.note('E5'), x, 0.16) }));
+  stepCues(0, 1, R.pre.end, true, 'l').forEach(schedule);
   $('rName').textContent = w.name; $('pName').textContent = w.name;
   const bars = $('rBars'); bars.textContent = ''; seq.forEach(() => bars.append(h('i', {}, [h('b')])));
   const sw = $('rStrip'); sw.querySelectorAll('.strip').forEach(x => x.remove()); sw.prepend(strip(seq, true));
@@ -1319,31 +1934,17 @@ function startRun(opts) {
   $('rPause').hidden = true; $('rWipe').classList.remove('go'); $('gpsCard').hidden = true;
   $('runFin').hidden = true; $('runLive').hidden = true; $('runPre').hidden = false; $('pNum').className = ''; $('pNum').textContent = '3';
   $('run').hidden = false;
-  pushLayer('run', () => { $('run').hidden = true; });
+  pushLayer('run', () => { $('run').hidden = true; if (FIN) { FIN.kill(); FIN = null; } });
   if (opts.pocket) enterPocket(); else exitPocket();
   timer = setInterval(tick, 100); pumpT = setInterval(pump, 250);
   tick();
 }
-function onFix(p) {
-  const c = p.coords, now = Date.now(); G.acc = c.accuracy; G.denied = false;
-  if (c.accuracy > 30) return;
-  G.goodAt = now; G.pos = { lat: c.latitude, lon: c.longitude, t: p.timestamp };
-  if (!R) return; R.fixAt = now;
-  const f = R.fix;
-  if (!f) { R.fix = { lat: c.latitude, lon: c.longitude, t: p.timestamp }; markOk(); return; }
-  const d = hav(f.lat, f.lon, c.latitude, c.longitude), dt = (p.timestamp - f.t) / 1000;
-  if (dt <= 0) return; if (d / dt * 3.6 > 25) return;
-  R.spd = { v: R.spd ? 0.6 * R.spd.v + 0.4 * d / dt : d / dt, at: now };
-  if (d < 2) { markOk(); return; }
-  R.fix = { lat: c.latitude, lon: c.longitude, t: p.timestamp }; markOk();
-  if (!R.paused && !R.hold && !R.pre) { R.gpsTot += d; R.stepGps += d; }
-}
-function markOk() { if (R.gps !== 'ok') { R.gps = 'ok'; const s = R.seq[R.idx]; R.stepGps = s && s.kind === 'dist' ? estCovered(s) : 0; } }
-const estCovered = s => R.stepMs / 1000 / pace(s.act) * 1000;
-const covered = s => R.gps === 'ok' ? R.stepGps : estCovered(s);
+const covered = () => R.stepGps;
+const closeStep = r => { const s = r.seq[r.idx]; if (r.cur && s) r.cur.ms = s.kind === 'time' ? Math.min(r.stepMs, s.val * 1000) : r.stepMs; };
 function enterStep(mode, delay) {
   const s = R.seq[R.idx], nx = R.seq[R.idx + 1], key = AK[s.act];
-  R.stepMs = R.carry || 0; R.carry = 0; R.stepGps = 0; R.lb = null; R.d100 = 0; R.d50 = false;
+  R.stepMs = R.carry || 0; R.carry = 0; R.stepGps = 0; R.d100 = 0; R.d50 = false;
+  R.cur = { a: s.act, d: 0, ms: 0 }; R.log.push(R.cur);
   R.vis[R.idx] = (R.vis[R.idx] || 0) + 1;
   if (mode === 'manual') { fadeRinging(); cancelPending(); try { speechSynthesis.cancel(); } catch (e) {} }
   if (mode !== 'first') {
@@ -1352,7 +1953,7 @@ function enterStep(mode, delay) {
   }
   renderRun();
 }
-function advance(mode) { R.done++; R.idx++; if (R.idx >= R.seq.length) { finish(false); return false; } enterStep(mode || 'auto'); return true; }
+function advance(mode) { closeStep(R); R.done++; R.idx++; if (R.idx >= R.seq.length) { finish(false); return false; } enterStep(mode || 'auto'); return true; }
 /* 3, 2, 1, GO before the first step; the sounds were already queued on the audio clock */
 function preTick() {
   const now = Date.now(), left = R.pre.end - now;
@@ -1362,18 +1963,11 @@ function preTick() {
   const carry = now - R.pre.end; R.pre = null; R.last = now; R.el = carry; R.carry = carry; $('runPre').hidden = true; $('runLive').hidden = false;
   enterStep('first'); if (!pocketOn) $('cPause').focus();
 }
-function estGap(s, now, dt) {
-  /* geolocation usually stops with the screen off: carry the distance on the last known speed until fixes return */
-  if (R.gps === 'ok' && document.hidden && now - R.fixAt > 4000) {
-    if (!R.estOn) { R.estOn = true; R.estV = R.spd && R.fixAt - R.spd.at < 8000 && R.spd.v > 0.6 ? R.spd.v : 0; }
-    const d = dt / 1000 * (R.estV || 1000 / pace(s.act)); R.stepGps += d; R.gpsTot += d; R.fix = null; R.estHid = true;
-  } else R.estOn = false;
-}
 function distCues(s) {
   if (!settings.sound || s.kind !== 'dist') return;
   const cv = covered(s), rem = s.val - cv, n = Math.floor(cv / 100);
-  if (n > R.d100) { R.d100 = n; if (rem > 60) playNow(w => SND.tick(AC, CH.bus, SND.note('D5'), w, 0.12)); }
-  if (!R.d50 && rem <= 50 && s.val >= 100) { R.d50 = true; playNow(w => SND.dbl(AC, CH.bus, SND.note('A4'), w, 0.12)); }
+  if (n > R.d100) { R.d100 = n; if (rem > 60) cueNow('d100', w => SND.tick(AC, CH.bus, SND.note('D5'), w, 0.12)); }
+  if (!R.d50 && rem <= 50 && s.val >= 100) { R.d50 = true; cueNow('d50', w => SND.dbl(AC, CH.bus, SND.note('A4'), w, 0.12)); }
 }
 function tick() {
   if (!R) return;
@@ -1381,10 +1975,9 @@ function tick() {
   const now = Date.now(); let dt = now - R.last; R.last = now; if (dt < 0) dt = 0;
   if (!R.paused && !R.hold) {
     R.stepMs += dt; R.el += dt; let s = R.seq[R.idx];
-    R.est += dt / 1000 / pace(s.act) * 1000;
+    closeStep(R);
     if (R.gps === 'wait' && now - R.gpsT0 > 8000) R.gps = 'fail';
-    if (R.gps === 'ok' && G.acc > 30 && now - G.goodAt > 10000) R.gps = 'weak';
-    if (s.kind === 'dist') estGap(s, now, dt);
+    if (R.gps === 'ok' && !document.hidden && now - R.fixAt > 12000) R.gps = 'weak';
     let guard = 0;
     while (R && guard++ < 500) { s = R.seq[R.idx];
       if (s.kind === 'time') { const lim = s.val * 1000; if (R.stepMs >= lim) { R.carry = R.stepMs - lim; if (!advance()) return; } else break; }
@@ -1419,34 +2012,35 @@ function renderRun() {
   }
   let frac, remPlan, big, unit, left;
   if (s.kind === 'time') { const rs = Math.max(0, s.val - R.stepMs / 1000); big = fmt(Math.ceil(rs)); unit = 'remaining'; left = big + ' left'; frac = R.stepMs / 1000 / s.val; remPlan = rs; }
-  else { const cv = covered(s), rm = Math.max(0, s.val - cv); big = String(Math.ceil(rm)); unit = 'metres to go'; left = big + ' m left'; frac = cv / s.val; remPlan = rm / 1000 * pace(s.act); }
+  else { const cv = covered(s), rm = Math.max(0, s.val - cv); big = String(Math.ceil(rm)); unit = R.gps === 'ok' ? 'metres to go' : 'Waiting for GPS'; left = big + ' m left'; frac = cv / s.val; remPlan = 0; }
   $('rCount').textContent = big; $('rUnit').textContent = unit;
   frac = Math.min(1, Math.max(0, frac));
   $('rFill').style.transform = 'scaleX(' + frac.toFixed(4) + ')';
   const cb = $('rBars').childNodes[R.idx]; if (cb) cb.firstChild.style.width = (frac * 100).toFixed(1) + '%';
   $('rPh').style.left = (Math.min(1, (R.cum[R.idx] + frac * planSec(s)) / R.cumTot) * 100).toFixed(2) + '%';
   let after = 0; for (let i = R.idx + 1; i < R.seq.length; i++) after += planSec(R.seq[i]);
-  $('rEl').textContent = fmtHM(R.el / 1000); $('rRem').textContent = fmtHM(remPlan + after);
+  $('rEl').textContent = fmtHM(R.el / 1000);
+  if (R.hasDist) { $('rRem').textContent = fmtDist(R.gpsTot); $('rRemK').textContent = 'Distance'; } else { $('rRem').textContent = fmtHM(remPlan + after); $('rRemK').textContent = 'Remaining'; }
   const pb = $('cPause'); const lab = R.paused ? 'Resume' : 'Pause';
   if (pb.getAttribute('aria-label') !== lab) { pb.setAttribute('aria-label', lab); pb.innerHTML = R.paused ? ICON.play : ICON.pause; }
   $('rPause').hidden = !R.paused;
   const g = $('rGps'), st = R.gps;
   g.classList.toggle('live', st === 'ok'); g.classList.toggle('pulse', st === 'wait');
-  $('rGpsT').textContent = st === 'ok' ? 'GPS live' + (G.acc != null ? ' ±' + Math.round(G.acc) + ' m' : '') : st === 'wait' ? 'Finding GPS' : st === 'weak' ? 'GPS weak' : st === 'fail' || st === 'denied' ? 'Estimated' : 'GPS off';
-  $('gpsCard').hidden = st !== 'denied';
+  $('rGpsT').textContent = st === 'ok' ? 'GPS live' + (G.acc != null ? ' ±' + Math.round(G.acc) + ' m' : '') : st === 'wait' ? 'Finding GPS' : st === 'weak' ? 'GPS weak' : st === 'fail' || st === 'denied' ? 'No GPS' : 'GPS off';
+  $('rGps').hidden = !R.use; $('gpsCard').hidden = !(R.hasDist && st === 'denied');
   updatePocket(R.paused ? 'Paused' : s.act, big + (s.kind === 'dist' ? ' m' : ''));
   msUpdate(s, left, R.stepMs / 1000);
 }
 function togglePause() {
   if (!R || R.pre) return; R.last = Date.now(); R.paused = !R.paused;
-  if (R.paused) { try { speechSynthesis.cancel(); } catch (e) {} cancelPending(); bedPause(); playNow(w => SND.pauseS(AC, CH.bus, w)); msState('paused'); }
-  else { bedStart(); kick(); playNow(w => SND.resumeS(AC, CH.bus, w)); msState('playing'); pump(); }
+  if (R.paused) { try { speechSynthesis.cancel(); } catch (e) {} cancelPending(); pauseCues(); bedPause(); R.ref = null; R.win = []; R.sm = null; R.segNew = 'p'; cueNow('pause', w => SND.pauseS(AC, CH.bus, w)); msState('paused'); }
+  else { bedStart(); kick(); cueNow('resume', w => SND.resumeS(AC, CH.bus, w)); msState('playing'); pump(); }
   renderRun(); if (!pocketOn) (R.paused ? $('cResume') : $('cPause')).focus();
 }
 $('cPause').addEventListener('click', togglePause);
 $('cResume').addEventListener('click', togglePause);
-function nextStep() { if (!R || R.pre) return; R.carry = 0; playNow(w => SND.tick(AC, CH.bus, SND.note('E5'), w, 0.16)); advance('manual'); }
-function prevStep() { if (!R || R.pre) return; R.carry = 0; playNow(w => SND.tick(AC, CH.bus, SND.note('E5'), w, 0.16)); if (R.idx > 0) { R.idx--; if (R.done > 0) R.done--; } enterStep('manual', 160); }
+function nextStep() { if (!R || R.pre) return; R.carry = 0; if (!pauseMode()) playNow(w => SND.tick(AC, CH.bus, SND.note('E5'), w, 0.16)); advance('manual'); }
+function prevStep() { if (!R || R.pre) return; R.carry = 0; closeStep(R); if (!pauseMode()) playNow(w => SND.tick(AC, CH.bus, SND.note('E5'), w, 0.16)); if (R.idx > 0) { R.idx--; if (R.done > 0) R.done--; } enterStep('manual', 160); }
 $('cNext').addEventListener('click', nextStep);
 $('cPrev').addEventListener('click', prevStep);
 function askEnd() {
@@ -1472,29 +2066,39 @@ function stopRun() {
   stopWatch(); relWL(); try { speechSynthesis.cancel(); } catch (e) {}
   bedStop(); msClear(); closeNotifs(); exitPocket();
 }
+let FIN = null;
 function finish(ended) {
   if (!R) return; const r = R;
   if (ended) { cancelPending(); fadeRinging(); } else cancelPending(['fin']);
-  stopRun(); R = null;
-  if (!ended) { if (!SCH.has('fin')) playNow(w => SND.tag('finish', AC, CH.bus, w)); vib(HAP.finish); if (settings.voice !== 'off') setTimeout(() => speak('Workout complete.'), 900); }
-  const meas = r.gps === 'ok' && r.gpsTot > 0, dist = meas ? r.gpsTot : r.est, dur = Math.round(r.el / 1000);
-  const keep = dur >= 5;
-  if (keep) { hist.unshift({ id: Date.now().toString(36), ts: Date.now(), name: r.w.name, dur, dist: Math.round(dist), measured: meas, completed: !ended }); hist = hist.slice(0, 500); S.set('history', hist); }
+  closeStep(r); stopRun(); R = null;
+  if (!ended) { if (!SCH.has('fin')) cueNow('tag:n:finish:0', w => SND.tag('finish', AC, CH.bus, w)); vib(HAP.finish); if (settings.voice !== 'off') setTimeout(() => speak('Workout complete.'), 900); }
+  const dur = Math.round(r.el / 1000), keep = dur >= 5, id = Date.now().toString(36), dist = Math.round(r.gpsTot);
+  const rec = keep ? buildTrack(r, id, dur) : null;
+  const e = { id, v: 2, ts: Date.now(), t0: r.t0, name: r.w.name, dur, dist, measured: dist > 0, completed: !ended, mov: rec ? rec.mov : dur, gain: null, gaps: r.gaps, trackId: rec ? id : null, th: rec ? thumbOf(rec) : null };
+  if (keep) {
+    hist.unshift(e); const dropped = hist.slice(500); hist = hist.slice(0, 500); dropped.forEach(x => { if (x.trackId) DB.del(x.trackId); });
+    S.set('history', hist); if (rec) DB.put(id, rec);
+  }
   $('run').className = ''; $('run').setAttribute('data-act', 'done'); $('rWipe').classList.remove('go'); $('rPause').hidden = true;
   $('fEyebrow').textContent = ended ? 'Ended early' : 'Workout complete';
   $('fTitle').textContent = ended ? 'Ended' : 'Done';
   $('fName').textContent = r.w.name;
-  const fs = $('fStats'); fs.textContent = ''; fs.append(timeStat(dur, 'Time'), distStat(dist), stat(r.done + '/' + r.seq.length, '', 'Steps'));
-  $('fStrip').replaceChildren(strip(r.seq));
-  $('fNote').textContent = (meas ? 'Distance measured by GPS.' : 'Distance estimated from your pace.') + (meas && r.estHid ? ' Estimated while screen was off.' : '');
-  $('fSaved').hidden = !keep; if (!keep) $('fNote').textContent += ' Too short to save.';
+  if (FIN) FIN.kill(); const body = $('fBody'); body.textContent = ''; $('runFin').scrollTop = 0;
+  FIN = mountSession(body, e, rec, { strip: r.seq });
+  const notes = [];
+  if (!r.use) notes.push('Route recording is off, so there is no GPS distance.');
+  else if (!dist) notes.push(G.denied ? 'Location is blocked, so there is no GPS distance or route.' : 'No GPS fix, so there is no distance or route.');
+  if (r.gaps) notes.push('GPS paused while the screen was off.');
+  if (!keep) notes.push('Too short to save.');
+  $('fNote').textContent = notes.join(' '); $('fSaved').hidden = !keep;
   $('runPre').hidden = true; $('runLive').hidden = true; $('runFin').hidden = false;
   if (tab === 'history') renderHistory();
 }
-$('fDone').addEventListener('click', () => { popLayersTo(0); renderWorkouts(); });
-document.addEventListener('visibilitychange', () => { kick(); if (R) { if (!document.hidden) getWL(); tick(); pump(); } });
-window.__iv = { SND, get R() { return R; }, get AC() { return AC; }, SCH, get BED() { return BED; }, G, pump, settings,
-  dbg: () => ({ ac: AC && AC.state, sched: [...SCH.values()].map(e => ({ id: e.id, at: e.at, done: e.done, kind: e.kind })), bed: BED && { paused: BED.paused, loop: BED.loop, muted: BED.muted, dur: BED.duration }, pocket: pocketOn }),
+$('fDone').addEventListener('click', () => { if (FIN) { FIN.kill(); FIN = null; } popLayersTo(0); renderWorkouts(); });
+document.addEventListener('visibilitychange', () => { if (R && document.hidden) R.hid = true; kick(); if (R) { if (!document.hidden) getWL(); tick(); pump(); } });
+window.__iv = { SND, get R() { return R; }, get AC() { return AC; }, SCH, CLIPS, LIVE, DB, G, pump, settings, get BED() { return BED; },
+  feed: (lat, lon, acc, ts, alt) => onFix({ coords: { latitude: lat, longitude: lon, accuracy: acc, altitude: alt == null ? null : alt }, timestamp: ts || Date.now() }),
+  dbg: () => ({ ac: AC && AC.state, sched: [...SCH.values()].map(e => ({ id: e.id, at: e.at, done: e.done, kind: e.kind })), bed: { web: bedWebOn(), audio: bedAudioOn() }, live: [...LIVE].map(a => ({ dur: a.duration, paused: a.paused, src: a.src })), clips: [...CLIPS.values()].map(c => ({ key: c.key, dur: c.dur })), pocket: pocketOn }),
   render: async (name, secs, vol) => { const sr = 44100, oc = new OfflineAudioContext(2, sr * (secs || 4), sr), ch = SND.chain(oc, vol == null ? settings.volume : vol); SND.demo(name, oc, ch.bus, 0.05); const b = await oc.startRendering(); return [Array.from(b.getChannelData(0)), Array.from(b.getChannelData(1))]; } };
 
 /* ---------- service worker, with an update prompt ---------- */
@@ -1513,7 +2117,7 @@ if ('serviceWorker' in navigator) {
 }
 
 /* ---------- boot ---------- */
-applyTheme(); renderWorkouts(); renderInstall(); go('workouts');
+applyTheme(); renderWorkouts(); renderInstall(); go('workouts'); idleWarm();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
 (() => { const q = new URLSearchParams(location.search);
   if (q.get('start') === 'last') { const id = S.get('last'); if (id && all().some(w => w.id === id)) { selId = id; renderWorkouts(); } history.replaceState({ iv: 'root' }, '', location.pathname); startRun({ pocket: hasDistSteps(cur()) && settings.distPocket }); } })();
