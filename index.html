@@ -335,7 +335,7 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
 .labb .gl svg{width:72px;height:30px;max-width:100%}
 #sChoice{z-index:80}
 @media (prefers-reduced-motion:reduce){.shape.go i,.rpill.pulse i{animation:none!important}#pocket{transition:none}}
-@media (max-height:700px){.rb.big{width:76px;height:76px}.rb.sm{width:52px;height:52px}.rstrip{--sh:36px}.actname{font-size:3rem}.count{font-size:clamp(100px,30vw,160px)}#runLive{gap:8px}}
+@media (max-height:700px){#run.guided .count{font-size:clamp(80px,24vw,130px)}.mvname{font-size:2.1rem}.mvcue{min-height:1.4em}.rb.big{width:76px;height:76px}.rb.sm{width:52px;height:52px}.rstrip{--sh:36px}.actname{font-size:3rem}.count{font-size:clamp(100px,30vw,160px)}#runLive{gap:8px}}
 @media (prefers-reduced-motion:reduce){.sheet,.scrim,.sw span,.sw span::after,.toast{transition:none!important}.pop,#rWipe.go{animation:none!important}}
 
 /* ---------- route map, profile, splits, sessions ---------- */
@@ -384,6 +384,60 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
 .hbtn .tags{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .wk .stats.g4{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;--ns:3rem}
 .est{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-stretch:70%}
+
+/* ---------- guided warm-up and cool-down ---------- */
+.gbox{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.grow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.grow b{font-weight:800;font-stretch:70%;letter-spacing:.08em;text-transform:uppercase;font-size:.95rem}
+.gnote{font-size:.84rem;color:var(--muted);line-height:1.35}
+details.plan{border-radius:16px;background:var(--bg);overflow:hidden}
+details.plan>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;font-weight:800;font-stretch:70%;text-transform:uppercase;letter-spacing:.06em;font-size:.95rem}
+details.plan>summary::-webkit-details-marker{display:none}
+details.plan>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translateY(-3px);flex:none;transition:transform .15s}
+details.plan[open]>summary::after{transform:rotate(-135deg) translateY(-3px)}
+.pm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;padding:10px 14px;border-top:1px solid var(--line);align-items:center;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;color:var(--ink);min-height:52px}
+button.pm[aria-expanded="true"]{background:var(--surface)}
+.pm .pn{font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:1.15rem;letter-spacing:.005em;line-height:1.05;min-width:0}
+.pm .pt{font-weight:800;font-stretch:70%;font-size:1.1rem;font-variant-numeric:tabular-nums;text-align:right}
+.pm .ps{grid-column:1/-1;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.pmc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px 12px;background:var(--surface)}
+.pmc .sq{width:44px;height:44px}
+.pmc .swapl{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.pmc .chip{min-height:40px;padding:0 12px;font-size:.88rem}
+.plan .prow{display:flex;gap:8px;padding:10px 14px 12px;border-top:1px solid var(--line)}
+.plan .prow .btn{min-height:40px;font-size:.9rem;padding:0 16px}
+.rail .stw{border-bottom:1px solid var(--line)}
+.rail .stw>.st{border-bottom:0}
+.rail .grp .stw:last-child{border-bottom:0}
+.rail details.plan{background:var(--surface);margin:0 0 10px}
+.hg{display:flex;flex-direction:column;gap:8px}
+.hg details.plan{background:var(--bg)}
+/* run screen, guided step */
+#rMoveTop{display:none;flex-direction:column;align-items:center;gap:8px;width:100%}
+#run.guided #rMoveTop{display:flex}
+#run.guided #rAct,#run.guided #rShape{display:none}
+#run.guided #rRep{order:-1;margin:0 0 8px}
+#run.guided .count{font-size:clamp(96px,29vw,170px);margin-top:4px}
+.mvname{height:1.84em;display:flex;align-items:center;justify-content:center;font-size:clamp(2.3rem,11.5vw,3.3rem);font-stretch:62%;font-weight:900;text-transform:uppercase;line-height:.92;letter-spacing:-.01em;max-width:100%}
+.mvname span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.sidepill{min-height:34px;padding:0 20px;border-radius:999px;background:var(--on);color:var(--act);font-weight:900;font-stretch:62%;letter-spacing:.12em;font-size:1.25rem;display:inline-flex;align-items:center;text-transform:uppercase}
+.sidepill.none{visibility:hidden}
+.mvbot{display:none;flex-direction:column;align-items:center;gap:12px;width:100%;margin-top:18px}
+#run.guided .mvbot{display:flex}
+.mvcue{font-size:1rem;line-height:1.3;max-width:320px;min-height:2.6em;opacity:.92;text-align:center;font-stretch:100%;font-weight:500}
+.mvdots{display:flex;gap:4px;justify-content:center;width:100%;max-width:340px;height:10px;align-items:center}
+.mvdots i{flex:0 1 8px;height:8px;border-radius:50%;background:var(--on);opacity:.25}
+.mvdots i.done{opacity:.7} .mvdots i.cur{opacity:1;transform:scale(1.4)}
+.pk-act{text-align:center;padding:0 28px}
+/* set-up sheet */
+.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
+.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+.steps li:first-child{border-top:0}
+.steps .n{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:900;font-stretch:62%;font-size:1.25rem}
+.steps b{display:block;font-weight:800;line-height:1.25}
+.steps p{font-size:.9rem;color:var(--muted);margin-top:2px;line-height:1.35}
+.steps .grow{margin-top:4px;min-height:44px}
+#sSetup{z-index:75}
 </style>
 </head>
 <body>
@@ -399,6 +453,7 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
       </div>
       <section class="hero" aria-label="Selected workout">
         <div class="hero-top"><div style="min-width:0"><h2 id="heroName"></h2><div class="sm" id="heroSum"></div></div><button class="btn text" id="heroMore" type="button">Details</button></div>
+        <div class="hg" id="heroGuided" hidden></div>
         <div class="stats" id="heroStats"></div>
         <div id="heroStrip" style="--sh:72px"></div>
         <button class="btn primary full tall" id="btnStart" type="button"><svg viewBox="0 0 24 24" fill="currentColor" style="width:24px;height:24px"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Start</button>
@@ -441,6 +496,10 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
           <div class="srow"><div class="tx"><b>Countdown ticks</b><span>Last three seconds of a step</span></div><label class="sw"><input type="checkbox" role="switch" id="tCd" aria-label="Countdown ticks"><span></span></label></div>
           <div class="srow"><div class="tx"><b>Vibration</b><span>Not on every phone or browser</span></div><label class="sw"><input type="checkbox" role="switch" id="tVib" aria-label="Vibration"><span></span></label></div>
         </div></div>
+      <div class="group"><h2 class="lbl">Guided warm-ups</h2>
+        <div class="glist">
+          <div class="srow"><div class="tx"><b>Include running drills</b><span>Adds A-skips, ankle bounces and strides to warm-ups of 8 minutes or more</span></div><label class="sw"><input type="checkbox" role="switch" id="tDrills" aria-label="Include running drills"><span></span></label></div>
+        </div></div>
       <div class="group"><h2 class="lbl">Route</h2>
         <div class="glist">
           <div class="srow"><div class="tx"><b>Record route</b><span>Saves a map, distance and climb with every session. Asks for location at Start.</span></div><label class="sw"><input type="checkbox" role="switch" id="tRoute" aria-label="Record route"><span></span></label></div>
@@ -448,8 +507,9 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
       <div class="group"><h2 class="lbl">Screen off</h2>
         <div class="glist">
           <div class="srow"><div class="tx"><b>Screen-off mode</b><span>Keep the timer alive when the phone locks</span></div><label class="sw"><input type="checkbox" role="switch" id="tScreenOff" aria-label="Screen-off mode"><span></span></label></div>
-          <div class="srow"><div class="tx"><b>Lock-screen alerts</b><span>A notification at each step</span></div><label class="sw"><input type="checkbox" role="switch" id="tAlerts" aria-label="Lock-screen alerts"><span></span></label></div>
+          <div class="srow"><div class="tx"><b>Lock-screen card</b><span>A live card with Pause and Skip. Reaches a paired watch too.</span></div><label class="sw"><input type="checkbox" role="switch" id="tLockCard" aria-label="Lock-screen card"><span></span></label></div>
           <div class="srow"><div class="tx"><b>Distance workouts: Pocket mode</b><span>Black screen, GPS stays on</span></div><label class="sw"><input type="checkbox" role="switch" id="tDistPocket" aria-label="Distance workouts: Pocket mode"><span></span></label></div>
+          <button class="srow" id="rowSetup" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span class="tx" style="flex:1"><b>Set up for screen-off runs</b><span>One-time phone settings, six short steps</span></span></button>
         </div>
         <p class="muted small" style="margin-top:8px">Keeps cues playing with the screen locked. GPS needs the screen on: Pocket mode keeps it on but black.</p></div>
       <div class="group"><h2 class="lbl">Theme</h2>
@@ -518,6 +578,24 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
     <div class="sh-foot"><button class="btn primary full tall" id="chPocket" type="button" style="min-height:56px;font-size:1.2rem">Start in Pocket mode</button><button class="btn full" id="chNormal" type="button">Start normally</button></div>
   </div>
 
+  <!-- set up for screen-off runs -->
+  <div class="sheet" id="sSetup" role="dialog" aria-modal="true" aria-labelledby="suTitle">
+    <div class="grab"></div>
+    <div class="sh-head"><h2 id="suTitle">Screen-off runs</h2><button class="sq" type="button" id="suClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sh-body">
+      <p class="muted">Six one-time Android settings so cues and the lock-screen card keep working with the screen off.</p>
+      <ol class="steps">
+        <li><span class="n">1</span><div><b>Lock-screen card: on</b><p>Shows the current phase, time left, Pause and Skip.</p><div class="grow"><span class="muted small">Lock-screen card</span><label class="sw"><input type="checkbox" role="switch" id="tLockCard2" aria-label="Lock-screen card"><span></span></label></div></div></li>
+        <li><span class="n">2</span><div><b>Show all notification content</b><p>Android Settings, Notifications, Lock screen, Show all notification content.</p></div></li>
+        <li><span class="n">3</span><div><b>Set the card to Default or High</b><p>When the card first appears, long-press it, tap the settings gear, set Intervals notifications to Default or High, with vibration on.</p></div></li>
+        <li><span class="n">4</span><div><b>Stop the battery from stopping it</b><p>Android Settings, Apps, Chrome (and Intervals if listed), Battery: Unrestricted. Samsung: Battery, Background usage limits, Never sleeping apps, add Chrome.</p></div></li>
+        <li><span class="n">5</span><div><b>Do Not Disturb</b><p>Allow Intervals through Do Not Disturb, or turn it off for runs.</p></div></li>
+        <li><span class="n">6</span><div><b>Watch</b><p>In the watch app, allow Chrome notifications so the card mirrors to your wrist.</p></div></li>
+      </ol>
+    </div>
+    <div class="sh-foot"><button class="btn primary full tall" id="suTest" type="button" style="min-height:56px;font-size:1.2rem">Send a test card</button><p class="muted small">Lock your phone to see it. It clears itself after 20 seconds.</p></div>
+  </div>
+
   <!-- run screen -->
   <div id="run" data-act="done" hidden>
     <div id="rWipe"></div>
@@ -529,9 +607,11 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
       <div class="rmid">
         <div class="actname" id="rAct"></div>
         <div class="shape" id="rShape" aria-hidden="true"></div>
+        <div id="rMoveTop"><div class="mvname" id="rMove"><span></span></div><div class="sidepill none" id="rSide"></div></div>
         <div class="count" id="rCount" role="timer" aria-live="off">0:00</div>
         <div class="cunit" id="rUnit"></div>
         <div class="pbar" aria-hidden="true"><b id="rFill"></b></div>
+        <div class="mvbot"><div class="mvcue" id="rCue"></div><div class="mvdots" id="rDots" aria-hidden="true"></div></div>
         <div class="rrep" id="rRep"></div>
       </div>
       <div class="rnext" id="rNext"></div>
@@ -579,7 +659,7 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.3.0'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.4.1'; /* keep in step with VERSION in sw.js */
 const $ = id => document.getElementById(id);
 const h = (tag, a = {}, kids = []) => {
   const e = document.createElement(tag);
@@ -608,16 +688,153 @@ const ACTS = [['Run','run'],['Walk','walk'],['Jog','jog'],['Sprint','sprint'],['
 const AK = Object.fromEntries(ACTS);
 const RUNLIKE = { Run: 1, Jog: 1, Sprint: 1 };
 const INTENSITY = { sprint: 100, run: 85, jog: 65, warm: 40, cool: 40, walk: 35, rest: 20 };
+
+/* ---------- guided warm-up and cool-down: the move library and the fitting function ---------- */
+const MOVES = [
+  {id:"brisk_walk",name:"Brisk walk",phase:"warm",block:"raise",secs:120,min:60,max:300,sides:false,cue:"Walk briskly, swing your arms, breathe steadily.",level:"easy"},
+  {id:"easy_jog",name:"Easy jog",phase:"warm",block:"raise",secs:90,min:45,max:240,sides:false,cue:"Jog so you could chat in full sentences.",level:"easy"},
+  {id:"march",name:"Marching",phase:"warm",block:"raise",secs:45,min:30,max:90,sides:false,cue:"March tall, lifting knees to a comfortable height.",level:"easy"},
+  {id:"leg_swing_fb",name:"Leg swings, front and back",phase:"warm",block:"mobilise",secs:20,min:12,max:40,sides:true,cue:"Hold a support, swing the leg forward and back.",level:"easy"},
+  {id:"leg_swing_ss",name:"Leg swings, side to side",phase:"warm",block:"mobilise",secs:20,min:12,max:40,sides:true,cue:"Face the support, swing the leg across and out.",level:"easy"},
+  {id:"hip_circles",name:"Hip circles",phase:"warm",block:"mobilise",secs:20,min:12,max:40,sides:true,cue:"Lift the knee, draw big slow circles with the hip.",level:"easy"},
+  {id:"lunge_reach",name:"Walking lunge with reach",phase:"warm",block:"mobilise",secs:40,min:20,max:60,sides:false,cue:"Step into a lunge, reach both arms overhead.",level:"easy"},
+  {id:"inchworm",name:"Inchworm",phase:"warm",block:"mobilise",secs:40,min:20,max:60,sides:false,cue:"Walk your hands out to plank, then walk back.",level:"moderate"},
+  {id:"glute_bridge",name:"Glute bridge",phase:"warm",block:"activate",secs:30,min:15,max:45,sides:false,cue:"Lie back, squeeze glutes, lift hips, lower slowly.",level:"easy"},
+  {id:"calf_raise",name:"Calf raises",phase:"warm",block:"activate",secs:25,min:15,max:40,sides:false,cue:"Rise onto your toes, lower slowly, stay balanced.",level:"easy"},
+  {id:"side_step",name:"Lateral side steps",phase:"warm",block:"activate",secs:30,min:15,max:45,sides:false,cue:"Slight squat, step sideways, keep toes forward.",level:"easy"},
+  {id:"high_knees",name:"High knees",phase:"warm",block:"prime",secs:20,min:10,max:30,sides:false,cue:"Quick light steps, drive knees up, stay tall.",level:"moderate"},
+  {id:"butt_kicks",name:"Butt kicks",phase:"warm",block:"prime",secs:20,min:10,max:30,sides:false,cue:"Flick heels toward your glutes, light quick steps.",level:"moderate"},
+  {id:"a_skip",name:"A-skips",phase:"warm",block:"prime",secs:30,min:15,max:40,sides:false,cue:"Skip, driving one knee up, opposite arm forward.",level:"moderate"},
+  {id:"pogos",name:"Ankle bounces",phase:"warm",block:"prime",secs:20,min:10,max:30,sides:false,cue:"Bounce on the balls of your feet, knees soft.",level:"moderate"},
+  {id:"strides",name:"Strides",phase:"warm",block:"prime",secs:15,min:10,max:20,sides:false,cue:"Build to a smooth fast run, relaxed, then walk back.",level:"moderate"},
+  {id:"easy_jog_down",name:"Easy jog",phase:"cool",block:"ease",secs:90,min:45,max:180,sides:false,cue:"Slow to a very easy jog, let breathing settle.",level:"easy"},
+  {id:"walk_down",name:"Easy walk",phase:"cool",block:"ease",secs:120,min:60,max:300,sides:false,cue:"Walk until your breathing is easy and heart rate drops.",level:"easy"},
+  {id:"deep_breaths",name:"Deep breathing",phase:"cool",block:"ease",secs:30,min:20,max:90,sides:false,cue:"Breathe in through the nose, out slowly, relax shoulders.",level:"easy"},
+  {id:"quad_stretch",name:"Standing quad stretch",phase:"cool",block:"stretch",secs:25,min:15,max:30,sides:true,cue:"Pull heel to glute, knees together, stand tall.",level:"easy"},
+  {id:"hamstring_stretch",name:"Hamstring stretch",phase:"cool",block:"stretch",secs:25,min:15,max:30,sides:true,cue:"Heel forward, hinge at hips, keep your back flat.",level:"easy"},
+  {id:"calf_wall",name:"Calf stretch at wall",phase:"cool",block:"stretch",secs:25,min:15,max:30,sides:true,cue:"Back heel down, lean into the wall, leg straight.",level:"easy"},
+  {id:"hip_flexor",name:"Hip flexor lunge",phase:"cool",block:"stretch",secs:25,min:15,max:30,sides:true,cue:"Kneel in a lunge, tuck pelvis, ease hips forward.",level:"easy"},
+  {id:"figure_four",name:"Glute figure-four",phase:"cool",block:"stretch",secs:25,min:15,max:30,sides:true,cue:"Ankle on opposite knee, sit back until you feel it.",level:"easy"},
+  {id:"side_bend",name:"Side bend",phase:"cool",block:"stretch",secs:20,min:15,max:30,sides:true,cue:"Cross one leg behind, reach overhead, lean away.",level:"easy"},
+  {id:"forward_fold",name:"Forward fold",phase:"cool",block:"stretch",secs:30,min:20,max:45,sides:false,cue:"Hinge forward, soft knees, let your arms hang.",level:"easy"},
+  {id:"childs_pose",name:"Child's pose",phase:"cool",block:"stretch",secs:30,min:20,max:60,sides:false,cue:"Sit back on your heels, arms long, breathe slowly.",level:"easy"}
+];
+/* FIT-BEGIN */
+const MV = Object.fromEntries(MOVES.map(m => [m.id, m]));
+const WARM_SHARE = { short: { raise: .55, mobilise: .35, activate: .10, prime: 0 }, medium: { raise: .35, mobilise: .30, activate: .20, prime: .15 }, long: { raise: .30, mobilise: .25, activate: .20, prime: .25 } };
+const COOL_SHARE = { short: { ease: .60, stretch: .40 }, medium: { ease: .45, stretch: .55 }, long: { ease: .35, stretch: .65 } };
+const MV_POOL = {
+  raise: ['brisk_walk', 'easy_jog', 'march'], mobilise: ['leg_swing_fb', 'leg_swing_ss', 'hip_circles', 'lunge_reach', 'inchworm'], activate: ['glute_bridge', 'calf_raise', 'side_step'],
+  primeEasy: ['high_knees', 'butt_kicks'], primeAll: ['high_knees', 'butt_kicks', 'a_skip', 'pogos', 'strides'],
+  ease: ['walk_down', 'easy_jog_down'], stretch: ['calf_wall', 'hamstring_stretch', 'hip_flexor', 'quad_stretch', 'figure_four', 'side_bend', 'forward_fold', 'childs_pose']
+};
+const MV_SHOW = { raise: ['march', 'brisk_walk', 'easy_jog'], ease: ['easy_jog_down', 'walk_down'] };
+const bandOf = T => T < 360 ? 'short' : T < 660 ? 'medium' : 'long';
+const mvSides = m => m.sides ? 2 : 1;
+const mvTot = (m, k) => m[k] * mvSides(m);
+const r5 = v => Math.round(v / 5) * 5;
+const sumOf = (a, f) => a.reduce((t, x) => t + f(x), 0);
+/* choose moves for a block with b seconds: keep adding until their usual lengths fill it, never past their minimums, two where they fit */
+function mvPick(pool, b, repeat) {
+  const sel = []; let nat = 0;
+  if (b <= 0) return sel;
+  for (const id of pool) { const n = mvTot(MV[id], 'secs'); if (sel.length && (nat >= b || (repeat && nat + n / 2 > b))) break; sel.push(id); nat += n; }
+  while (sel.length > 1 && sumOf(sel, id => mvTot(MV[id], 'min')) > b) sel.pop();
+  if (sel.length < 2 && pool.length > 1 && mvTot(MV[pool[0]], 'min') + mvTot(MV[pool[1]], 'min') <= b) sel.push(pool[1]);
+  if (sel.length === 1 && mvTot(MV[sel[0]], 'min') > b) return [];
+  return sel;
+}
+/* stretches: the priority three first, then the rest, then a second round of the priority three before any hold gets longer */
+function mvPickStretch(b) {
+  const order = MV_POOL.stretch; let sel = mvPick(order, b, true);
+  const nat = () => sumOf(sel, id => mvTot(MV[id], 'secs'));
+  if (sel.length === order.length) for (const id of order.slice(0, 3)) { const n = mvTot(MV[id], 'secs'); if (nat() + n / 2 > b) break; sel.push(id); }
+  return sel;
+}
+/* usual lengths scaled to fit b, held between each move's min and max, then each side or segment rounded to 5 s */
+function mvLayout(ids, b) {
+  const q = ids.map(id => { const m = MV[id]; return { id, m, nat: mvTot(m, 'secs'), lo: mvTot(m, 'min'), hi: mvTot(m, 'max') }; });
+  let x = q.map(i => i.nat);
+  for (let n = 0; n < 12; n++) {
+    const d = b - sumOf(x, v => v); if (Math.abs(d) < 0.5) break;
+    const free = q.map((i, k) => d > 0 ? x[k] < i.hi - 1e-9 : x[k] > i.lo + 1e-9), W = q.reduce((t, i, k) => t + (free[k] ? i.nat : 0), 0); if (!W) break;
+    x = x.map((v, k) => free[k] ? Math.min(q[k].hi, Math.max(q[k].lo, v + d * q[k].nat / W)) : v);
+  }
+  return q.map((i, k) => ({ id: i.id, per: Math.min(Math.floor(i.m.max / 5) * 5, Math.max(Math.ceil(i.m.min / 5) * 5, r5(x[k] / mvSides(i.m)))) }));
+}
+const mvSum = lay => sumOf(lay, e => e.per * mvSides(MV[e.id]));
+/* the plan for a guided warm-up ('warm') or cool-down ('cool') of totalSecs: [{ moveId, side: null|'left'|'right', secs }], summing exactly to totalSecs */
+function fit(phase, totalSecs, opts) {
+  opts = opts || {}; const ov = opts.ov || {}, T = Math.max(1, Math.round(totalSecs)), warm = phase === 'warm';
+  const ex = new Set(ov.exclude || []), sw = ov.swap || {}, shares = (warm ? WARM_SHARE : COOL_SHARE)[bandOf(T)];
+  const adj = ids => ids.filter(id => !ex.has(id)).map(id => sw[id] || id);
+  const byShow = (ids, list) => list ? ids.slice().sort((a, b) => { const i = list.indexOf(a), j = list.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); }) : ids;
+  const out = []; /* [{ blk, lay }] in playing order */
+  let sinkBlk, sinkPool, sinkMin, minSink;
+  if (warm) {
+    const primePool = (!(opts.beginner === false) || T < 480) ? MV_POOL.primeEasy : MV_POOL.primeAll;
+    let spill = 0; const blocks = {};
+    for (const blk of ['prime', 'activate', 'mobilise']) {
+      const b = shares[blk] * T + (blk === 'mobilise' ? spill : 0), pool = blk === 'prime' ? primePool : MV_POOL[blk];
+      const lay = mvLayout(adj(mvPick(pool, b)), b); blocks[blk] = lay; if (blk !== 'mobilise') spill += Math.max(0, b - mvSum(lay));
+    }
+    ['mobilise', 'activate', 'prime'].forEach(k => out.push({ blk: k, lay: blocks[k] }));
+    sinkBlk = 'raise'; sinkPool = MV_POOL.raise; minSink = 60;
+  } else {
+    const b = shares.stretch * T, lay = mvLayout(adj(mvPickStretch(b)), b);
+    out.push({ blk: 'stretch', lay }); sinkBlk = 'ease'; sinkPool = MV_POOL.ease; minSink = 60;
+  }
+  /* the raise (or ease) block takes whatever the others leave; if that is too little, drop prime, then activate, then trim mobilise */
+  const dropOrder = warm ? ['prime', 'activate', 'mobilise'] : ['stretch'];
+  const others = () => sumOf(out, o => mvSum(o.lay));
+  let tail = 0;
+  const breath = () => { if (warm || ex.has('deep_breaths')) return null; const left = T - others(); if (T < 180 || left - 30 < minSink) return null; const id = sw.deep_breaths || 'deep_breaths', m = MV[id], want = T >= 660 && left - 60 >= minSink ? 60 : 30; return { id, per: Math.min(Math.floor(m.max / 5) * 5, Math.max(Math.ceil(m.min / 5) * 5, want)) }; };
+  let br = breath();
+  for (let g = 0; g < 40 && T - others() - (br ? br.per : 0) < minSink; g++) {
+    let done = false;
+    for (const k of dropOrder) { const o = out.find(x => x.blk === k); if (o && o.lay.length) { o.lay.pop(); done = true; break; } }
+    if (!done) break; br = breath();
+  }
+  const sinkB = T - others() - (br ? br.per : 0);
+  let ids = adj(mvPick(sinkPool, sinkB)); if (!ids.length) ids = [sinkPool[0]];
+  ids = byShow(ids, MV_SHOW[sinkBlk]);
+  const lay = mvLayout(ids, sinkB);
+  let diff = sinkB - mvSum(lay);
+  if (diff) { let bi = 0; lay.forEach((e, i) => { if (e.per > lay[bi].per) bi = i; }); lay[bi].per += diff; }
+  const plan = []; /* move instances in playing order */
+  const inst = e => ({ id: e.id, segs: MV[e.id].sides ? [{ moveId: e.id, side: 'left', secs: e.per }, { moveId: e.id, side: 'right', secs: e.per }] : [{ moveId: e.id, side: null, secs: e.per }] });
+  if (warm) { plan.push.apply(plan, lay.map(inst)); out.forEach(o => plan.push.apply(plan, o.lay.map(inst))); }
+  else { plan.push.apply(plan, lay.map(inst)); out.forEach(o => plan.push.apply(plan, o.lay.map(inst))); if (br) plan.push(inst(br)); }
+  let res = plan;
+  if (ov.order && ov.order.length) {
+    const left = plan.slice(), first = [];
+    ov.order.forEach(id => { const i = left.findIndex(p => p.id === id); if (i >= 0) first.push(left.splice(i, 1)[0]); });
+    res = first.concat(left);
+  }
+  return [].concat.apply([], res.map(p => p.segs));
+}
+/* consecutive segments of one move (its left and right sides) as one instance, for lists and overrides */
+function mvGroups(segs) {
+  const g = [];
+  segs.forEach(s => { const l = g[g.length - 1]; if (l && l.id === s.moveId && s.side === 'right' && l.segs.length === 1 && l.segs[0].side === 'left') { l.segs.push(s); l.secs += s.secs; } else g.push({ id: s.moveId, segs: [s], secs: s.secs }); });
+  return g;
+}
+/* FIT-END */
+
+const isWC = a => a === 'Warm-up' || a === 'Cool-down';
+const isGuided = s => !!(s.guided && s.kind === 'time' && isWC(s.act));
+const phaseOf = a => a === 'Warm-up' ? 'warm' : 'cool';
 const st = (act, kind, val) => ({ type: 'step', act, kind, val });
+const gst = (act, val) => ({ type: 'step', act, kind: 'time', val, guided: true });
 const rp = (count, steps) => ({ type: 'rep', count, steps });
 const PRESETS = [
-  { id: 'p1', name: 'Run 1 / Walk 1', preset: true, items: [st('Warm-up','time',300), rp(8,[st('Run','time',60), st('Walk','time',60)]), st('Cool-down','time',300)] },
-  { id: 'p2', name: '500 m repeats', preset: true, items: [st('Warm-up','time',300), rp(6,[st('Run','dist',500), st('Walk','time',120)]), st('Cool-down','time',300)] },
-  { id: 'p3', name: 'Run 2 / Walk 1', preset: true, items: [st('Warm-up','time',300), rp(7,[st('Run','time',120), st('Walk','time',60)]), st('Cool-down','time',300)] },
-  { id: 'p4', name: 'Pyramid', preset: true, items: [st('Warm-up','time',300), st('Run','time',60), st('Walk','time',60), st('Run','time',120), st('Walk','time',60), st('Run','time',180), st('Walk','time',90), st('Run','time',120), st('Walk','time',60), st('Run','time',60), st('Cool-down','time',300)] }
+  { id: 'p1', name: 'Run 1 / Walk 1', preset: true, items: [gst('Warm-up',300), rp(8,[st('Run','time',60), st('Walk','time',60)]), gst('Cool-down',300)] },
+  { id: 'p2', name: '500 m repeats', preset: true, items: [gst('Warm-up',300), rp(6,[st('Run','dist',500), st('Walk','time',120)]), gst('Cool-down',300)] },
+  { id: 'p3', name: 'Run 2 / Walk 1', preset: true, items: [gst('Warm-up',300), rp(7,[st('Run','time',120), st('Walk','time',60)]), gst('Cool-down',300)] },
+  { id: 'p4', name: 'Pyramid', preset: true, items: [gst('Warm-up',300), st('Run','time',60), st('Walk','time',60), st('Run','time',120), st('Walk','time',60), st('Run','time',180), st('Walk','time',90), st('Run','time',120), st('Walk','time',60), st('Run','time',60), gst('Cool-down',300)] }
 ];
 let user = [], hist = [], selId = 'p1';
-const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, volume: 0.9, vib: true, cd: true, theme: 'system', screenOff: true, alerts: false, distPocket: true, audioMode: 'pause', lockCtl: false, route: true };
+const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, volume: 0.9, vib: true, cd: true, theme: 'system', screenOff: true, lockCard: true, drills: false, distPocket: true, audioMode: 'pause', lockCtl: false, route: true };
 (() => {
   const u = S.get('workouts'); if (Array.isArray(u)) user = u;
   const hh = S.get('history'); if (Array.isArray(hh)) hist = hh;
@@ -626,6 +843,8 @@ const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, vol
     if (s.beep === false && !('sound' in s)) settings.sound = false;
     if (!['off', 'short', 'full'].includes(settings.voice)) settings.voice = 'short';
     if (!['pause', 'mix'].includes(settings.audioMode)) settings.audioMode = 'pause';
+    if (!('lockCard' in s) && typeof s.alerts === 'boolean') settings.lockCard = s.alerts;
+    settings.lockCard = !!settings.lockCard; settings.drills = !!settings.drills;
     settings.volume = Math.min(1, Math.max(0, +settings.volume || 0.9)); }
   const sel = S.get('sel'); if (sel) selId = sel;
 })();
@@ -640,8 +859,8 @@ const distParts = m => { m = Math.round(m); return m >= 1000 ? [(m / 1000).toFix
 const fmtDist = m => distParts(m).join(' ');
 const pace = act => RUNLIKE[act] ? settings.runPace : settings.walkPace;
 const flatten = items => { const o = [];
-  items.forEach(it => { if (it.type === 'step') o.push({ act: it.act, kind: it.kind, val: it.val, rep: null });
-    else for (let r = 1; r <= it.count; r++) it.steps.forEach((s, j) => o.push({ act: s.act, kind: s.kind, val: s.val, rep: { i: r, n: it.count }, rj: j })); });
+  items.forEach(it => { if (it.type === 'step') o.push({ act: it.act, kind: it.kind, val: it.val, rep: null, g: isGuided(it), ov: it.ov });
+    else for (let r = 1; r <= it.count; r++) it.steps.forEach((s, j) => o.push({ act: s.act, kind: s.kind, val: s.val, rep: { i: r, n: it.count }, rj: j, g: isGuided(s), ov: s.ov })); });
   return o; };
 const planSec = s => s.kind === 'time' ? s.val : s.val / 1000 * pace(s.act);
 const planDist = s => s.kind === 'time' ? s.val / pace(s.act) * 1000 : s.val;
@@ -662,6 +881,62 @@ function strip(flat, ink) {
   const e = h('div', { class: 'strip' + (ink ? ' ink' : ''), 'aria-hidden': 'true' });
   flat.forEach(s => e.append(h('i', { class: 'a-' + AK[s.act], style: 'flex-grow:' + Math.max(1, planSec(s)).toFixed(1) + ';height:' + INTENSITY[AK[s.act]] + '%' })));
   return e;
+}
+
+/* ---------- guided plans: lists in the builder, detail sheet and home ---------- */
+const movesTxt = n => n + (n === 1 ? ' move' : ' moves');
+const planOf = s => fit(phaseOf(s.act), s.val, { beginner: !settings.drills, ov: s.ov });
+const subTxt = g => g.segs.length > 1 ? 'Left ' + fmt(g.segs[0].secs) + ' · Right ' + fmt(g.segs[1].secs) : null;
+function planRowsRO(s) {
+  return mvGroups(planOf(s)).map(g => h('div', { class: 'pm' }, [h('span', { class: 'pn', text: MV[g.id].name }), h('span', { class: 'pt', text: fmt(g.secs) }), subTxt(g) ? h('span', { class: 'ps', text: subTxt(g) }) : null]));
+}
+function planRO(s, label) {
+  const n = mvGroups(planOf(s)).length;
+  return h('details', { class: 'plan' }, [h('summary', {}, [h('span', { text: (label || 'Guided') + ': ' + movesTxt(n) })])].concat(planRowsRO(s)));
+}
+const openPlans = new WeakSet();
+const ovEmpty = ov => !ov || !((ov.exclude && ov.exclude.length) || (ov.swap && Object.keys(ov.swap).length) || (ov.order && ov.order.length));
+/* the editable plan inside a builder step: tap a move for its controls (earlier, later, swap, remove) */
+function planEditor(s) {
+  const wrap = h('details', { class: 'plan' }); let sel = -1, pick = false;
+  if (openPlans.has(s)) wrap.open = true;
+  wrap.addEventListener('toggle', () => { if (wrap.open) openPlans.add(s); else openPlans.delete(s); });
+  const ovOf = () => { if (!s.ov) s.ov = { exclude: [], swap: {}, order: [] }; return s.ov; };
+  const settle = () => { if (ovEmpty(s.ov)) delete s.ov; };
+  const draw = () => {
+    const gs = mvGroups(planOf(s)), ids = gs.map(g => g.id), ph = phaseOf(s.act);
+    if (sel >= gs.length) sel = -1;
+    wrap.textContent = '';
+    wrap.append(h('summary', {}, [h('span', { text: 'Guided: ' + movesTxt(gs.length) })]));
+    gs.forEach((g, i) => {
+      const b = h('button', { class: 'pm', type: 'button', 'aria-expanded': String(sel === i), onclick: () => { sel = sel === i ? -1 : i; pick = false; draw(); } },
+        [h('span', { class: 'pn', text: MV[g.id].name }), h('span', { class: 'pt', text: fmt(g.secs) }), subTxt(g) ? h('span', { class: 'ps', text: subTxt(g) }) : null]);
+      wrap.append(b);
+      if (sel !== i) return;
+      const ctl = h('div', { class: 'pmc' });
+      const sq = (label, svg, fn, dis) => { const e = h('button', { class: 'sq', type: 'button', 'aria-label': label, disabled: !!dis, onclick: fn }); e.innerHTML = svg; return e; };
+      const reorder = d => () => { const j = i + d; if (j < 0 || j >= ids.length) return; const o = ids.slice(); [o[i], o[j]] = [o[j], o[i]]; ovOf().order = o; sel = j; draw(); };
+      ctl.append(sq('Move earlier', ICON.up, reorder(-1), i === 0), sq('Move later', ICON.down, reorder(1), i === ids.length - 1),
+        h('button', { class: 'btn', type: 'button', style: 'min-height:44px;padding:0 16px;font-size:.9rem', text: 'Swap', onclick: () => {
+          const alts = MOVES.filter(m => m.phase === ph && m.block === MV[g.id].block && ids.indexOf(m.id) < 0);
+          if (!alts.length) { toast('No other moves to swap in'); return; } pick = !pick; draw(); } }),
+        sq('Remove move', ICON.del, () => {
+          const ov = ovOf(), orig = Object.keys(ov.swap).find(k => ov.swap[k] === g.id);
+          if (orig) { delete ov.swap[orig]; ov.exclude.push(orig); } else ov.exclude.push(g.id);
+          sel = -1; settle(); draw(); }, ids.length < 2));
+      if (pick) {
+        const l = h('div', { class: 'swapl' });
+        MOVES.filter(m => m.phase === ph && m.block === MV[g.id].block && ids.indexOf(m.id) < 0).forEach(m => l.append(h('button', { class: 'chip', type: 'button', text: m.name, onclick: () => {
+          const ov = ovOf(), orig = Object.keys(ov.swap).find(k => ov.swap[k] === g.id) || g.id;
+          if (m.id === orig) delete ov.swap[orig]; else ov.swap[orig] = m.id;
+          pick = false; settle(); draw(); } })));
+        ctl.append(l);
+      }
+      wrap.append(ctl);
+    });
+    if (!ovEmpty(s.ov)) wrap.append(h('div', { class: 'prow' }, [h('button', { class: 'btn', type: 'button', text: 'Reset to automatic', onclick: () => { delete s.ov; sel = -1; pick = false; draw(); } })]));
+  };
+  wrap.redraw = draw; draw(); return wrap;
 }
 
 /* ---------- toast ---------- */
@@ -723,6 +998,8 @@ function renderWorkouts() {
   $('heroName').textContent = w.name; $('heroSum').textContent = summary(w.items);
   const hs = $('heroStats'); hs.textContent = ''; hs.append(timeStat(ct.t, 'Total time'), distStat(ct.d, 'Est. distance'));
   $('heroStrip').replaceChildren(strip(ct.f));
+  const hg = $('heroGuided'); hg.textContent = ''; const gsteps = w.items.filter(it => it.type === 'step' && isGuided(it));
+  gsteps.forEach(it => hg.append(planRO(it, 'Guided ' + (it.act === 'Warm-up' ? 'warm-up' : 'cool-down')))); hg.hidden = !gsteps.length;
   const l = $('wlist'); l.textContent = '';
   all().forEach(x => {
     const t = totals(x.items), dp = distParts(t.d);
@@ -735,7 +1012,7 @@ function renderWorkouts() {
 }
 
 /* ---------- detail sheet ---------- */
-let sheetOpen = { sDetail: false, sBuild: false, sChoice: false, sSession: false };
+let sheetOpen = { sDetail: false, sBuild: false, sChoice: false, sSession: false, sSetup: false };
 function showSheet(id) { $(id).classList.add('on'); sheetOpen[id] = true; $('scrim').classList.add('on'); }
 function hideSheet(id) { $(id).classList.remove('on'); sheetOpen[id] = false; if (id === 'sSession') sessionClosed(); if (!Object.values(sheetOpen).some(Boolean)) $('scrim').classList.remove('on'); }
 function openSheet(id) { if (sheetOpen[id]) return; showSheet(id); pushLayer(id, () => hideSheet(id)); }
@@ -745,13 +1022,14 @@ $('dClose').addEventListener('click', closeTop);
 $('bClose').addEventListener('click', closeTop);
 $('cClose').addEventListener('click', closeTop);
 $('sClose').addEventListener('click', closeTop);
+$('suClose').addEventListener('click', closeTop);
 $('chPocket').addEventListener('click', () => { settings.distPocket = true; saveSettings(); startRun({ pocket: true }); });
 $('chNormal').addEventListener('click', () => startRun({ pocket: false }));
 
 let confirmDel = false;
 function openDetail(id) { selId = id; S.set('sel', id); confirmDel = false; renderWorkouts(); renderDetail(); openSheet('sDetail'); warmGps(); idleWarm(); }
 $('heroMore').addEventListener('click', () => openDetail(selId));
-function railStep(s) { return h('div', { class: 'st a-' + AK[s.act] }, [h('span', { class: 'n', text: s.act }), h('span', { class: 'v', text: s.kind === 'time' ? fmt(s.val) : s.val + ' m' })]); }
+function railStep(s) { return h('div', { class: 'stw a-' + AK[s.act] }, [h('div', { class: 'st' }, [h('span', { class: 'n', text: s.act }), h('span', { class: 'v', text: s.kind === 'time' ? fmt(s.val) : s.val + ' m' })]), isGuided(s) ? planRO(s) : null]); }
 function renderDetail() {
   const w = cur(), t = totals(w.items);
   $('dTitle').textContent = w.name; $('dTag').hidden = !w.preset;
@@ -826,21 +1104,34 @@ function iconize(el, icons) { el.querySelectorAll('.sq').forEach((b, k) => { b.i
 function stepEditor(s, list, i, inRep) {
   const card = h('div', { class: 'step a-' + AK[s.act] });
   const chips = h('div', { class: 'actchips', role: 'group', 'aria-label': 'Activity' });
-  const drawChips = () => { chips.textContent = ''; ACTS.forEach(([name, key]) => chips.append(h('button', { type: 'button', class: 'chip a-' + key, 'aria-pressed': String(s.act === name), onclick: () => { s.act = name; card.className = 'step a-' + key; drawChips(); updTot(); } }, [h('i'), name]))); };
-  const target = h('div', { class: 'target' });
+  const drawChips = () => { chips.textContent = ''; ACTS.forEach(([name, key]) => chips.append(h('button', { type: 'button', class: 'chip a-' + key, 'aria-pressed': String(s.act === name), onclick: () => { s.act = name; card.className = 'step a-' + key; if (isWC(name) && s.guided === undefined) { s.guided = true; if (s.kind !== 'time') { s.kind = 'time'; s.val = 300; } } drawChips(); drawGuided(); drawTarget(); updTot(); } }, [h('i'), name]))); };
+  const target = h('div', { class: 'target' }), gbox = h('div', { class: 'gbox' });
+  let plan = null;
+  const drawGuided = () => {
+    gbox.textContent = ''; plan = null; gbox.hidden = !isWC(s.act); if (!isWC(s.act)) return;
+    const sw = h('input', { type: 'checkbox', role: 'switch', 'aria-label': 'Guided' }); sw.checked = !!s.guided;
+    sw.addEventListener('change', () => { s.guided = sw.checked; if (s.guided && s.kind !== 'time') { s.kind = 'time'; s.val = 300; } drawGuided(); drawTarget(); updTot(); });
+    gbox.append(h('div', { class: 'grow' }, [h('b', { text: 'Guided' }), h('label', { class: 'sw' }, [sw, h('span')])]));
+    if (s.guided) {
+      gbox.append(h('p', { class: 'gnote', text: 'Fits moves to your time. Moving stretches before, held stretches after.' }));
+      if (s.act === 'Cool-down') gbox.append(h('p', { class: 'gnote', text: 'Settles your breathing and stretches tight spots.' }));
+      plan = planEditor(s); gbox.append(plan);
+    }
+  };
   const drawTarget = () => {
     target.textContent = '';
+    const guided = isWC(s.act) && !!s.guided; if (guided) s.kind = 'time';
     const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Target type' }, ['time', 'dist'].map(k => h('button', { type: 'button', 'aria-pressed': String(s.kind === k), text: k === 'time' ? 'Time' : 'Distance', onclick: () => { if (s.kind === k) return; s.kind = k; s.val = k === 'time' ? 60 : 400; drawTarget(); updTot(); } })));
-    target.append(seg);
-    if (s.kind === 'time') target.append(h('div', { style: 'display:flex;align-items:center;gap:10px' }, [mmss(() => s.val, v => { if (v > 0) { s.val = v; updTot(); return true; } return false; }, 'Time'), h('span', { class: 'unit', text: 'min : sec' })]));
+    if (!guided) target.append(seg);
+    if (s.kind === 'time') target.append(h('div', { style: 'display:flex;align-items:center;gap:10px' }, [mmss(() => s.val, v => { if (v > 0) { s.val = v; updTot(); if (plan) plan.redraw(); return true; } return false; }, 'Time'), h('span', { class: 'unit', text: 'min : sec' })]));
     else {
       const inp = numInput(() => s.val, 1, 99999, n => { s.val = n; updTot(); }, 'Distance in metres', 'wide');
       target.append(h('div', { style: 'display:flex;align-items:center;gap:10px' }, [inp, h('span', { class: 'unit', text: 'metres' })]));
       target.append(h('div', { class: 'qchips' }, [100, 200, 400, 500, 800, 1000].map(n => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(s.val === n), text: String(n), onclick: () => { s.val = n; inp.set(n); drawTarget(); updTot(); } }))));
     }
   };
-  drawChips(); drawTarget();
-  card.append(h('div', { class: 'bar-row' }, [h('b', { class: 'muted', text: inRep ? 'Step ' + (i + 1) : 'Step' }), iconize(tools(list, i, 'step'), [ICON.up, ICON.down, ICON.del])]), chips, target);
+  drawChips(); drawGuided(); drawTarget();
+  card.append(h('div', { class: 'bar-row' }, [h('b', { class: 'muted', text: inRep ? 'Step ' + (i + 1) : 'Step' }), iconize(tools(list, i, 'step'), [ICON.up, ICON.down, ICON.del])]), chips, target, gbox);
   return card;
 }
 function renderBuilder() {
@@ -1268,8 +1559,20 @@ function applyTheme() {
   const dark = settings.theme === 'dark' || (settings.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', settings.theme === 'system' ? (m.media.includes('dark') ? '#000000' : '#FFFFFF') : (dark ? '#000000' : '#FFFFFF')));
 }
+const NOTIF_HELP = 'Notifications are blocked. In Chrome: lock icon, Permissions, Notifications, Allow.';
+const syncLockCard = () => { const on = !!settings.lockCard && 'Notification' in window && Notification.permission !== 'denied'; ['tLockCard', 'tLockCard2'].forEach(id => { $(id).checked = on; }); };
+/* turning the card on asks for permission right inside the click; a refusal turns it back off */
+function setLockCard(on) {
+  const off = msg => { settings.lockCard = false; saveSettings(); syncLockCard(); if (msg) toast(msg); };
+  if (!on) { off(); return; }
+  if (!('Notification' in window)) { off('Notifications are not available here'); return; }
+  const ok = () => { settings.lockCard = true; saveSettings(); syncLockCard(); };
+  if (Notification.permission === 'granted') { ok(); return; }
+  if (Notification.permission === 'denied') { off(NOTIF_HELP); return; }
+  try { Notification.requestPermission().then(p => { if (p === 'granted') ok(); else off(NOTIF_HELP); }).catch(() => off()); } catch (e) { off(); }
+}
 let settingsBuilt = false;
-const TOG = [['tCd', 'cd'], ['tVib', 'vib'], ['tSound', 'sound'], ['tScreenOff', 'screenOff'], ['tDistPocket', 'distPocket'], ['tRoute', 'route'], ['tLockCtl', 'lockCtl']];
+const TOG = [['tCd', 'cd'], ['tVib', 'vib'], ['tSound', 'sound'], ['tScreenOff', 'screenOff'], ['tDistPocket', 'distPocket'], ['tRoute', 'route'], ['tLockCtl', 'lockCtl'], ['tDrills', 'drills']];
 const LAB = [['run', 'Run'], ['sprint', 'Sprint'], ['jog', 'Jog'], ['walk', 'Walk'], ['rest', 'Rest'], ['warm', 'Warm-up'], ['cool', 'Cool-down'], ['finish', 'Finish'], ['cdUp', 'Countdown up'], ['cdDown', 'Countdown down'], ['half', 'Halfway'], ['lastOne', 'Last one']];
 let audH = null;
 function audition(name) { ensureAudio(); if (!AC || !CH) return; if (audH) killNodes(audH, true); try { audH = SND.demo(name, AC, CH.bus, AC.currentTime + 0.03); } catch (e) {} }
@@ -1279,12 +1582,9 @@ function renderSettings() {
     const paceW = (host, key, label) => host.append(mmss(() => settings[key], v => { if (v >= 120 && v <= 1800) { settings[key] = v; saveSettings(); renderWorkouts(); return true; } return false; }, label));
     paceW($('paceRun'), 'runPace', 'Run pace'); paceW($('paceWalk'), 'walkPace', 'Walk pace');
     TOG.forEach(([id, k]) => $(id).addEventListener('change', () => { settings[k] = $(id).checked; saveSettings(); }));
-    $('tAlerts').addEventListener('change', () => {
-      const off = () => { settings.alerts = false; $('tAlerts').checked = false; saveSettings(); };
-      if (!$('tAlerts').checked) { off(); return; }
-      if (!('Notification' in window)) { off(); toast('Notifications are not available here'); return; }
-      try { Notification.requestPermission().then(p => { if (p === 'granted') { settings.alerts = true; saveSettings(); } else { off(); toast('Notifications are blocked for this app'); } }).catch(off); } catch (e) { off(); }
-    });
+    ['tLockCard', 'tLockCard2'].forEach(id => $(id).addEventListener('change', () => setLockCard($(id).checked)));
+    $('rowSetup').addEventListener('click', () => { syncLockCard(); openSheet('sSetup'); });
+    $('suTest').addEventListener('click', testCard);
     $('voiceSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings.voice = b.dataset.v; saveSettings(); renderSettings(); if (R) return; ensureAudio(); if (settings.voice !== 'off') speak(settings.voice === 'full' ? 'Run. One minute. Up next, walk.' : 'Run. One minute.'); }));
     $('audSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings.audioMode = b.dataset.v; saveSettings(); renderSettings(); idleWarm(); }));
     const vol = $('vol');
@@ -1298,7 +1598,7 @@ function renderSettings() {
     $('ver').textContent = APP_VERSION;
   }
   TOG.forEach(([id, k]) => { $(id).checked = !!settings[k]; });
-  $('tAlerts').checked = !!settings.alerts && 'Notification' in window && Notification.permission === 'granted';
+  syncLockCard();
   $('vol').value = settings.volume;
   $('voiceSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === settings.voice)));
   $('themeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === settings.theme)));
@@ -1660,6 +1960,16 @@ function stepCues(k, vis, at, pin, cd) {
   return out;
 }
 /* where a step ends on the wall clock; a distance step ends when GPS says so, so it has no end time */
+/* inside a guided step: a soft tick at each move change, two ticks a fifth apart (A4, E5) to switch sides, and the move spoken */
+function moveCues(s, id, S) {
+  const out = [], n = SND.note;
+  for (let j = 1; j < s.segs.length; j++) {
+    const g = s.segs[j], p = s.segs[j - 1], at = S + s.segCum[j] * 1000, flip = p.moveId === g.moveId;
+    if (settings.sound) out.push({ id: id + 'mv' + j, at, kind: 'audio', play: w => flip ? SND.tick(AC, CH.bus, n('A4'), w, 0.09).concat(SND.tick(AC, CH.bus, n('E5'), w + 0.11, 0.09)) : SND.tick(AC, CH.bus, n('G5'), w, 0.06) });
+    if (settings.voice !== 'off') out.push({ id: id + 'mvsay' + j, at: at + 350, kind: 'speech', text: moveSpeech(g, p) });
+  }
+  return out;
+}
 function endWall(k, S, now) { const s = R.seq[k]; return s.kind === 'time' ? S + s.val * 1000 : null; }
 function desired(now) {
   const out = [], seq = R.seq, clip = pauseMode(); let S = now - (R.stepMs + (now - R.last)), k = R.idx, end = true, lead = null;
@@ -1668,6 +1978,7 @@ function desired(now) {
     const s = seq[k], key = AK[s.act], vis = (R.vis[k] || 0) + (k > R.idx ? 1 : 0), id = k + '.' + vis + ':', E = endWall(k, S, now);
     if (k > R.idx) stepCues(k, vis, S, false, lead).forEach(c => out.push(c));
     lead = null;
+    if (s.segs && s.kind === 'time') moveCues(s, id, S).forEach(c => out.push(c));
     if (s.kind === 'time' && E != null) {
       const hard = !!HARD[key], cd = cdOf(seq, k);
       if (s.val >= 60) {
@@ -1734,11 +2045,18 @@ function amountWords(s) {
 }
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 const actWord = a => a === 'Warm-up' ? 'Warm up' : a === 'Cool-down' ? 'Cool down' : a;
+/* a guided move, spoken at each change: the name and side, and in Full the one-line cue as well */
+function moveSpeech(g, prev) {
+  if (prev && prev.moveId === g.moveId && g.side === 'right') return 'Right side.';
+  const m = MV[g.moveId]; let t = m.name + (g.side ? '. ' + cap(g.side) + ' side.' : '.');
+  if (settings.voice === 'full') t += ' ' + m.cue; return t;
+}
 function voiceText(k) {
   if (settings.voice === 'off') return '';
   const s = R.seq[k], nx = R.seq[k + 1], last = isLastOne(k), base = actWord(s.act) + '. ' + cap(amountWords(s)) + '.';
-  if (settings.voice === 'short') return last ? 'Last one.' : base;
-  return (last ? 'Last one. ' : '') + base + (nx ? ' Up next, ' + actWord(nx.act).toLowerCase() + '.' : ' Last step.');
+  const mv = s.segs ? ' ' + moveSpeech(s.segs[0], null) : '';
+  if (settings.voice === 'short') return (last ? 'Last one.' : base) + mv;
+  return (last ? 'Last one. ' : '') + base + (nx ? ' Up next, ' + actWord(nx.act).toLowerCase() + '.' : ' Last step.') + mv;
 }
 function speak(text) {
   if (!text || settings.voice === 'off') return;
@@ -1817,13 +2135,103 @@ function msUpdate(s, left, elapsed) {
 }
 function msClear() { if (!MS) return; try { MS.metadata = null; MS.playbackState = 'none'; MS.setPositionState(); } catch (e) {} msKey = ''; }
 
-/* ---------- lock-screen notifications (optional, they also reach a paired watch) ---------- */
+/* ---------- lock-screen card: ONE ongoing notification (tag intervals-session), also mirrored to a paired watch ----------
+   Posted from the page through the service worker registration. It cannot count down by itself, so the page refreshes it. */
 let swReg = null;
-function notifyStep(s, nx) {
-  if (!settings.alerts || !document.hidden || !swReg || !('Notification' in window) || Notification.permission !== 'granted') return;
-  try { swReg.showNotification(s.act.toUpperCase() + ' · ' + (s.kind === 'time' ? fmt(s.val) : s.val + ' m'), { body: nx ? 'Up next: ' + stepTxt(nx) : 'Last step', tag: 'intervals-step', renotify: true, silent: false, icon: 'icon-192.png', badge: 'badge-96.png', vibrate: HAP[AK[s.act]], requireInteraction: false }).catch(() => {}); } catch (e) {}
+const HEX = { run: '#FF4B1F', walk: '#19E3B1', jog: '#FFB400', sprint: '#C4122F', rest: '#8C98A4', warm: '#FFE100', cool: '#1F5BFF' };
+const clock24 = ms => { const d = new Date(ms); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const cardOn = () => !!(settings.lockCard && swReg && 'Notification' in window && Notification.permission === 'granted');
+const segIdx = (s, sec) => { const c = s.segCum; let j = c.length - 1; while (j > 0 && c[j] > sec) j--; return j; };
+/* 720 x 360 PNG: black, the phase name and time on top, the interval strip below with its playhead */
+function cardImage(d) {
+  try {
+    const c = document.createElement('canvas'); c.width = 720; c.height = 360; const x = c.getContext('2d');
+    x.fillStyle = '#000'; x.fillRect(0, 0, 720, 360);
+    const hex = HEX[AK[d.seq[d.idx].act]] || '#fff', fam = 'Archivo, "Arial Narrow", "Roboto Condensed", sans-serif';
+    const font = (w, px) => { x.font = w + ' ' + px + 'px ' + fam; try { x.fontStretch = 'extra-condensed'; } catch (e) {} };
+    x.textBaseline = 'alphabetic'; x.textAlign = 'right'; x.fillStyle = '#fff'; font(900, 112); x.fillText(d.time, 684, 156);
+    const tw = x.measureText(d.time).width;
+    x.textAlign = 'left'; x.fillStyle = hex; font(800, 30); try { x.letterSpacing = '3px'; } catch (e) {} x.fillText(d.label.toUpperCase(), 36, 58); try { x.letterSpacing = '0px'; } catch (e) {}
+    let px = 112; const maxW = 648 - tw - 28; font(900, px);
+    while (x.measureText(d.name.toUpperCase()).width > maxW && px > 40) { px -= 4; font(900, px); }
+    x.fillStyle = '#fff'; x.fillText(d.name.toUpperCase(), 36, 156);
+    const X0 = 36, W = 648, base = 336, maxH = 140, n = d.seq.length;
+    const pos = Math.min(1, (d.cum[d.idx] + d.frac * planSec(d.seq[d.idx])) / d.cumTot), px0 = X0 + pos * W, gap = 2;
+    const totW = W - gap * (n - 1); let cx = X0;
+    d.seq.forEach(q => {
+      const w = Math.max(1.5, planSec(q) / d.cumTot * totW), hh = Math.max(8, INTENSITY[AK[q.act]] / 100 * maxH), col = HEX[AK[q.act]];
+      x.fillStyle = col;
+      const d0 = Math.max(0, Math.min(w, px0 - cx));
+      x.globalAlpha = 1; if (d0 > 0) x.fillRect(cx, base - hh, d0, hh);
+      x.globalAlpha = .35; if (d0 < w) x.fillRect(cx + d0, base - hh, w - d0, hh);
+      cx += w + gap;
+    });
+    x.globalAlpha = 1; x.fillStyle = '#fff'; x.fillRect(px0 - 2, 176, 4, 170);
+    return c.toDataURL('image/png');
+  } catch (e) { return null; }
 }
-function closeNotifs() { try { if (swReg) swReg.getNotifications({ tag: 'intervals-step' }).then(l => l.forEach(n => n.close())).catch(() => {}); } catch (e) {} }
+/* what the card says now: { title, body, d } where d feeds the image */
+function cardInfo() {
+  const s = R.seq[R.idx], nx = R.seq[R.idx + 1], secs = R.stepMs / 1000, ACT = s.act.toUpperCase();
+  let left, endMs = null, name = ACT, time, label, title;
+  if (s.kind === 'time') { const rs = Math.max(0, s.val - secs); left = fmt(Math.ceil(rs)); endMs = Date.now() + rs * 1000; time = left; }
+  else { left = Math.ceil(Math.max(0, s.val - covered(s))) + ' m'; time = left; }
+  label = s.rep ? 'Rep ' + s.rep.i + ' of ' + s.rep.n : 'Step ' + (R.idx + 1) + ' of ' + R.seq.length;
+  if (s.segs) {
+    const j = segIdx(s, secs), g = s.segs[j], m = MV[g.moveId], se = j + 1 < s.segs.length ? s.segCum[j + 1] : s.val;
+    time = fmt(Math.ceil(Math.max(0, se - secs))); name = m.name; label = ACT + (g.side ? ' · ' + g.side : '');
+    title = ACT + ' · ' + m.name + ' · ' + time;
+  } else title = ACT + ' · ' + left + ' left';
+  const parts = [nx ? 'Next: ' + stepTxt(nx) : 'Last step'];
+  if (s.rep) parts.push('Rep ' + s.rep.i + ' of ' + s.rep.n);
+  if (R.use && R.gpsTot >= 10) parts.push(km2(R.gpsTot).join(' '));
+  if (R.paused) { title = 'PAUSED · ' + title; label = 'Paused'; parts.push('Paused'); }
+  else if (endMs) parts.push('until ' + clock24(endMs)); else parts.push(left + ' left');
+  return { title, body: parts.join(' · '), d: { seq: R.seq, cum: R.cum, cumTot: R.cumTot, idx: R.idx, frac: R.frac || 0, name, label, time } };
+}
+function cardActions() {
+  const a = [{ action: 'toggle', title: R && R.paused ? 'Resume' : 'Pause' }, { action: 'skip', title: 'Skip' }];
+  const mx = typeof Notification.maxActions === 'number' ? Notification.maxActions : a.length; return a.slice(0, mx);
+}
+/* loud = a phase change with the screen off: it renotifies and vibrates that activity's pattern. Every other update is silent. */
+function cardPost(info, loud) {
+  if (!R || !cardOn()) return;
+  R.cardAt = Date.now(); R.cardTitle = info.title; R.cardMj = R.mj;
+  const o = { body: info.body, tag: 'intervals-session', requireInteraction: true, icon: 'icon-192.png', badge: 'badge-96.png', actions: cardActions(), silent: !loud, renotify: !!loud, data: { t: R.cardAt } };
+  const img = cardImage(info.d); if (img) o.image = img;
+  if (loud) o.vibrate = HAP[AK[R.seq[R.idx].act]];
+  try { swReg.showNotification(info.title, o).catch(() => {}); } catch (e) {}
+}
+function cardSync(force) {
+  if (!R || R.pre || !cardOn()) return;
+  const now = Date.now();
+  if (R.cardIdx !== R.idx) { R.cardIdx = R.idx; cardPost(cardInfo(), document.hidden); return; }
+  if (!force && R.cardMj === R.mj && now - R.cardAt < 15000) return;
+  const info = cardInfo();
+  if (!force && R.cardMj === R.mj && info.title === R.cardTitle) return;
+  cardPost(info, false);
+}
+function cardAction(a) { if (!R || R.pre) return; kick(); if (a === 'toggle') togglePause(); else if (a === 'skip') nextStep(); }
+function closeNotifs() { try { if (swReg) swReg.getNotifications({ tag: 'intervals-session' }).then(l => l.forEach(n => n.close())).catch(() => {}); } catch (e) {} }
+function cardDone(ended, dist, dur, gain, quiet) {
+  if (!cardOn()) return;
+  const parts = [ended ? 'Ended early' : 'Workout done']; if (dist > 0) parts.push(km2(dist).join(' ')); parts.push(fmtHM(dur)); if (gain != null) parts.push('+' + gain + ' m');
+  try { swReg.showNotification(parts.join(' · '), { tag: 'intervals-done', silent: !!quiet, icon: 'icon-192.png', badge: 'badge-96.png', requireInteraction: false }).catch(() => {}); } catch (e) {}
+}
+async function testCard() {
+  if (!('Notification' in window)) { toast('Notifications are not available here'); return; }
+  let p = Notification.permission; if (p === 'default') { try { p = await Notification.requestPermission(); } catch (e) {} }
+  if (p !== 'granted') { toast(NOTIF_HELP); return; }
+  let reg = swReg; try { if (!reg && navigator.serviceWorker) reg = await navigator.serviceWorker.ready; } catch (e) {}
+  if (!reg) { toast('The app is not ready for notifications yet'); return; }
+  const seq = flatten(PRESETS[0].items); let c = 0; const cum = seq.map(q => { const a = c; c += planSec(q); return a; });
+  const idx = 3, d = { seq, cum, cumTot: c, idx, frac: .4, name: 'Run', label: 'Rep 2 of 8', time: '0:36' };
+  const o = { body: 'Next: Walk 1:00 · Rep 2 of 8 · 0.62 km · until 7:42', tag: 'intervals-test', requireInteraction: true, icon: 'icon-192.png', badge: 'badge-96.png', silent: false, renotify: true, vibrate: HAP.run };
+  const a = [{ action: 'toggle', title: 'Pause' }, { action: 'skip', title: 'Skip' }]; o.actions = a.slice(0, typeof Notification.maxActions === 'number' ? Notification.maxActions : 2);
+  const img = cardImage(d); if (img) o.image = img;
+  try { await reg.showNotification('RUN · 0:36 left', o); toast('Sent. Lock your phone to see it'); } catch (e) { toast('Could not send the test card'); return; }
+  setTimeout(() => { try { reg.getNotifications({ tag: 'intervals-test' }).then(l => l.forEach(n => n.close())); } catch (e) {} }, 20000);
+}
 
 let wl = null;
 function getWL() { try { if (R && !wl && navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(l => { wl = l; l.addEventListener('release', () => { wl = null; }); }).catch(() => {}); } catch (e) {} }
@@ -1905,17 +2313,22 @@ function popEl(el) { if (reduced()) return; el.classList.remove('pop'); void el.
 function requestStart() {
   const w = cur(); if (!flatten(w.items).length) return;
   ensureAudio(); bedStart();
+  try { if (settings.lockCard && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+  try { if (document.fonts && document.fonts.load) document.fonts.load('900 100px Archivo'); } catch (e) {}
   if (hasDistSteps(w)) { warmGps(); if (!settings.distPocket) { openSheet('sChoice'); return; } return startRun({ pocket: true }); }
   startRun({});
 }
 function startRun(opts) {
   opts = opts || {};
   const w = cur(), seq = flatten(w.items); if (!seq.length) return;
+  seq.forEach(q => { if (!q.g) return; const sg = fit(phaseOf(q.act), q.val, { beginner: !settings.drills, ov: q.ov }); if (!sg.length) { q.g = false; return; }
+    let c = 0, gi = 0; q.segs = sg; q.segCum = sg.map(g => { const a = c; c += g.secs; return a; });
+    q.segGi = sg.map((g, i) => { if (i > 0 && !(g.side === 'right' && sg[i - 1].moveId === g.moveId && sg[i - 1].side === 'left')) gi++; return gi; }); });
   S.set('last', w.id); ensureAudio(); SCH.clear();
   let plan = 0; seq.forEach(s => { plan += planSec(s); });
   const t0 = Date.now();
   const hasDist = seq.some(s => s.kind === 'dist'), use = hasDist || settings.route;
-  R = { w, seq, idx: 0, stepMs: 0, el: 0, paused: false, hold: false, last: t0, gpsTot: 0, stepGps: 0, gps: 'off', gpsT0: t0, fixAt: 0, done: 0, carry: 0, plan, hasDist, use, rec: settings.route, ri: -1, rk: null, vis: [], d100: 0, d50: false, t0,
+  R = { w, seq, idx: 0, stepMs: 0, el: 0, paused: false, hold: false, last: t0, gpsTot: 0, stepGps: 0, gps: 'off', gpsT0: t0, fixAt: 0, done: 0, carry: 0, plan, hasDist, use, rec: settings.route, ri: -1, rk: null, mj: -1, frac: 0, cardIdx: -1, cardAt: 0, cardTitle: '', cardMj: -2, vis: [], d100: 0, d50: false, t0,
     pre: { end: t0 + 3000, n: 4, go: 0 }, cum: [], trk: [], brk: [], win: [], sm: null, ref: null, segNew: null, hid: false, gaps: 0, log: [], cur: null };
   let c = 0; seq.forEach(s => { R.cum.push(c); c += planSec(s); }); R.cumTot = c || 1;
   if (use) {
@@ -1949,7 +2362,7 @@ function enterStep(mode, delay) {
   if (mode === 'manual') { fadeRinging(); cancelPending(); try { speechSynthesis.cancel(); } catch (e) {} }
   if (mode !== 'first') {
     if (mode === 'manual' || !SCH.has(R.idx + '.' + R.vis[R.idx] + ':tag')) stepCues(R.idx, R.vis[R.idx], Date.now() + (delay || 0)).forEach(schedule);
-    if (document.hidden) notifyStep(s, nx); else vib(HAP[key]);
+    if (!document.hidden) vib(HAP[key]);
   }
   renderRun();
 }
@@ -1991,36 +2404,53 @@ function drawShape(key) {
   (SHAPES[key] || []).forEach(d => box.append(h('i', { style: '--y:' + (-d[0] * 9).toFixed(1) + 'px;--d:' + Math.min(1.2, d[2] * 2.5).toFixed(2) + 's;width:' + d[1] + 'px;height:' + d[1] + 'px' })));
   if (!reduced()) { void box.offsetWidth; box.classList.add('go'); }
 }
+function setNext(nx, label, text) { $('rNext').textContent = ''; $('rNext').append(h('span', { class: 'k', text: label || (nx ? 'Next' : '') }), h('span', { text: text || (nx ? stepTxt(nx) : 'Last step') })); }
+/* a new move in a guided step: name, side, cue, dots, and what comes after it */
+function showMove(s, j) {
+  if (R.mj === j) return; const prev = R.mj; R.mj = j;
+  const g = s.segs[j], m = MV[g.moveId], last = j === s.segs.length - 1, nxg = s.segs[j + 1];
+  $('rMove').firstChild.textContent = m.name; $('rCue').textContent = m.cue;
+  const sp = $('rSide'); sp.textContent = g.side ? g.side : ''; sp.classList.toggle('none', !g.side);
+  $('rRep').textContent = s.act + ' · ' + (s.segGi[j] + 1) + ' / ' + (s.segGi[s.segs.length - 1] + 1);
+  const gj = s.segGi[j]; $('rDots').childNodes.forEach((d, i) => { d.className = i < gj ? 'done' : i === gj ? 'cur' : ''; });
+  if (last) setNext(R.seq[R.idx + 1]);
+  else if (nxg.moveId === g.moveId) setNext(null, 'Next', cap(nxg.side) + ' side');
+  else setNext(null, 'Next move', MV[nxg.moveId].name);
+  if (prev >= 0) { popEl($('rMove')); vib(j > 0 && s.segs[j - 1].moveId === g.moveId ? [40, 60, 40] : [30]); }
+}
 function renderRun() {
-  if (!R || R.pre) return; const s = R.seq[R.idx], nx = R.seq[R.idx + 1], key = AK[s.act];
+  if (!R || R.pre) return; const s = R.seq[R.idx], nx = R.seq[R.idx + 1], key = AK[s.act], gd = !!s.segs;
   const changed = R.ri !== R.idx;
   if (changed) {
     const old = R.rk; R.rk = key;
-    $('run').setAttribute('data-act', key); $('run').className = 'a-' + key;
+    $('run').setAttribute('data-act', key); $('run').className = 'a-' + key + (gd ? ' guided' : '');
     if (old && old !== key && R.ri >= 0 && !reduced()) {
       const w = $('rWipe'); w.style.background = 'var(--' + old + ')'; w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
       clearTimeout(wipeT); wipeT = setTimeout(() => w.classList.remove('go'), 340);
     }
     if (R.ri >= 0) { popEl($('rCount')); popEl($('rAct')); }
-    R.ri = R.idx; drawShape(key); msKey = '';
+    R.ri = R.idx; drawShape(key); msKey = ''; R.mj = -1;
+    if (gd) $('rDots').replaceChildren.apply($('rDots'), Array.from({ length: s.segGi[s.segs.length - 1] + 1 }, () => h('i')));
     $('rBars').childNodes.forEach((b, i) => { b.className = i < R.idx ? 'done' : ''; b.firstChild.style.width = ''; });
     $('rStrip').querySelectorAll('.strip i').forEach((b, i) => { b.className = (i < R.idx ? 'done ' : i === R.idx ? 'cur ' : '') + 'a-' + AK[R.seq[i].act]; });
     $('rAct').textContent = s.act;
     $('rRep').textContent = s.rep ? 'Rep ' + s.rep.i + ' / ' + s.rep.n : 'Step ' + (R.idx + 1) + ' / ' + R.seq.length;
-    $('rNext').textContent = ''; $('rNext').append(h('span', { class: 'k', text: nx ? 'Next' : '' }), h('span', { text: nx ? stepTxt(nx) : 'Last step' }));
+    setNext(nx);
     $('cNext').classList.toggle('emph', s.kind === 'dist');
   }
-  let frac, remPlan, big, unit, left;
+  let frac, remPlan, big, unit, left, mfrac = null;
   if (s.kind === 'time') { const rs = Math.max(0, s.val - R.stepMs / 1000); big = fmt(Math.ceil(rs)); unit = 'remaining'; left = big + ' left'; frac = R.stepMs / 1000 / s.val; remPlan = rs; }
   else { const cv = covered(s), rm = Math.max(0, s.val - cv); big = String(Math.ceil(rm)); unit = R.gps === 'ok' ? 'metres to go' : 'Waiting for GPS'; left = big + ' m left'; frac = cv / s.val; remPlan = 0; }
+  if (gd) { const secs = R.stepMs / 1000, j = segIdx(s, secs), a0 = s.segCum[j], a1 = j + 1 < s.segs.length ? s.segCum[j + 1] : s.val;
+    showMove(s, j); big = fmt(Math.ceil(Math.max(0, a1 - secs))); unit = 'remaining'; mfrac = (secs - a0) / Math.max(1, a1 - a0); }
   $('rCount').textContent = big; $('rUnit').textContent = unit;
-  frac = Math.min(1, Math.max(0, frac));
-  $('rFill').style.transform = 'scaleX(' + frac.toFixed(4) + ')';
+  frac = Math.min(1, Math.max(0, frac)); R.frac = frac;
+  $('rFill').style.transform = 'scaleX(' + (mfrac == null ? frac : Math.min(1, Math.max(0, mfrac))).toFixed(4) + ')';
   const cb = $('rBars').childNodes[R.idx]; if (cb) cb.firstChild.style.width = (frac * 100).toFixed(1) + '%';
   $('rPh').style.left = (Math.min(1, (R.cum[R.idx] + frac * planSec(s)) / R.cumTot) * 100).toFixed(2) + '%';
   let after = 0; for (let i = R.idx + 1; i < R.seq.length; i++) after += planSec(R.seq[i]);
   $('rEl').textContent = fmtHM(R.el / 1000);
-  if (R.hasDist) { $('rRem').textContent = fmtDist(R.gpsTot); $('rRemK').textContent = 'Distance'; } else { $('rRem').textContent = fmtHM(remPlan + after); $('rRemK').textContent = 'Remaining'; }
+  if (R.hasDist) { $('rRem').textContent = fmtDist(R.gpsTot); $('rRemK').textContent = 'Distance'; } else if (gd) { $('rRem').textContent = fmtHM(remPlan); $('rRemK').textContent = 'Step left'; } else { $('rRem').textContent = fmtHM(remPlan + after); $('rRemK').textContent = 'Remaining'; }
   const pb = $('cPause'); const lab = R.paused ? 'Resume' : 'Pause';
   if (pb.getAttribute('aria-label') !== lab) { pb.setAttribute('aria-label', lab); pb.innerHTML = R.paused ? ICON.play : ICON.pause; }
   $('rPause').hidden = !R.paused;
@@ -2028,14 +2458,15 @@ function renderRun() {
   g.classList.toggle('live', st === 'ok'); g.classList.toggle('pulse', st === 'wait');
   $('rGpsT').textContent = st === 'ok' ? 'GPS live' + (G.acc != null ? ' ±' + Math.round(G.acc) + ' m' : '') : st === 'wait' ? 'Finding GPS' : st === 'weak' ? 'GPS weak' : st === 'fail' || st === 'denied' ? 'No GPS' : 'GPS off';
   $('rGps').hidden = !R.use; $('gpsCard').hidden = !(R.hasDist && st === 'denied');
-  updatePocket(R.paused ? 'Paused' : s.act, big + (s.kind === 'dist' ? ' m' : ''));
-  msUpdate(s, left, R.stepMs / 1000);
+  const pg = gd && s.segs[R.mj];
+  updatePocket(R.paused ? 'Paused' : pg ? MV[pg.moveId].name + (pg.side ? ' · ' + pg.side : '') : s.act, big + (s.kind === 'dist' ? ' m' : ''));
+  msUpdate(s, left, R.stepMs / 1000); cardSync();
 }
 function togglePause() {
   if (!R || R.pre) return; R.last = Date.now(); R.paused = !R.paused;
   if (R.paused) { try { speechSynthesis.cancel(); } catch (e) {} cancelPending(); pauseCues(); bedPause(); R.ref = null; R.win = []; R.sm = null; R.segNew = 'p'; cueNow('pause', w => SND.pauseS(AC, CH.bus, w)); msState('paused'); }
   else { bedStart(); kick(); cueNow('resume', w => SND.resumeS(AC, CH.bus, w)); msState('playing'); pump(); }
-  renderRun(); if (!pocketOn) (R.paused ? $('cResume') : $('cPause')).focus();
+  renderRun(); cardSync(true); if (!pocketOn) (R.paused ? $('cResume') : $('cPause')).focus();
 }
 $('cPause').addEventListener('click', togglePause);
 $('cResume').addEventListener('click', togglePause);
@@ -2085,6 +2516,8 @@ function finish(ended) {
   $('fName').textContent = r.w.name;
   if (FIN) FIN.kill(); const body = $('fBody'); body.textContent = ''; $('runFin').scrollTop = 0;
   FIN = mountSession(body, e, rec, { strip: r.seq });
+  cardDone(ended, dist, dur, null, false);
+  if (rec) elevate(rec).then(x => { const E = x && x.elev; if (E && E.src !== 'none' && E.gain > 0) cardDone(ended, dist, dur, E.gain, true); }).catch(() => {});
   const notes = [];
   if (!r.use) notes.push('Route recording is off, so there is no GPS distance.');
   else if (!dist) notes.push(G.denied ? 'Location is blocked, so there is no GPS distance or route.' : 'No GPS fix, so there is no distance or route.');
@@ -2095,8 +2528,8 @@ function finish(ended) {
   if (tab === 'history') renderHistory();
 }
 $('fDone').addEventListener('click', () => { if (FIN) { FIN.kill(); FIN = null; } popLayersTo(0); renderWorkouts(); });
-document.addEventListener('visibilitychange', () => { if (R && document.hidden) R.hid = true; kick(); if (R) { if (!document.hidden) getWL(); tick(); pump(); } });
-window.__iv = { SND, get R() { return R; }, get AC() { return AC; }, SCH, CLIPS, LIVE, DB, G, pump, settings, get BED() { return BED; },
+document.addEventListener('visibilitychange', () => { if (R && document.hidden) R.hid = true; kick(); if (R) { if (!document.hidden) getWL(); tick(); pump(); cardSync(true); } });
+window.__iv = { fit, MV, jump: sec => { if (R && !R.pre) { R.stepMs += sec * 1000; R.el += sec * 1000; tick(); pump(); } }, cardAction, cardImage, cardInfo: () => R && !R.pre ? cardInfo() : null, testCard, SND, get R() { return R; }, get AC() { return AC; }, SCH, CLIPS, LIVE, DB, G, pump, settings, get BED() { return BED; },
   feed: (lat, lon, acc, ts, alt) => onFix({ coords: { latitude: lat, longitude: lon, accuracy: acc, altitude: alt == null ? null : alt }, timestamp: ts || Date.now() }),
   dbg: () => ({ ac: AC && AC.state, sched: [...SCH.values()].map(e => ({ id: e.id, at: e.at, done: e.done, kind: e.kind })), bed: { web: bedWebOn(), audio: bedAudioOn() }, live: [...LIVE].map(a => ({ dur: a.duration, paused: a.paused, src: a.src })), clips: [...CLIPS.values()].map(c => ({ key: c.key, dur: c.dur })), pocket: pocketOn }),
   render: async (name, secs, vol) => { const sr = 44100, oc = new OfflineAudioContext(2, sr * (secs || 4), sr), ch = SND.chain(oc, vol == null ? settings.volume : vol); SND.demo(name, oc, ch.bus, 0.05); const b = await oc.startRendering(); return [Array.from(b.getChannelData(0)), Array.from(b.getChannelData(1))]; } };
@@ -2111,6 +2544,7 @@ if ('serviceWorker' in navigator) {
       reg.addEventListener('updatefound', () => { const n = reg.installing; if (n) n.addEventListener('statechange', () => { if (n.state === 'installed' && navigator.serviceWorker.controller) offer(n); }); });
       setInterval(() => reg.update().catch(() => {}), 3600e3);
     }).catch(() => {});
+    navigator.serviceWorker.addEventListener('message', e => { const d = e.data; if (d && d.type === 'intervals-action') cardAction(d.action); });
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded) return; reloaded = true; if (!R) location.reload(); });
   });

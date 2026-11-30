@@ -1,7 +1,7 @@
 /* Intervals service worker.
    Bump VERSION whenever the app shell changes (index.html, icons, this file), and keep APP_VERSION in index.html in step.
    A new VERSION makes a new shell cache; the old one is deleted on activate. */
-const VERSION = "1.3.0";
+const VERSION = "1.4.1";
 const PRECACHE = ["./", "index.html", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "badge-96.png", "maplibre-gl.js", "maplibre-gl.css"];
 const FONTS = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap";
 const SHELL = "intervals-shell-" + VERSION, RUNTIME = "intervals-runtime", TILES = "intervals-tiles", TILE_CAP = 300;
@@ -51,12 +51,14 @@ self.addEventListener("fetch", (e) => {
   }
 });
 
-/* Tapping a lock-screen alert returns to the running workout. */
+/* The lock-screen card's Pause and Skip buttons are handed to the page, which acts and re-posts the card.
+   Tapping the card itself returns to the running workout. */
 self.addEventListener("notificationclick", (e) => {
-  e.notification.close();
-  const scope = new URL("./", location.href).href;
+  const scope = new URL("./", location.href).href, act = e.action;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-    const mine = list.find((c) => c.url.startsWith(scope));
-    return mine ? mine.focus() : self.clients.openWindow("./");
+    const mine = list.filter((c) => c.url.startsWith(scope));
+    if (act === "toggle" || act === "skip") { mine.forEach((c) => c.postMessage({ type: "intervals-action", action: act })); return; }
+    e.notification.close();
+    return mine.length ? mine[0].focus() : self.clients.openWindow("./");
   }));
 });
