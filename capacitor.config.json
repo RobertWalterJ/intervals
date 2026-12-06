@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.robertwalterj.intervals",
+  "appName": "Intervals",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

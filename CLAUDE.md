@@ -13,3 +13,15 @@ This app shares `https://robertwalterj.github.io/` with all of Robert's other ap
 - Never edit a generated `docs/` by hand: fix the source and rebuild.
 - Changing the id or scope makes Chrome treat this as a new app: tell Robert to uninstall and reinstall.
 - If Chrome says "already installed" when it is not, add an in-page Install button (`beforeinstallprompt`) before anything drastic. Never suggest clearing site data for the whole origin without warning, because it resets every app's saved progress.
+
+## Android build
+
+The native app is Capacitor 8 wrapping the same `index.html` (everything native is gated on `window.Capacitor?.isNativePlatform?.()`, so the browser app must keep working unchanged). Own plugin `IntervalsNative` is Java in `android/app/src/main/java/io/github/robertwalterj/intervals/` (foreground workout service with GPS, card and interval timers; audio focus; updater; saveFile).
+
+- Build locally: needs JDK 21 and the Android SDK (platform 36), `ANDROID_HOME` set. Run `npm ci`, `npm run sync`, then in `android/`: `VERSION_CODE=1 ./gradlew assembleDebug`. `www/` is generated, never edit it.
+- versionName comes from `VERSION` in `sw.js`. Bump `VERSION` (and `APP_VERSION` in `index.html`) for every release. versionCode is `1000 + CI run number`.
+- CI (`.github/workflows/android.yml`) builds and publishes a GitHub Release tagged `android-v<version>-build<code>`. The app reads that tag to decide whether an update exists.
+- Signing: the repository secret `ANDROID_KEY_PASSWORD` is the keystore and key password. If `android/release.keystore.enc` is missing CI creates a keystore, encrypts it with openssl (AES-256-CBC, PBKDF2) and commits the encrypted file. Never commit a plain keystore (`*.keystore` is ignored). Losing the secret or the key means installed apps can no longer be updated.
+- Native storage is separate from the browser's, so history moves through Settings, Backup.
+- Never use em dashes in code, UI or docs.
+

@@ -1,0 +1,17 @@
+{
+  "name": "intervals",
+  "version": "1.5.0",
+  "private": true,
+  "description": "Intervals: run and walk interval timer (PWA and Android app)",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "sync": "npm run build:web && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/status-bar": "^8.0.4"
+  }
+}

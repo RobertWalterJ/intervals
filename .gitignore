@@ -1,0 +1,10 @@
+# Android build (Capacitor)
+www/
+node_modules/
+android/app/build/
+android/.gradle/
+android/build/
+android/app/release/
+android/local.properties
+*.keystore
+*.jks
