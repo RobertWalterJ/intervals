@@ -39,6 +39,11 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   --rest:#8C98A4; --on-rest:#000000;
   --warm:#FFE100; --on-warm:#000000;
   --cool:#1F5BFF; --on-cool:#FFFFFF;
+  --strength:#FF2D8A; --on-strength:#000000;
+  --knee:#A6F20D; --on-knee:#000000;
+  --mobility:#25C7FF; --on-mobility:#000000;
+  --stretch:#7A3CFF; --on-stretch:#FFFFFF;
+  --yoga:#C9A8FF; --on-yoga:#000000;
   --inv:0; --f:"Archivo","Arial Narrow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --shadow:0 -8px 32px rgba(0,0,0,.18);
   --nav-h:64px;
@@ -86,6 +91,8 @@ svg{display:block}
 .a-run{--act:var(--run);--on:var(--on-run)} .a-walk{--act:var(--walk);--on:var(--on-walk)}
 .a-jog{--act:var(--jog);--on:var(--on-jog)} .a-sprint{--act:var(--sprint);--on:var(--on-sprint)}
 .a-rest{--act:var(--rest);--on:var(--on-rest)} .a-warm{--act:var(--warm);--on:var(--on-warm)} .a-cool{--act:var(--cool);--on:var(--on-cool)}
+.a-strength{--act:var(--strength);--on:var(--on-strength)} .a-knee{--act:var(--knee);--on:var(--on-knee)} .a-mobility{--act:var(--mobility);--on:var(--on-mobility)}
+.a-stretch{--act:var(--stretch);--on:var(--on-stretch)} .a-yoga{--act:var(--yoga);--on:var(--on-yoga)}
 
 /* ---------- screens ---------- */
 .screen{position:absolute;inset:0 0 calc(var(--nav-h) + var(--sa-b)) 0;overflow:hidden}
@@ -453,6 +460,84 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 .steps p{font-size:.9rem;color:var(--muted);margin-top:2px;line-height:1.35}
 .steps .grow{margin-top:4px;min-height:44px}
 #sSetup,#sSetupN{z-index:75}
+
+/* ---------- training moves: strength, knee, mobility, stretch, yoga ---------- */
+.selw{position:relative;display:block}
+.selw::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.selw.on{color:var(--on)}
+.catsel{appearance:none;-webkit-appearance:none;width:100%;min-height:48px;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:0 44px 0 18px;font-size:1rem;font-weight:800;font-stretch:70%;text-transform:uppercase;letter-spacing:.04em;text-overflow:ellipsis}
+.selw.on .catsel{background:var(--act);border-color:var(--act);color:var(--on)}
+.catsel option{color:#000;background:#fff;text-transform:none;font-stretch:100%;font-weight:600}
+.mvbox{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.mvpick{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:64px;padding:8px 14px 8px 8px;border:0;border-radius:18px;background:var(--bg);color:var(--ink);text-align:left}
+.mvpick .tx{display:flex;flex-direction:column;min-width:0}
+.mvpick .tx b{font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:1.25rem;line-height:1.05;letter-spacing:.005em}
+.mvpick .tx span{font-size:.8rem;color:var(--muted)}
+.mvpick .chev{width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);margin-right:4px}
+.mthumb{width:48px;height:48px;border-radius:14px;background:var(--act);color:var(--on);display:grid;place-items:center;font-weight:900;font-stretch:62%;font-size:1.35rem;text-transform:uppercase;overflow:hidden;flex:none}
+.mthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.mvbox.rb2{border-top:0;padding-top:0}
+.restrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;min-height:48px}
+.restrow b{font-weight:800;font-stretch:70%;letter-spacing:.08em;text-transform:uppercase;font-size:.95rem}
+.restrow .qchips{flex-basis:100%}
+.qchips .chip{min-height:40px;padding:0 14px;font-size:.9rem}
+.advice{margin:0;padding:10px 12px;border-radius:14px;background:var(--bg);box-shadow:inset 3px 0 0 var(--act);font-size:.84rem;line-height:1.35;color:var(--ink)}
+.advice b{font-weight:800;font-stretch:70%;text-transform:uppercase;letter-spacing:.08em;font-size:.74rem;margin-right:6px}
+.step .unit.ps{font-size:.8rem}
+.rest-note{font-size:.8rem;color:var(--muted);margin:0}
+.rn{font-size:.72rem;font-weight:700;color:var(--muted);font-stretch:70%;letter-spacing:.04em;text-transform:none;margin-left:6px}
+/* picker */
+#sMoves{z-index:76;height:calc(100% - var(--sa-t) - 12px);max-height:none}
+.mpcats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 20px 10px;flex:none}
+.mpcats::-webkit-scrollbar{display:none}
+.mpcats .chip{min-height:44px;padding:0 14px;font-size:.92rem}
+.mgl{display:flex;flex-direction:column}
+.mgl>.lbl{margin:14px 0 2px}
+.mgl>.lbl:first-child{margin-top:0}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border-top:1px solid var(--line)}
+.mmain{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;min-height:64px;padding:8px 0;border:0;background:none;text-align:left;color:var(--ink);min-width:0}
+.mmain .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mmain .tx b{font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:1.2rem;line-height:1.05;letter-spacing:.005em}
+.mmain .tx .mm{font-size:.8rem;color:var(--muted)}
+.mmain .tags{display:flex;gap:6px;flex-wrap:wrap}
+.mmain .tags .tag{font-size:.66rem;padding:2px 7px}
+.mrow.cur .mthumb{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.mrow .sq{width:44px;height:44px}
+/* demonstration box: video, or a coloured tile */
+.mdemo{position:relative;width:100%;aspect-ratio:1;border-radius:24px;overflow:hidden;background:var(--act);color:var(--on)}
+.mdemo video,.mdemo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.mdemo.tile{aspect-ratio:auto;min-height:150px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+.mdemo.tile .tc{font-size:.76rem;font-weight:800;font-stretch:70%;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.mdemo.tile b{font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:1.7rem;line-height:.95}
+.mdemo.tile .tq{font-size:.95rem;line-height:1.3}
+#mvScrim{z-index:124}
+#sMove{z-index:126;max-height:92%}
+#sMove .mdemo{width:min(100%,44vh);margin:0 auto;flex:none}
+#sMove .mdemo.tile{width:100%;min-height:110px}
+.mdt{display:flex;gap:6px;flex-wrap:wrap}
+.mdi{display:flex;flex-direction:column;gap:3px}
+.mdi p{margin:0;line-height:1.4}
+.mdi.ez,.mdi.hd{background:var(--surface);border-radius:16px;padding:12px 14px}
+.mdi .lbl{color:var(--muted)}
+/* session screen */
+.rdemo{display:none;border:0;padding:0;background:none;color:inherit;flex-direction:column;align-items:center;gap:4px}
+.rdemo .rdh{font-size:.68rem;font-weight:800;font-stretch:70%;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+#run.lib .rmid{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"rep rep" "top top" "demo count" "demo unit" "bar bar" "bot bot";align-content:center;justify-items:center;column-gap:16px}
+#run.lib #rRep{grid-area:rep;margin:0 0 6px}
+#run.lib #rMoveTop{grid-area:top}
+#run.lib .rdemo:not([hidden]){display:flex;grid-area:demo;align-self:center;margin:6px 0}
+#run.lib .rdemo .mdemo{width:min(34vw,24vh,150px);border-radius:20px;background:color-mix(in srgb,var(--on) 12%,transparent)}
+#run.lib .rdemo .mdemo.tile{width:min(34vw,150px);min-height:0;aspect-ratio:1;padding:10px;background:var(--on);color:var(--act)}
+#run.lib .rdemo .mdemo.tile b{font-size:1.15rem}
+#run.lib .rdemo .mdemo.tile .tq{display:none}
+#run.lib .rdemo .mdemo.tile .tc{font-size:.66rem}
+#run.lib .count{grid-area:count;align-self:end;font-size:clamp(70px,20vw,112px);margin-top:0}
+#run.lib .cunit{grid-area:unit;align-self:start;margin-top:2px}
+#run.lib .pbar{grid-area:bar}
+#run.lib .mvbot{grid-area:bot;margin-top:10px;gap:10px}
+#run.lib .mvname{height:auto;min-height:1.84em;font-size:clamp(2rem,10vw,2.9rem)}
+#run.lib .mvcue{min-height:2.6em}
+@media (max-height:700px){#run.lib .rdemo .mdemo{width:min(30vw,20vh,120px)}#run.lib .rdemo .mdemo.tile{width:min(30vw,120px)}#run.lib .count{font-size:clamp(60px,17vw,92px)}#run.lib .mvname{min-height:0}}
 </style>
 </head>
 <body>
@@ -501,6 +586,10 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
           <div class="srow"><div class="tx"><b>Walk pace</b><span>Per kilometre</span></div><div id="paceWalk"></div></div>
         </div>
         <p class="muted small" style="margin-top:8px">Only used for the totals marked Est. on workout cards. Your real distance always comes from GPS.</p></div>
+      <div class="group"><h2 class="lbl">Training moves</h2>
+        <div class="glist">
+          <div class="srow"><div class="tx"><b>Rest between moves</b><span>Default for new moves</span></div><div id="moveRest"></div></div>
+        </div></div>
       <div class="group"><h2 class="lbl">Sounds</h2>
         <div class="glist">
           <div class="srow"><div class="tx"><b>Sounds</b><span>Movement tags and countdown ticks</span></div><label class="sw"><input type="checkbox" role="switch" id="tSound" aria-label="Sounds"><span></span></label></div>
@@ -594,6 +683,8 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
       <div id="bItems" style="display:flex;flex-direction:column;gap:14px"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn" id="bAddStep" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add step</button>
+        <button class="btn" id="bAddMove" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add move</button>
+        <button class="btn" id="bAddCircuit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></svg>Add circuit</button>
         <button class="btn" id="bAddRep" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></svg>Add repeat block</button>
       </div>
     </div>
@@ -611,6 +702,14 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
     <div class="sh-head"><h2 id="cTitle">Keep GPS live</h2><button class="sq" type="button" id="cClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="sh-body"><p class="muted">GPS needs the screen on. Pocket mode keeps it on but black, so your distance keeps counting in your pocket.</p></div>
     <div class="sh-foot"><button class="btn primary full tall" id="chPocket" type="button" style="min-height:56px;font-size:1.2rem">Start in Pocket mode</button><button class="btn full" id="chNormal" type="button">Start normally</button></div>
+  </div>
+
+  <!-- move picker -->
+  <div class="sheet" id="sMoves" role="dialog" aria-modal="true" aria-labelledby="mpTitle">
+    <div class="grab"></div>
+    <div class="sh-head"><h2 id="mpTitle">Choose a move</h2><button class="sq" type="button" id="mpClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="mpcats" id="mpCats" role="group" aria-label="Category"></div>
+    <div class="sh-body" id="mpBody"></div>
   </div>
 
   <!-- set up for screen-off runs -->
@@ -658,6 +757,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
         <div class="actname" id="rAct"></div>
         <div class="shape" id="rShape" aria-hidden="true"></div>
         <div id="rMoveTop"><div class="mvname" id="rMove"><span></span></div><div class="sidepill none" id="rSide"></div></div>
+        <button class="rdemo" id="rDemo" type="button" aria-label="Move details, easier and harder options" hidden></button>
         <div class="count" id="rCount" role="timer" aria-live="off">0:00</div>
         <div class="cunit" id="rUnit"></div>
         <div class="pbar" aria-hidden="true"><b id="rFill"></b></div>
@@ -700,6 +800,14 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
     <div class="sh-foot"><div class="row" id="sActs"></div></div>
   </div>
 
+  <div class="scrim mvs" id="mvScrim"></div>
+  <div class="sheet" id="sMove" role="dialog" aria-modal="true" aria-labelledby="mdTitle">
+    <div class="grab"></div>
+    <div class="sh-head"><h2 id="mdTitle"></h2><button class="sq" type="button" id="mdClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sh-body" id="mdBody"></div>
+    <div class="sh-foot" id="mdFoot"></div>
+  </div>
+
   <div id="conf" hidden role="alertdialog" aria-modal="true" aria-labelledby="confMsg">
     <div class="box"><p id="confMsg"></p><div class="row"><button class="btn" id="confNo" type="button"></button><button class="btn danger" id="confYes" type="button"></button></div></div>
   </div>
@@ -709,7 +817,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.5.2'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.6.0'; /* keep in step with VERSION in sw.js */
 /* Native Android shell (Capacitor). Every native path is gated on NATIVE, so the browser app is untouched. */
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const nplug = n => { try { return Capacitor.registerPlugin(n); } catch (e) { return null; } };
@@ -741,7 +849,7 @@ const S = {
 const ACTS = [['Run','run'],['Walk','walk'],['Jog','jog'],['Sprint','sprint'],['Warm-up','warm'],['Cool-down','cool'],['Rest','rest']];
 const AK = Object.fromEntries(ACTS);
 const RUNLIKE = { Run: 1, Jog: 1, Sprint: 1 };
-const INTENSITY = { sprint: 100, run: 85, jog: 65, warm: 40, cool: 40, walk: 35, rest: 20 };
+const INTENSITY = { sprint: 100, run: 85, strength: 80, jog: 65, knee: 55, warm: 40, cool: 40, mobility: 40, walk: 35, yoga: 30, stretch: 25, rest: 20 };
 
 /* ---------- guided warm-up and cool-down: the move library and the fitting function ---------- */
 const MOVES = [
@@ -875,20 +983,134 @@ function mvGroups(segs) {
 }
 /* FIT-END */
 
+/* ---------- training moves: strength, knee, mobility, stretch and yoga ----------
+   mode is reps, timed or hold. secs, min and max are seconds per side. evidence: high, moderate, low, or expert (opinion, not trials). */
+const LIB = [
+  {"id":"squat_bw","name":"Bodyweight squat","category":"strength","subcategory":"lower","mode":"reps","secs":30,"min":20,"max":60,"reps":10,"cue":"Sit hips back, chest tall, stand up tall.","easier":"Squat to a chair, shallower depth.","harder":"Tempo squat or squat jumps.","evidence":"moderate"},
+  {"id":"tempo_squat","name":"Tempo squat","category":"strength","subcategory":"lower","mode":"reps","secs":40,"min":30,"max":60,"reps":6,"cue":"Three seconds down, pause, drive up.","easier":"Regular bodyweight squat.","harder":"Add a 3 s pause at the bottom.","evidence":"moderate"},
+  {"id":"sit_to_stand","name":"Chair sit to stand","category":"strength","subcategory":"lower","mode":"reps","secs":30,"min":20,"max":45,"reps":10,"cue":"Lean forward, stand up without using your hands.","easier":"Use a higher seat or hands for help.","harder":"Single leg, or slow three second lowering.","equipment":"chair","evidence":"moderate"},
+  {"id":"reverse_lunge","name":"Reverse lunge","category":"strength","subcategory":"lower","mode":"reps","secs":40,"min":30,"max":60,"reps":8,"sides":true,"cue":"Step back, drop the knee, push through the front heel.","easier":"Hold a wall or shorten the step.","harder":"Add a knee drive at the top.","evidence":"moderate"},
+  {"id":"split_squat","name":"Split squat","category":"strength","subcategory":"lower","mode":"reps","secs":40,"min":30,"max":60,"reps":8,"sides":true,"cue":"Feet apart, sink straight down, stand tall.","easier":"Shorter range, hand on wall.","harder":"Pause at the bottom or use the step for a deeper range.","evidence":"moderate"},
+  {"id":"step_up","name":"Step up","category":"strength","subcategory":"lower","mode":"reps","secs":40,"min":30,"max":60,"reps":8,"sides":true,"cue":"Whole foot on the step, drive up, lower slowly.","easier":"Lower step or hold a wall.","harder":"Add a knee drive at the top.","equipment":"step","evidence":"moderate"},
+  {"id":"bulgarian_split","name":"Rear foot elevated split squat","category":"strength","subcategory":"lower","mode":"reps","secs":40,"min":30,"max":60,"reps":8,"sides":true,"cue":"Back foot on the chair, sink down, drive up.","easier":"Regular split squat.","harder":"Slow three second lowering.","equipment":"chair","screen_off_ok":false,"evidence":"moderate"},
+  {"id":"sl_glute_bridge","name":"Single leg glute bridge","category":"strength","subcategory":"posterior","mode":"reps","secs":40,"min":30,"max":60,"reps":10,"sides":true,"cue":"Drive through the heel, lift hips level, squeeze.","easier":"Two legged glute bridge (see glute_bridge).","harder":"Pause three seconds at the top.","equipment":"mat","evidence":"moderate"},
+  {"id":"glute_bridge_march","name":"Glute bridge march","category":"strength","subcategory":"posterior","mode":"timed","secs":40,"min":30,"max":60,"cue":"Hips high, lift one knee, then the other.","easier":"Hold the bridge still (see glute_bridge).","harder":"Slow the marches, pause each knee.","equipment":"mat","evidence":"moderate"},
+  {"id":"sl_rdl","name":"Single leg hip hinge","category":"strength","subcategory":"posterior","mode":"reps","secs":40,"min":30,"max":60,"reps":8,"sides":true,"cue":"Hinge from the hips, back leg floats behind you.","easier":"Touch a wall with the free foot.","harder":"Hold a heavy bag, or reach to the floor.","screen_off_ok":false,"evidence":"moderate"},
+  {"id":"good_morning","name":"Good morning hip hinge","category":"strength","subcategory":"posterior","mode":"reps","secs":30,"min":20,"max":45,"reps":10,"cue":"Hands behind head, push hips back, flat back.","easier":"Reach hands forward for balance.","harder":"Slow tempo, three seconds down.","evidence":"moderate"},
+  {"id":"sl_calf_raise","name":"Single leg calf raise","category":"strength","subcategory":"lower","mode":"reps","secs":40,"min":30,"max":60,"reps":12,"sides":true,"cue":"Rise high on one foot, lower slowly.","easier":"Two feet (see calf_raise), hand on wall.","harder":"Heel off a step edge, three second lowering.","equipment":"wall","evidence":"high"},
+  {"id":"bent_knee_calf","name":"Bent knee calf raise","category":"strength","subcategory":"lower","mode":"reps","secs":40,"min":30,"max":60,"reps":12,"sides":true,"cue":"Soften the knee, rise onto your toes, lower slowly.","easier":"Two feet, hands on wall.","harder":"Single leg with slow lowering.","equipment":"wall","evidence":"moderate"},
+  {"id":"wall_sit","name":"Wall sit","category":"strength","subcategory":"lower","mode":"hold","secs":30,"min":20,"max":60,"cue":"Back flat on the wall, thighs level, breathe.","easier":"Slide up to a shallower angle.","harder":"Hold on one leg briefly, or go deeper.","equipment":"wall","evidence":"moderate"},
+  {"id":"plank","name":"Forearm plank","category":"strength","subcategory":"core","mode":"hold","secs":30,"min":20,"max":60,"cue":"Elbows under shoulders, squeeze glutes, straight line.","easier":"Plank from knees or hands on a chair.","harder":"Lift one foot, or reach one arm.","equipment":"mat","evidence":"moderate"},
+  {"id":"side_plank","name":"Side plank","category":"strength","subcategory":"core","mode":"hold","secs":25,"min":15,"max":45,"sides":true,"cue":"Stack your feet, lift your hips, stay long.","easier":"Bottom knee down.","harder":"Top leg lifted.","equipment":"mat","evidence":"moderate"},
+  {"id":"dead_bug","name":"Dead bug","category":"strength","subcategory":"core","mode":"timed","secs":40,"min":30,"max":60,"cue":"Back flat, reach opposite arm and leg slowly.","easier":"Move only the legs.","harder":"Slower, or hold the arms overhead.","equipment":"mat","evidence":"moderate"},
+  {"id":"bird_dog","name":"Bird dog","category":"strength","subcategory":"core","mode":"timed","secs":40,"min":30,"max":60,"cue":"Reach opposite arm and leg, hold level, switch.","easier":"Lift just the leg.","harder":"Pause 3 s each rep, elbow to knee under body.","equipment":"mat","evidence":"moderate"},
+  {"id":"clamshell","name":"Clamshell","category":"strength","subcategory":"posterior","mode":"reps","secs":30,"min":20,"max":45,"reps":12,"sides":true,"cue":"Heels together, open the top knee, hips stay stacked.","easier":"Smaller range.","harder":"Hold the top for two seconds.","equipment":"mat","evidence":"low"},
+  {"id":"fire_hydrant","name":"Fire hydrant","category":"strength","subcategory":"posterior","mode":"reps","secs":30,"min":20,"max":45,"reps":10,"sides":true,"cue":"On all fours, lift the knee out to the side.","easier":"Smaller range.","harder":"Hold the top for two seconds.","equipment":"mat","evidence":"low"},
+  {"id":"pushup","name":"Push up","category":"strength","subcategory":"upper","mode":"reps","secs":30,"min":20,"max":45,"reps":8,"cue":"Body straight, chest to floor, press away.","easier":"Incline, hands on a chair or wall.","harder":"Feet raised, or slow three second lowering.","equipment":"mat","evidence":"moderate"},
+  {"id":"incline_pushup","name":"Incline push up","category":"strength","subcategory":"upper","mode":"reps","secs":30,"min":20,"max":45,"reps":10,"cue":"Hands on the chair, body straight, chest to edge.","easier":"Hands on the wall.","harder":"Lower surface, then floor push ups.","equipment":"chair","evidence":"moderate"},
+  {"id":"chair_dip","name":"Chair dip","category":"strength","subcategory":"upper","mode":"reps","secs":30,"min":20,"max":45,"reps":8,"cue":"Hands on the seat, bend elbows back, press up.","easier":"Bend knees, feet closer.","harder":"Straight legs.","equipment":"chair","screen_off_ok":false,"evidence":"low"},
+  {"id":"superman","name":"Superman","category":"strength","subcategory":"posterior","mode":"timed","secs":30,"min":20,"max":45,"cue":"Lie face down, lift arms and legs, hold briefly.","easier":"Lift only the arms or legs.","harder":"Alternate opposite arm and leg.","equipment":"mat","evidence":"low"},
+  {"id":"mountain_climber","name":"Mountain climbers","category":"strength","subcategory":"plyo","mode":"timed","secs":30,"min":20,"max":40,"cue":"Hands under shoulders, drive knees in quickly.","easier":"Slow the pace, or hands on a chair.","harder":"Faster, with the feet hovering.","equipment":"mat","evidence":"moderate"},
+  {"id":"squat_jump","name":"Squat jump","category":"strength","subcategory":"plyo","mode":"timed","secs":30,"min":20,"max":40,"cue":"Sit back, jump tall, land softly and quietly.","easier":"Fast bodyweight squats, heels staying down.","harder":"Tuck the knees.","evidence":"moderate"},
+  {"id":"skater_hop","name":"Skater hops","category":"strength","subcategory":"plyo","mode":"timed","secs":30,"min":20,"max":40,"sides":true,"cue":"Leap side to side, land softly on one foot.","easier":"Side steps without the hop.","harder":"Add a hold on each landing.","screen_off_ok":false,"evidence":"low"},
+  {"id":"split_jump","name":"Split jump","category":"strength","subcategory":"plyo","mode":"timed","secs":30,"min":20,"max":40,"cue":"Jump and switch legs, land softly with bent knees.","easier":"Alternating reverse lunges.","harder":"Pause at each landing.","screen_off_ok":false,"evidence":"low"},
+  {"id":"tibialis_raise","name":"Wall tibialis raise","category":"knee","subcategory":"ankle","mode":"reps","secs":40,"min":30,"max":60,"reps":15,"cue":"Heels forward, lean on the wall, lift toes up.","easier":"Smaller range, stand closer to wall.","harder":"Step further out, single leg.","equipment":"wall","evidence":"expert"},
+  {"id":"seated_tibialis","name":"Seated tibialis raise","category":"knee","subcategory":"ankle","mode":"reps","secs":30,"min":20,"max":45,"reps":15,"cue":"Heels down, lift toes up, slow lowering.","easier":"Smaller range.","harder":"Cross one ankle over the knee and add rotation.","equipment":"chair","evidence":"expert"},
+  {"id":"heel_walk","name":"Heel walk","category":"knee","subcategory":"ankle","mode":"timed","secs":30,"min":20,"max":45,"cue":"Walk on your heels, toes lifted, short steps.","easier":"Walk close to a wall.","harder":"Longer strides, slower pace.","screen_off_ok":false,"evidence":"low"},
+  {"id":"toe_walk","name":"Toe walk","category":"knee","subcategory":"ankle","mode":"timed","secs":30,"min":20,"max":45,"cue":"Walk tall on your toes, quiet steps.","easier":"Walk beside a wall.","harder":"Slower, lower toes between steps.","screen_off_ok":false,"evidence":"low"},
+  {"id":"ankle_rocker","name":"Knee to wall ankle rock","category":"knee","subcategory":"ankle","mode":"reps","secs":30,"min":20,"max":45,"reps":10,"sides":true,"cue":"Heel down, knee glides forward over your toes.","easier":"Foot closer to the wall.","harder":"Foot further back, or hold the end range.","equipment":"wall","evidence":"moderate"},
+  {"id":"atg_split_squat","name":"ATG split squat","category":"knee","subcategory":"lower","mode":"reps","secs":40,"min":30,"max":60,"reps":8,"sides":true,"cue":"Front foot flat, knee travels forward, rear knee sinks.","easier":"Smaller range, hand on wall.","harder":"Elevate the front foot, go deeper.","equipment":"wall","screen_off_ok":false,"evidence":"expert"},
+  {"id":"patrick_step","name":"Patrick step","category":"knee","subcategory":"lower","mode":"reps","secs":40,"min":30,"max":60,"reps":10,"sides":true,"cue":"Heel touches down first, knee drives over the toes.","easier":"Lower step, hold a wall.","harder":"Higher step, or slower lowering.","equipment":"step","screen_off_ok":false,"evidence":"expert"},
+  {"id":"backward_walk","name":"Backward walking","category":"knee","subcategory":"lower","mode":"timed","secs":60,"min":30,"max":120,"cue":"Walk backward slowly, toe first, in a clear space.","easier":"Shorter steps, near a wall.","harder":"Longer steps on a gentle slope.","screen_off_ok":false,"evidence":"low"},
+  {"id":"heel_squat","name":"Heel elevated squat","category":"knee","subcategory":"lower","mode":"reps","secs":40,"min":30,"max":60,"reps":10,"cue":"Heels on the step edge, sit deep, knees forward.","easier":"Shallower depth with a hand on wall.","harder":"Pause at the bottom, slow lowering.","equipment":"step","screen_off_ok":false,"evidence":"expert"},
+  {"id":"nordic_curl","name":"Nordic hamstring curl","category":"knee","subcategory":"posterior","mode":"reps","secs":40,"min":30,"max":60,"reps":5,"cue":"Heels anchored, lower your body slowly, catch yourself.","easier":"Lower only a short range, hands ready.","harder":"Slower lowering, push up less.","equipment":"mat","screen_off_ok":false,"evidence":"high"},
+  {"id":"couch_stretch","name":"Couch stretch","category":"knee","subcategory":"stretch","mode":"hold","secs":40,"min":20,"max":60,"sides":true,"cue":"Back knee at the wall, tuck the tailbone, stand tall.","easier":"Move the back foot further from the wall.","harder":"Lean back to an upright torso.","equipment":"wall","evidence":"expert"},
+  {"id":"sissy_squat","name":"Assisted sissy squat","category":"knee","subcategory":"lower","mode":"reps","secs":40,"min":30,"max":45,"reps":6,"cue":"Hold the wall, lean back, bend the knees forward.","easier":"Small range, much support.","harder":"Deeper range, less support.","equipment":"wall","screen_off_ok":false,"evidence":"expert"},
+  {"id":"deep_lunge_hold","name":"Deep lunge hold","category":"knee","subcategory":"lower","mode":"hold","secs":30,"min":20,"max":45,"sides":true,"cue":"Sink into the lunge, knee forward, breathe slowly.","easier":"Shorter stance with a hand on wall.","harder":"Raise the back knee.","equipment":"wall","evidence":"moderate"},
+  {"id":"cat_cow","name":"Cat cow","category":"mobility","subcategory":"spine","mode":"timed","secs":40,"min":30,"max":60,"cue":"On all fours, round your back, then arch.","easier":"Smaller range.","harder":"Slow it, move one vertebra at a time.","equipment":"mat","evidence":"low"},
+  {"id":"open_book","name":"Open book","category":"mobility","subcategory":"spine","mode":"reps","secs":40,"min":30,"max":60,"reps":8,"sides":true,"cue":"Lie on your side, open your top arm to the floor.","easier":"Smaller range, pillow under head.","harder":"Follow your hand with your eyes.","equipment":"mat","evidence":"low"},
+  {"id":"worlds_greatest","name":"World's greatest stretch","category":"mobility","subcategory":"full body","mode":"reps","secs":60,"min":40,"max":90,"reps":5,"sides":true,"cue":"Deep lunge, elbow to the floor, rotate and reach.","easier":"Hands on a chair, no rotation.","harder":"Add a hamstring straighten.","equipment":"mat","screen_off_ok":false,"evidence":"expert"},
+  {"id":"hip_9090","name":"90 90 hip switch","category":"mobility","subcategory":"hip","mode":"reps","secs":40,"min":30,"max":60,"reps":8,"cue":"Sit tall, drop both knees to one side, then switch.","easier":"Sit on a cushion, hands behind you.","harder":"Switch without using your hands.","equipment":"mat","evidence":"low"},
+  {"id":"ankle_circles","name":"Ankle circles","category":"mobility","subcategory":"ankle","mode":"timed","secs":20,"min":15,"max":40,"sides":true,"cue":"Lift the foot, draw big slow circles with your toes.","easier":"Smaller circles.","harder":"Both directions, slower.","equipment":"chair","evidence":"low"},
+  {"id":"cossack_squat","name":"Cossack squat","category":"mobility","subcategory":"hip","mode":"reps","secs":40,"min":30,"max":60,"reps":6,"sides":true,"cue":"Wide stance, sit to one side, other leg straight.","easier":"Smaller range, hold a wall.","harder":"Toes lifted on the straight leg.","screen_off_ok":false,"evidence":"expert"},
+  {"id":"deep_squat_hold","name":"Deep squat hold","category":"mobility","subcategory":"hip","mode":"hold","secs":30,"min":20,"max":60,"cue":"Sink into a deep squat, elbows press knees out.","easier":"Hold a wall or sit on a rolled towel.","harder":"Heels flat, slowly rock side to side.","evidence":"moderate"},
+  {"id":"wall_slide","name":"Wall angel","category":"mobility","subcategory":"upper","mode":"reps","secs":30,"min":20,"max":45,"reps":10,"cue":"Back on the wall, slide arms up and down.","easier":"Smaller range, feet forward.","harder":"Arms fully touching wall throughout.","equipment":"wall","evidence":"low"},
+  {"id":"short_foot","name":"Short foot","category":"mobility","subcategory":"ankle","mode":"hold","secs":30,"min":20,"max":40,"sides":true,"cue":"Draw the ball of your foot toward the heel.","easier":"Seated, both feet.","harder":"Standing on one leg.","evidence":"low"},
+  {"id":"soleus_stretch","name":"Bent knee calf stretch","category":"stretch","subcategory":"calf","mode":"hold","secs":30,"min":20,"max":45,"sides":true,"cue":"Front foot against wall, bend knees, heel down.","easier":"Less lean into the wall.","harder":"Foot further from the wall.","equipment":"wall","evidence":"moderate"},
+  {"id":"butterfly","name":"Butterfly stretch","category":"stretch","subcategory":"adductor","mode":"hold","secs":30,"min":20,"max":45,"cue":"Soles together, sit tall, let knees fall open.","easier":"Sit on a cushion.","harder":"Hinge forward from the hips.","equipment":"mat","evidence":"moderate"},
+  {"id":"supine_twist","name":"Lying spinal twist","category":"stretch","subcategory":"spine","mode":"hold","secs":30,"min":20,"max":45,"sides":true,"cue":"Knees to one side, shoulders on the floor.","easier":"Place a pillow under the knees.","harder":"Straighten the top leg.","equipment":"mat","evidence":"moderate"},
+  {"id":"doorway_chest","name":"Doorway chest stretch","category":"stretch","subcategory":"upper","mode":"hold","secs":30,"min":20,"max":45,"cue":"Forearm on the frame, step through, chest open.","easier":"Smaller step.","harder":"Raise or lower arm height.","equipment":"wall","evidence":"moderate"},
+  {"id":"cross_body_shoulder","name":"Cross body shoulder stretch","category":"stretch","subcategory":"upper","mode":"hold","secs":25,"min":20,"max":40,"sides":true,"cue":"Pull one arm across your chest, shoulders low.","easier":"Lower the arm.","harder":"Rotate the head the opposite way.","evidence":"moderate"},
+  {"id":"lat_wall","name":"Wall lat stretch","category":"stretch","subcategory":"upper","mode":"hold","secs":30,"min":20,"max":45,"sides":true,"cue":"Hand on the wall, sink your hips back and down.","easier":"Hands lower on the wall.","harder":"Hold one hand at a time.","equipment":"wall","evidence":"low"},
+  {"id":"kneeling_shin","name":"Kneeling shin stretch","category":"stretch","subcategory":"ankle","mode":"hold","secs":25,"min":15,"max":40,"cue":"Kneel, tops of feet down, sit gently back.","easier":"Place a folded towel under ankles.","harder":"Lift the knees slightly.","equipment":"mat","evidence":"low"},
+  {"id":"supine_hamstring_wall","name":"Hamstring stretch on the wall","category":"stretch","subcategory":"hamstring","mode":"hold","secs":40,"min":30,"max":60,"sides":true,"cue":"Lie by the wall, one leg up the wall.","easier":"Bend the knee a little.","harder":"Move your hips closer to the wall.","equipment":"wall","evidence":"moderate"},
+  {"id":"pnf_hamstring","name":"PNF hamstring stretch","category":"stretch","subcategory":"hamstring","mode":"hold","secs":40,"min":30,"max":60,"sides":true,"cue":"Push your heel into the wall, relax, ease deeper.","easier":"Skip the push, just hold.","harder":"Longer relaxed phase.","equipment":"wall","evidence":"moderate"},
+  {"id":"sun_salute_a","name":"Sun salutation A","category":"yoga","subcategory":"flow","mode":"reps","secs":60,"min":40,"max":90,"reps":4,"cue":"Reach up, fold, step back, flow down and up.","easier":"Skip the lunge steps, fold only.","harder":"Hold each pose for a full breath.","equipment":"mat","screen_off_ok":false,"evidence":"low"},
+  {"id":"downward_dog","name":"Downward facing dog","category":"yoga","subcategory":"pose","mode":"hold","secs":30,"min":20,"max":60,"cue":"Press the floor away, lengthen the spine, heels reach down.","easier":"Bend the knees, hands on a chair.","harder":"Walk the feet, lift one leg.","equipment":"mat","evidence":"low"},
+  {"id":"low_lunge","name":"Low lunge","category":"yoga","subcategory":"pose","mode":"hold","secs":30,"min":20,"max":60,"sides":true,"cue":"Back knee down, sink hips forward, reach up.","easier":"Pad the knee, hands on the floor.","harder":"Lift the back knee.","equipment":"mat","evidence":"low"},
+  {"id":"warrior_2","name":"Warrior two","category":"yoga","subcategory":"pose","mode":"hold","secs":30,"min":20,"max":60,"sides":true,"cue":"Bend the front knee over the ankle, arms wide.","easier":"Shorter stance.","harder":"Sink deeper.","evidence":"low"},
+  {"id":"warrior_1","name":"Warrior one","category":"yoga","subcategory":"pose","mode":"hold","secs":30,"min":20,"max":60,"sides":true,"cue":"Back heel down, hips square, reach up tall.","easier":"Shorter stance, hands on hips.","harder":"Deeper lunge.","screen_off_ok":false,"evidence":"low"},
+  {"id":"chair_pose","name":"Chair pose","category":"yoga","subcategory":"pose","mode":"hold","secs":25,"min":15,"max":45,"cue":"Sit back, weight in your heels, arms reach up.","easier":"Shallower bend.","harder":"Deeper bend, hold longer.","evidence":"low"},
+  {"id":"half_split","name":"Half split","category":"yoga","subcategory":"pose","mode":"hold","secs":30,"min":20,"max":45,"sides":true,"cue":"Front leg straight, toes up, fold over it.","easier":"Bend the front knee, hands on a chair.","harder":"Fold lower.","equipment":"mat","screen_off_ok":false,"evidence":"moderate"},
+  {"id":"pigeon","name":"Pigeon pose","category":"yoga","subcategory":"pose","mode":"hold","secs":45,"min":30,"max":60,"sides":true,"cue":"Front shin forward, hips level, fold gently forward.","easier":"Use the figure four on your back (see figure_four).","harder":"Fold forward onto the forearms.","equipment":"mat","screen_off_ok":false,"evidence":"low"},
+  {"id":"cobra","name":"Cobra pose","category":"yoga","subcategory":"pose","mode":"hold","secs":20,"min":15,"max":30,"cue":"Hands under shoulders, lift your chest, shoulders low.","easier":"Sphinx on the forearms.","harder":"Press higher, arms straighter.","equipment":"mat","evidence":"low"},
+  {"id":"bridge_pose","name":"Bridge pose","category":"yoga","subcategory":"pose","mode":"hold","secs":30,"min":20,"max":45,"cue":"Press through your feet, lift hips, chest toward chin.","easier":"Lower the lift.","harder":"Interlace hands underneath.","equipment":"mat","evidence":"low"},
+  {"id":"happy_baby","name":"Happy baby","category":"yoga","subcategory":"pose","mode":"hold","secs":30,"min":20,"max":60,"cue":"On your back, hold the feet, knees wide, rock gently.","easier":"Hold the shins.","harder":"Straighten the legs slightly.","equipment":"mat","evidence":"low"},
+  {"id":"malasana","name":"Garland pose","category":"yoga","subcategory":"pose","mode":"hold","secs":30,"min":20,"max":60,"cue":"Deep squat, elbows press knees open, chest tall.","easier":"Sit on a rolled towel.","harder":"Palms together at chest.","equipment":"mat","evidence":"low"},
+  {"id":"legs_up_wall","name":"Legs up the wall","category":"yoga","subcategory":"pose","mode":"hold","secs":120,"min":60,"max":300,"cue":"Lie back, legs up the wall, relax and breathe.","easier":"Bend the knees, or hips further from wall.","harder":"Slowly open and close the legs.","equipment":"wall","evidence":"low"},
+  {"id":"savasana","name":"Final rest","category":"yoga","subcategory":"pose","mode":"hold","secs":120,"min":60,"max":300,"cue":"Lie still, arms by sides, let the breath slow.","easier":"Knees bent, pillow under knees.","harder":"Longer rest, no cues.","equipment":"mat","evidence":"low"},
+  {"id":"seated_breath","name":"Seated breathing","category":"yoga","subcategory":"pose","mode":"hold","secs":60,"min":30,"max":180,"cue":"Sit tall, breathe in for four, out for six.","easier":"Lie down.","harder":"Pause lightly after each exhale.","equipment":"mat","evidence":"low"}
+];
+const CATS = [['Strength', 'strength'], ['Knee', 'knee'], ['Mobility', 'mobility'], ['Stretch', 'stretch'], ['Yoga', 'yoga']];
+const TRAIN = Object.fromEntries(CATS), CATACT = Object.fromEntries(CATS.map(([n, k]) => [k, n]));
+Object.assign(AK, TRAIN);
+const isTrain = a => Object.prototype.hasOwnProperty.call(TRAIN, a);
+const LIBX = {}; LIB.forEach(m => { LIBX[m.id] = m; MV[m.id] = m; });
+/* the guided cool-down's own stretches are offered under Stretch too */
+MOVES.filter(m => m.phase === 'cool' && m.block === 'stretch').forEach(m => { LIBX[m.id] = Object.assign({}, m, { category: 'stretch', subcategory: 'after a run', mode: 'hold', xtra: true }); });
+/* moves with a rendered demonstration in moves/<id>.webp (still) and moves/<id>.mp4 (muted loop); the rest show a coloured tile */
+const HAS_DEMO = new Set(['split_squat', 'tibialis_raise', 'downward_dog', 'side_plank', 'pigeon']);
+const EVID = { high: 'Strong evidence', moderate: 'Moderate evidence', low: 'Limited evidence', expert: 'Expert opinion' };
+const SUBN = { lower: 'Legs', posterior: 'Glutes and hamstrings', core: 'Core', upper: 'Upper body', plyo: 'Jumps', ankle: 'Ankles', hip: 'Hips', spine: 'Spine', 'full body': 'Whole body', calf: 'Calves', hamstring: 'Hamstrings', adductor: 'Inner thigh', stretch: 'Held stretch', pose: 'Poses', flow: 'Flow', 'after a run': 'After a run' };
+const SUBK = { knee: { lower: 'Knee loading', ankle: 'Ankles and shins', posterior: 'Hamstrings' }, stretch: { ankle: 'Shins and ankles' }, mobility: {} };
+const subName = (m, c) => (SUBK[c || m.category] || {})[m.subcategory] || SUBN[m.subcategory] || m.subcategory;
+const catMoves = key => Object.values(LIBX).filter(m => m.category === key);
+const perSide = m => m.mode === 'reps' && m.reps ? Math.min(m.max, Math.max(m.min, r5(m.reps * 3))) : m.secs;   /* reps at about 3 s each */
+const defSecs = m => m.sides ? 2 * perSide(m) + 5 : perSide(m);   /* both sides, plus 5 s to switch */
+const perTxt = m => perSide(m) + ' s' + (m.sides ? ' a side' : '');
+const EQ = { mat: 'a mat', wall: 'a wall', step: 'a step', chair: 'a chair' };
+const moveStep = (id, val, rest) => { const m = LIBX[id]; return { type: 'step', act: CATACT[m.category], kind: 'time', val: val || defSecs(m), mv: id, rest: rest == null ? settings.moveRest : rest }; };
+
 const isWC = a => a === 'Warm-up' || a === 'Cool-down';
 const isGuided = s => !!(s.guided && s.kind === 'time' && isWC(s.act));
 const phaseOf = a => a === 'Warm-up' ? 'warm' : 'cool';
 const st = (act, kind, val) => ({ type: 'step', act, kind, val });
 const gst = (act, val) => ({ type: 'step', act, kind: 'time', val, guided: true });
 const rp = (count, steps) => ({ type: 'rep', count, steps });
+/* training presets: moves, then work and rest seconds; held stretches only come last, never before a run or strength sets */
+const ms = (id, val, rest) => moveStep(id, val, rest == null ? 5 : rest);
+const circ = (count, ids, work, rest, gap) => ({ type: 'rep', count, gap: gap || 0, steps: ids.map(id => moveStep(id, id === 'backward_walk' ? 60 : work, rest)) });
 const PRESETS = [
   { id: 'p1', name: 'Run 1 / Walk 1', preset: true, items: [gst('Warm-up',300), rp(8,[st('Run','time',60), st('Walk','time',60)]), gst('Cool-down',300)] },
   { id: 'p2', name: '500 m repeats', preset: true, items: [gst('Warm-up',300), rp(6,[st('Run','dist',500), st('Walk','time',120)]), gst('Cool-down',300)] },
   { id: 'p3', name: 'Run 2 / Walk 1', preset: true, items: [gst('Warm-up',300), rp(7,[st('Run','time',120), st('Walk','time',60)]), gst('Cool-down',300)] },
-  { id: 'p4', name: 'Pyramid', preset: true, items: [gst('Warm-up',300), st('Run','time',60), st('Walk','time',60), st('Run','time',120), st('Walk','time',60), st('Run','time',180), st('Walk','time',90), st('Run','time',120), st('Walk','time',60), st('Run','time',60), gst('Cool-down',300)] }
+  { id: 'p4', name: 'Pyramid', preset: true, items: [gst('Warm-up',300), st('Run','time',60), st('Walk','time',60), st('Run','time',120), st('Walk','time',60), st('Run','time',180), st('Walk','time',90), st('Run','time',120), st('Walk','time',60), st('Run','time',60), gst('Cool-down',300)] },
+  { id: 'p5', name: 'Strength circuit', preset: true, items: [gst('Warm-up',120),
+    circ(2, ['squat_bw', 'incline_pushup', 'reverse_lunge', 'dead_bug', 'sl_glute_bridge', 'plank', 'step_up', 'bird_dog', 'sl_calf_raise'], 40, 20)] },
+  { id: 'p6', name: 'Runner’s mobility', preset: true, items: [ms('cat_cow', 60), ms('open_book', 85), ms('worlds_greatest', 85), ms('hip_9090', 60), ms('ankle_rocker', 85), ms('deep_squat_hold', 60),
+    ms('soleus_stretch', 85), ms('supine_hamstring_wall', 85), { type: 'step', act: 'Stretch', kind: 'time', val: 85, mv: 'hip_flexor', rest: 0 }] },
+  { id: 'p7', name: 'Knee health', preset: true, items: [
+    circ(2, ['seated_tibialis', 'tibialis_raise', 'ankle_rocker', 'patrick_step', 'atg_split_squat', 'backward_walk', 'heel_squat'], 40, 20), ms('couch_stretch', 65, 0)] },
+  { id: 'p8', name: 'Yoga 10 min', preset: true, items: [ms('seated_breath', 90), ms('cat_cow', 60), ms('downward_dog', 45), ms('low_lunge', 95), ms('half_split', 95), ms('bridge_pose', 45), ms('savasana', 120, 0)] },
+  { id: 'p9', name: 'Yoga 20 min', preset: true, items: [ms('seated_breath', 90), ms('cat_cow', 60), rp(3, [ms('sun_salute_a', 60, 10)]),
+    ms('warrior_2', 85), ms('warrior_1', 85), ms('chair_pose', 30), ms('low_lunge', 85), ms('half_split', 85), ms('pigeon', 95), ms('bridge_pose', 40), ms('happy_baby', 40), ms('supine_twist', 65), ms('savasana', 120, 0)] },
+  { id: 'p10', name: 'Yoga 30 min', preset: true, items: [ms('seated_breath', 120), ms('cat_cow', 60), rp(5, [ms('sun_salute_a', 60, 10)]),
+    ms('warrior_2', 95), ms('warrior_1', 95), ms('chair_pose', 40), ms('low_lunge', 95), ms('half_split', 95), ms('malasana', 60), ms('downward_dog', 40), ms('cobra', 30), ms('pigeon', 125), ms('bridge_pose', 45), ms('happy_baby', 45), ms('supine_twist', 65), ms('legs_up_wall', 180), ms('savasana', 180, 0)] },
+  { id: 'p11', name: 'Run and strength', preset: true, items: [gst('Warm-up',300), rp(4,[st('Jog','time',180), st('Walk','time',60)]), rp(3, [moveStep('split_squat', 40, 20), moveStep('plank', 40, 20), moveStep('sl_calf_raise', 40, 20)]), gst('Cool-down',300)] },
+  { id: 'p12', name: 'Pre-run activation', preset: true, items: [circ(2, ['glute_bridge_march', 'clamshell', 'bird_dog', 'sl_calf_raise'], 30, 15), ms('squat_bw', 30, 0)] }
 ];
 let user = [], hist = [], selId = 'p1';
-const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, volume: 0.9, vib: true, cd: true, theme: 'system', screenOff: true, lockCard: true, drills: false, distPocket: true, audioMode: 'pause', lockCtl: false, route: true, bed: false };
+const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, volume: 0.9, vib: true, cd: true, theme: 'system', screenOff: true, lockCard: true, drills: false, distPocket: true, audioMode: 'pause', lockCtl: false, route: true, bed: false, moveRest: 20 };
 (() => {
   const u = S.get('workouts'); if (Array.isArray(u)) user = u;
   const hh = S.get('history'); if (Array.isArray(hh)) hist = hh;
@@ -897,7 +1119,7 @@ const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, vol
     if (s.beep === false && !('sound' in s)) settings.sound = false;
     if (!['off', 'short', 'full'].includes(settings.voice)) settings.voice = 'short';
     if (!['pause', 'duck', 'mix'].includes(settings.audioMode) || (settings.audioMode === 'duck' && !NATIVE)) settings.audioMode = 'pause';
-    settings.bed = !!settings.bed;
+    settings.bed = !!settings.bed; settings.moveRest = Math.min(300, Math.max(0, Math.round(+settings.moveRest || 0)));
     if (!('lockCard' in s) && typeof s.alerts === 'boolean') settings.lockCard = s.alerts;
     settings.lockCard = !!settings.lockCard; settings.drills = !!settings.drills;
     settings.volume = Math.min(1, Math.max(0, +settings.volume || 0.9)); }
@@ -914,14 +1136,25 @@ const distParts = m => { m = Math.round(m); return m >= 1000 ? [(m / 1000).toFix
 const fmtDist = m => distParts(m).join(' ');
 const pace = act => RUNLIKE[act] ? settings.runPace : settings.walkPace;
 const flatten = items => { const o = [];
-  items.forEach(it => { if (it.type === 'step') o.push({ act: it.act, kind: it.kind, val: it.val, rep: null, g: isGuided(it), ov: it.ov });
-    else for (let r = 1; r <= it.count; r++) it.steps.forEach((s, j) => o.push({ act: s.act, kind: s.kind, val: s.val, rep: { i: r, n: it.count }, rj: j, g: isGuided(s), ov: s.ov })); });
+  /* a move step carries its own rest, and a repeat block can rest between rounds; both become plain Rest steps */
+  const put = (s, rep, rj, wi, wn) => {
+    const mv = s.mv && MV[s.mv] ? s.mv : null;
+    o.push({ act: s.act, kind: s.kind, val: s.val, rep, rj, g: isGuided(s), ov: s.ov, mv, wi, wn });
+    if (mv && s.rest > 0) o.push({ act: 'Rest', kind: 'time', val: s.rest, rep, rj: rj == null ? rj : rj + .5, g: false, auto: true });
+  };
+  items.forEach(it => { if (it.type === 'step') put(it, null);
+    else { const nw = it.steps.filter(x => x.mv).length;
+      for (let r = 1; r <= it.count; r++) { let wi = 0;
+        it.steps.forEach((s, j) => { if (s.mv) wi++; put(s, { i: r, n: it.count }, j, wi, nw); });
+        if (it.gap > 0 && r < it.count) { const l = o[o.length - 1]; if (l && l.auto) o.pop(); o.push({ act: 'Rest', kind: 'time', val: it.gap, rep: { i: r, n: it.count }, rj: -1, g: false, auto: true }); } } } });
+  const end = o[o.length - 1]; if (end && end.auto) o.pop();
+  const mn = o.filter(e => e.mv).length; let mi = 0; o.forEach(e => { if (e.mv) { e.mi = ++mi; e.mn = mn; } });
   return o; };
 const planSec = s => s.kind === 'time' ? s.val : s.val / 1000 * pace(s.act);
-const planDist = s => s.kind === 'time' ? s.val / pace(s.act) * 1000 : s.val;
+const planDist = s => s.kind === 'time' ? (isTrain(s.act) || s.auto ? 0 : s.val / pace(s.act) * 1000) : s.val;
 const totals = items => { let t = 0, d = 0; const f = flatten(items); f.forEach(s => { t += planSec(s); d += planDist(s); }); return { t, d, n: f.length, f }; };
-const stepTxt = s => s.act + ' ' + (s.kind === 'time' ? fmt(s.val) : s.val + ' m');
-const summary = items => items.map(it => it.type === 'step' ? stepTxt(it) : it.count + ' × ' + it.steps.map(stepTxt).join(' / ')).join(', ');
+const stepTxt = s => (s.mv && MV[s.mv] ? MV[s.mv].name : s.act) + ' ' + (s.kind === 'time' ? fmt(s.val) : s.val + ' m');
+const summary = items => items.map(it => it.type === 'step' ? stepTxt(it) : it.steps.filter(x => x.mv).length > 3 ? it.count + ' rounds of ' + it.steps.filter(x => x.mv).length + ' moves' : it.count + ' × ' + it.steps.map(stepTxt).join(' / ')).join(', ');
 
 /* ---------- shared pieces: stat numerals and the interval strip ---------- */
 function stat(value, unit, label) {
@@ -1067,7 +1300,7 @@ function renderWorkouts() {
 }
 
 /* ---------- detail sheet ---------- */
-let sheetOpen = { sDetail: false, sBuild: false, sChoice: false, sSession: false, sSetup: false, sSetupN: false };
+let sheetOpen = { sDetail: false, sMoves: false, sBuild: false, sChoice: false, sSession: false, sSetup: false, sSetupN: false };
 function showSheet(id) { $(id).classList.add('on'); sheetOpen[id] = true; $('scrim').classList.add('on'); }
 function hideSheet(id) { $(id).classList.remove('on'); sheetOpen[id] = false; if (id === 'sSession') sessionClosed(); if (!Object.values(sheetOpen).some(Boolean)) $('scrim').classList.remove('on'); }
 function openSheet(id) { if (sheetOpen[id]) return; showSheet(id); pushLayer(id, () => hideSheet(id)); }
@@ -1085,7 +1318,7 @@ $('chNormal').addEventListener('click', () => startRun({ pocket: false }));
 let confirmDel = false;
 function openDetail(id) { selId = id; S.set('sel', id); confirmDel = false; renderWorkouts(); renderDetail(); openSheet('sDetail'); warmGps(); idleWarm(); }
 $('heroMore').addEventListener('click', () => openDetail(selId));
-function railStep(s) { return h('div', { class: 'stw a-' + AK[s.act] }, [h('div', { class: 'st' }, [h('span', { class: 'n', text: s.act }), h('span', { class: 'v', text: s.kind === 'time' ? fmt(s.val) : s.val + ' m' })]), isGuided(s) ? planRO(s) : null]); }
+function railStep(s) { const m = s.mv && MV[s.mv]; return h('div', { class: 'stw a-' + AK[s.act] }, [h('div', { class: 'st' }, [h('span', { class: 'n' }, [m ? m.name : s.act, m && s.rest > 0 ? h('small', { class: 'rn', text: fmt(s.rest) + ' rest' }) : null]), h('span', { class: 'v', text: s.kind === 'time' ? fmt(s.val) : s.val + ' m' })]), isGuided(s) ? planRO(s) : null]); }
 function renderDetail() {
   const w = cur(), t = totals(w.items);
   $('dTitle').textContent = w.name; $('dTag').hidden = !w.preset;
@@ -1094,7 +1327,7 @@ function renderDetail() {
   const rail = $('dRail'); rail.textContent = '';
   w.items.forEach(it => {
     if (it.type === 'step') rail.append(railStep(it));
-    else rail.append(h('div', { class: 'grp' }, [h('div', { class: 'gh', text: 'Repeat ' + it.count + ' ×' })].concat(it.steps.map(railStep))));
+    else rail.append(h('div', { class: 'grp' }, [h('div', { class: 'gh', text: 'Repeat ' + it.count + ' ×' + (it.gap > 0 ? ' · ' + fmt(it.gap) + ' rest between rounds' : '') })].concat(it.steps.map(railStep))));
   });
   const a = $('dActs'); a.textContent = '';
   if (confirmDel) {
@@ -1157,12 +1390,145 @@ const tools = (list, i, what) => h('div', { class: 'grp' }, [
   h('button', { class: 'sq', type: 'button', 'aria-label': 'Delete ' + what, onclick: () => remove(list, i, what[0].toUpperCase() + what.slice(1)) })]);
 function iconize(el, icons) { el.querySelectorAll('.sq').forEach((b, k) => { b.innerHTML = icons[k]; }); return el; }
 
+/* ---------- training moves: advice, picker and detail ---------- */
+const ADV = new Map(), pickCat = { v: 'strength' };
+const isStatic = s => !!(s.mv && (s.act === 'Stretch' || (LIBX[s.mv] && LIBX[s.mv].subcategory === 'stretch')));
+const isPower = s => !!RUNLIKE[s.act] || s.act === 'Strength';
+/* Gentle advice, never a block: held stretches before a run or strength sets, very long holds, yoga mixed with hard work */
+function adviceMap(items) {
+  const order = []; items.forEach(it => { if (it.type === 'step') order.push(it); else for (let r = 0; r < Math.min(2, it.count); r++) it.steps.forEach(x => order.push(x)); });
+  const out = new Map(), add = (s, t) => { const a = out.get(s) || []; if (a.indexOf(t) < 0) a.push(t); out.set(s, a); };
+  order.forEach((s, p) => {
+    if (isStatic(s)) {
+      if (order.slice(p + 1).some(isPower)) add(s, 'Held stretches before a run or strength sets can take the edge off your power. Put this at the end, or use a moving mobility drill here.');
+      const m = LIBX[s.mv], per = m && m.sides ? (s.val - 5) / 2 : s.val;
+      if (s.act === 'Stretch' && per > 45) add(s, 'Holds past 45 seconds cost more power than they add. 20 to 45 seconds a side is plenty.');
+    }
+    if (s.act === 'Yoga' && order.some(isPower)) add(s, 'Yoga works best as its own session, a few hours from a run or heavy strength work.');
+  });
+  return out;
+}
+function updAdvice() {
+  const m = adviceMap(cleanItems());
+  ADV.forEach((el, s) => { const a = m.get(s); el.hidden = !a; el.textContent = ''; if (a) el.append(h('b', { text: 'Tip' }), a.join(' ')); });
+}
+const catName = m => CATACT[m.category] || 'Stretch';
+function thumb(m) {
+  const t = h('span', { class: 'mthumb', 'aria-hidden': 'true' });
+  const ini = () => { t.textContent = (m.name || '?').charAt(0); };
+  if (m && HAS_DEMO.has(m.id)) { const im = h('img', { src: 'moves/' + m.id + '.webp', alt: '', loading: 'lazy' }); im.addEventListener('error', ini, { once: true }); t.append(im); } else if (m) ini();
+  return t;
+}
+/* the demonstration: a muted looping clip when there is one, otherwise a clean tile with the name and cue */
+function demoEl(id, onTile) {
+  const m = LIBX[id] || MV[id], box = h('div', { class: 'mdemo' });
+  const tile = () => { box.textContent = ''; box.classList.add('tile'); box.append(h('span', { class: 'tc', text: catName(m) }), h('b', { text: m.name }), h('span', { class: 'tq', text: m.cue })); if (onTile) onTile(); };
+  if (!HAS_DEMO.has(id)) { tile(); return box; }
+  const v = document.createElement('video');
+  v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1;
+  ['muted', 'playsinline', 'aria-hidden', 'disablepictureinpicture'].forEach(a => v.setAttribute(a, a === 'aria-hidden' ? 'true' : ''));
+  v.poster = 'moves/' + id + '.webp'; v.src = 'moves/' + id + '.mp4';
+  v.addEventListener('error', tile, { once: true });
+  box.append(v);
+  if (!reduced()) { v.autoplay = true; try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+  return box;
+}
+/* fetch the clips a workout will show, so the service worker has them for the water or the gym floor */
+function prefetchDemos(seq) { try { const ids = new Set(seq.filter(q => q.mv && HAS_DEMO.has(q.mv)).map(q => q.mv)); ids.forEach(id => ['webp', 'mp4'].forEach(e => fetch('moves/' + id + '.' + e).catch(() => {}))); } catch (e) {} }
+
+const PK = { cat: 'strength', cur: null, onPick: null };
+let mdOpen = false;
+function openPicker(o) { PK.cat = o.cat || pickCat.v; PK.cur = o.cur || null; PK.onPick = o.onPick; drawPicker(); openSheet('sMoves'); $('mpBody').scrollTop = 0; }
+function choose(m) {
+  const cb = PK.onPick; pickCat.v = m.category; popLayersTo(layers.length - (mdOpen ? 2 : 1)); if (cb) cb(m);
+}
+function pickRow(m) {
+  const tags = [];
+  if (m.screen_off_ok === false) tags.push(h('span', { class: 'tag warn', text: 'Needs screen' }));
+  if (m.evidence === 'expert') tags.push(h('span', { class: 'tag', text: 'Expert opinion' }));
+  const meta = perTxt(m) + (EQ[m.equipment] ? ' · ' + EQ[m.equipment] : '') + (m.evidence && m.evidence !== 'expert' ? ' · ' + EVID[m.evidence] : '');
+  const plus = h('button', { class: 'sq', type: 'button', 'aria-label': 'Use ' + m.name, onclick: () => choose(m) }); plus.innerHTML = m.id === PK.cur ? SVG('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : SVG('<path d="M12 5v14M5 12h14"/>');
+  return h('div', { class: 'mrow a-' + m.category + (m.id === PK.cur ? ' cur' : '') }, [
+    h('button', { class: 'mmain', type: 'button', onclick: () => openMoveDetail(m.id, { pick: true }) }, [thumb(m), h('span', { class: 'tx' }, [h('b', { text: m.name }), h('span', { class: 'mm', text: meta }), tags.length ? h('span', { class: 'tags' }, tags) : null])]), plus]);
+}
+function drawPicker() {
+  pickCat.v = PK.cat;
+  const cats = $('mpCats'); cats.textContent = '';
+  CATS.forEach(([n, k]) => cats.append(h('button', { type: 'button', class: 'chip a-' + k, 'aria-pressed': String(PK.cat === k), onclick: () => { PK.cat = k; drawPicker(); $('mpBody').scrollTop = 0; } }, [h('i'), n])));
+  const body = $('mpBody'); body.textContent = '';
+  const groups = []; catMoves(PK.cat).forEach(m => { let g = groups.find(x => x.k === m.subcategory); if (!g) groups.push(g = { k: m.subcategory, l: [] }); g.l.push(m); });
+  const wrap = h('div', { class: 'mgl' });
+  if (PK.cat === 'knee') wrap.append(h('p', { class: 'muted small', style: 'margin-bottom:8px', text: 'Build up over weeks, start shallow, and stop for sharp knee pain.' }));
+  groups.forEach(g => { wrap.append(h('h3', { class: 'lbl', text: subName(g.l[0], PK.cat) })); g.l.forEach(m => wrap.append(pickRow(m))); });
+  body.append(wrap);
+  const on = cats.querySelector('[aria-pressed="true"]'); if (on && on.scrollIntoView) { try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
+}
+const SAFE = { backward_walk: 'Only walk backwards in a space you know is clear.' };
+function openMoveDetail(id, o) {
+  const m = LIBX[id] || MV[id]; if (!m || mdOpen) return; o = o || {};
+  $('mdTitle').textContent = m.name;
+  const sh = $('sMove'); sh.className = 'sheet a-' + (m.category || 'strength');
+  const b = $('mdBody'); b.textContent = '';
+  const row = (k, t, cls) => h('div', { class: 'mdi ' + (cls || '') }, [h('span', { class: 'lbl', text: k }), h('p', { text: t })]);
+  const tags = [h('span', { class: 'tag', text: catName(m) })];
+  if (m.screen_off_ok === false) tags.push(h('span', { class: 'tag warn', text: 'Needs screen' }));
+  if (m.evidence) tags.push(h('span', { class: 'tag', text: EVID[m.evidence] }));
+  const how = row('How', m.cue);   /* the tile already shows the cue, so the row is for clips only */
+  b.append(demoEl(id, () => { how.hidden = true; }), h('div', { class: 'mdt' }, tags), how);
+  if (m.easier) b.append(row('Easier', m.easier, 'ez'));
+  if (m.harder) b.append(row('Harder', m.harder, 'hd'));
+  const bits = [perTxt(m)];
+  if (m.mode === 'reps' && m.reps) bits.push('about ' + m.reps + ' reps' + (m.sides ? ' a side' : '') + ', slow and steady');
+  if (EQ[m.equipment]) bits.push('needs ' + EQ[m.equipment]);
+  b.append(row('Time', bits.join(', ')));
+  if (m.screen_off_ok === false) b.append(row('Screen', 'You need to see the screen or the floor for this one.'));
+  const safe = SAFE[m.id] || (m.subcategory === 'plyo' ? 'Skip jumps with sore knees, shoulders or Achilles.' : m.xtra ? '' : 'Stop for sharp pain, dizziness or a pinch in the joint.');
+  if (safe) b.append(h('p', { class: 'muted small', text: safe }));
+  const f = $('mdFoot'); f.textContent = '';
+  f.append(o.pick ? h('button', { class: 'btn primary full tall', type: 'button', style: 'min-height:56px;font-size:1.2rem', text: 'Use this move', onclick: () => choose(m) })
+    : h('button', { class: 'btn full', type: 'button', text: 'Close', onclick: closeTop }));
+  sh.classList.add('on'); $('mvScrim').classList.add('on'); mdOpen = true;
+  pushLayer('mvd', () => { sh.classList.remove('on'); $('mvScrim').classList.remove('on'); mdOpen = false; b.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (e) {} }); });
+}
+$('mpClose').addEventListener('click', closeTop);
+$('mdClose').addEventListener('click', closeTop);
+$('mvScrim').addEventListener('click', closeTop);
+
+function applyMove(s, m) {
+  const prev = LIBX[s.mv], keep = prev && isTrain(s.act) && s.val !== defSecs(prev);
+  s.act = CATACT[m.category]; s.mv = m.id; s.kind = 'time'; delete s.guided; delete s.ov;
+  if (!keep) s.val = defSecs(m);
+  if (s.rest == null) s.rest = settings.moveRest;
+}
 function stepEditor(s, list, i, inRep) {
   const card = h('div', { class: 'step a-' + AK[s.act] });
   const chips = h('div', { class: 'actchips', role: 'group', 'aria-label': 'Activity' });
-  const drawChips = () => { chips.textContent = ''; ACTS.forEach(([name, key]) => chips.append(h('button', { type: 'button', class: 'chip a-' + key, 'aria-pressed': String(s.act === name), onclick: () => { s.act = name; card.className = 'step a-' + key; if (isWC(name) && s.guided === undefined) { s.guided = true; if (s.kind !== 'time') { s.kind = 'time'; s.val = 300; } } drawChips(); drawGuided(); drawTarget(); updTot(); } }, [h('i'), name]))); };
-  const target = h('div', { class: 'target' }), gbox = h('div', { class: 'gbox' });
+  const csel = h('select', { class: 'catsel', 'aria-label': 'Training type' }, [h('option', { value: '', text: 'Training moves' })].concat(CATS.map(([n]) => h('option', { value: n, text: n }))));
+  const selw = h('div', { class: 'selw' }, [csel]);
+  const mvbox = h('div', { class: 'mvbox' }), restbox = h('div', { class: 'mvbox rb2' }), target = h('div', { class: 'target' }), gbox = h('div', { class: 'gbox' });
   let plan = null;
+  const redo = () => { card.className = 'step a-' + AK[s.act]; drawChips(); drawMove(); drawGuided(); drawTarget(); updTot(); };
+  const drawChips = () => { chips.textContent = ''; ACTS.forEach(([name, key]) => chips.append(h('button', { type: 'button', class: 'chip a-' + key, 'aria-pressed': String(s.act === name), onclick: () => { s.act = name; delete s.mv; delete s.rest; if (isWC(name) && s.guided === undefined) { s.guided = true; if (s.kind !== 'time') { s.kind = 'time'; s.val = 300; } } redo(); } }, [h('i'), name])));
+    csel.value = isTrain(s.act) ? s.act : ''; selw.classList.toggle('on', isTrain(s.act)); };
+  const pickHere = () => openPicker({ cat: TRAIN[s.act], cur: s.mv, onPick: x => { applyMove(s, x); redo(); } });
+  csel.addEventListener('change', () => {
+    const n = csel.value; if (!n) return; const key = TRAIN[n];
+    if (isTrain(s.act) && LIBX[s.mv] && LIBX[s.mv].category === key) { redo(); return; }
+    applyMove(s, catMoves(key)[0]); redo(); pickHere();
+  });
+  const drawMove = () => {
+    mvbox.textContent = ''; restbox.textContent = ''; ADV.delete(s); mvbox.hidden = restbox.hidden = !isTrain(s.act); if (!isTrain(s.act)) return;
+    const m = LIBX[s.mv] || MV[s.mv];
+    mvbox.append(h('button', { class: 'mvpick', type: 'button', 'aria-label': 'Change move, now ' + (m ? m.name : 'none'), onclick: pickHere }, [thumb(m), h('span', { class: 'tx' }, [h('b', { text: m ? m.name : 'Choose a move' }), h('span', { text: m ? perTxt(m) + ' · tap to change' : '' })]), h('i', { class: 'chev' })]));
+    const rr = h('div', { class: 'restrow' });
+    const drawRest = () => {
+      rr.textContent = '';
+      rr.append(h('b', { text: 'Rest after' }), mmss(() => s.rest || 0, v => { if (v >= 0 && v <= 3600) { s.rest = v; updTot(); return true; } return false; }, 'Rest after'),
+        h('div', { class: 'qchips' }, [0, 10, 20, 30, 45, 60].map(n => h('button', { type: 'button', class: 'chip', 'aria-pressed': String((s.rest || 0) === n), text: n ? n + ' s' : 'None', onclick: () => { s.rest = n; drawRest(); updTot(); } }))));
+    };
+    drawRest(); restbox.append(rr);
+    const adv = h('p', { class: 'advice', hidden: true }); ADV.set(s, adv); restbox.append(adv);
+  };
   const drawGuided = () => {
     gbox.textContent = ''; plan = null; gbox.hidden = !isWC(s.act); if (!isWC(s.act)) return;
     const sw = h('input', { type: 'checkbox', role: 'switch', 'aria-label': 'Guided' }); sw.checked = !!s.guided;
@@ -1176,29 +1542,32 @@ function stepEditor(s, list, i, inRep) {
   };
   const drawTarget = () => {
     target.textContent = '';
-    const guided = isWC(s.act) && !!s.guided; if (guided) s.kind = 'time';
+    const trn = isTrain(s.act), guided = (isWC(s.act) && !!s.guided) || trn; if (guided) s.kind = 'time';
     const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Target type' }, ['time', 'dist'].map(k => h('button', { type: 'button', 'aria-pressed': String(s.kind === k), text: k === 'time' ? 'Time' : 'Distance', onclick: () => { if (s.kind === k) return; s.kind = k; s.val = k === 'time' ? 60 : 400; drawTarget(); updTot(); } })));
     if (!guided) target.append(seg);
-    if (s.kind === 'time') target.append(h('div', { style: 'display:flex;align-items:center;gap:10px' }, [mmss(() => s.val, v => { if (v > 0) { s.val = v; updTot(); if (plan) plan.redraw(); return true; } return false; }, 'Time'), h('span', { class: 'unit', text: 'min : sec' })]));
+    if (s.kind === 'time') target.append(h('div', { style: 'display:flex;align-items:center;gap:10px' }, [mmss(() => s.val, v => { if (v > 0) { s.val = v; updTot(); if (plan) plan.redraw(); return true; } return false; }, 'Time'), h('span', { class: 'unit', text: trn && LIBX[s.mv] && LIBX[s.mv].sides ? 'min : sec, both sides' : 'min : sec' })]));
     else {
       const inp = numInput(() => s.val, 1, 99999, n => { s.val = n; updTot(); }, 'Distance in metres', 'wide');
       target.append(h('div', { style: 'display:flex;align-items:center;gap:10px' }, [inp, h('span', { class: 'unit', text: 'metres' })]));
       target.append(h('div', { class: 'qchips' }, [100, 200, 400, 500, 800, 1000].map(n => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(s.val === n), text: String(n), onclick: () => { s.val = n; inp.set(n); drawTarget(); updTot(); } }))));
     }
   };
-  drawChips(); drawGuided(); drawTarget();
-  card.append(h('div', { class: 'bar-row' }, [h('b', { class: 'muted', text: inRep ? 'Step ' + (i + 1) : 'Step' }), iconize(tools(list, i, 'step'), [ICON.up, ICON.down, ICON.del])]), chips, target, gbox);
+  drawChips(); drawMove(); drawGuided(); drawTarget();
+  card.append(h('div', { class: 'bar-row' }, [h('b', { class: 'muted', text: inRep ? 'Step ' + (i + 1) : 'Step' }), iconize(tools(list, i, 'step'), [ICON.up, ICON.down, ICON.del])]), chips, selw, mvbox, target, restbox, gbox);
   return card;
 }
 function renderBuilder() {
-  const c = $('bItems'); c.textContent = '';
+  const c = $('bItems'); c.textContent = ''; ADV.clear();
   D.items.forEach((it, i) => {
     if (it.type === 'step') { c.append(stepEditor(it, D.items, i, false)); return; }
     const cnt = numInput(() => it.count, 1, 99, n => { it.count = n; updTot(); }, 'Repeat count');
     const blk = h('div', { class: 'rep' }, [
       h('div', { class: 'bar-row' }, [h('div', { class: 'cnt' }, [h('b', { text: 'Repeat' }), cnt, h('span', { class: 'unit', text: 'times' })]), iconize(tools(D.items, i, 'repeat block'), [ICON.up, ICON.down, ICON.del])])]);
+    if (it.steps.some(x => x.mv)) blk.append(h('div', { class: 'restrow' }, [h('b', { text: 'Rest between rounds' }), mmss(() => it.gap || 0, v => { if (v >= 0 && v <= 3600) { it.gap = v; updTot(); return true; } return false; }, 'Rest between rounds'), h('p', { class: 'rest-note', style: 'flex-basis:100%', text: 'Takes the place of the last rest in each round.' })]));
     it.steps.forEach((s, j) => blk.append(stepEditor(s, it.steps, j, true)));
-    blk.append(h('button', { class: 'btn', type: 'button', text: 'Add step to block', onclick: () => { it.steps.push(st('Walk', 'time', 60)); renderBuilder(); } }));
+    blk.append(h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, [
+      h('button', { class: 'btn', type: 'button', text: 'Add step to block', onclick: () => { it.steps.push(st('Walk', 'time', 60)); renderBuilder(); } }),
+      h('button', { class: 'btn', type: 'button', text: 'Add move to block', onclick: () => openPicker({ onPick: m => { it.steps.push(moveStep(m.id)); renderBuilder(); } }) })]));
     c.append(blk);
   });
   updTot();
@@ -1206,10 +1575,13 @@ function renderBuilder() {
 const cleanItems = () => D.items.filter(it => it.type === 'step' || it.steps.length);
 function updTot() {
   const t = totals(cleanItems()); const bs = $('bStats'); bs.textContent = ''; bs.append(timeStat(t.t, 'Total time'), distStat(t.d, 'Est. distance'));
-  $('bStrip').replaceChildren(strip(t.f));
+  $('bStrip').replaceChildren(strip(t.f)); updAdvice();
 }
-$('bAddStep').addEventListener('click', () => { D.items.push(st('Run', 'time', 60)); renderBuilder(); const b = $('bItems').parentNode; b.scrollTop = b.scrollHeight; });
-$('bAddRep').addEventListener('click', () => { D.items.push(rp(4, [st('Run', 'time', 60), st('Walk', 'time', 60)])); renderBuilder(); const b = $('bItems').parentNode; b.scrollTop = b.scrollHeight; });
+const toEnd = () => { const b = $('bItems').parentNode; b.scrollTop = b.scrollHeight; };
+$('bAddStep').addEventListener('click', () => { D.items.push(st('Run', 'time', 60)); renderBuilder(); toEnd(); });
+$('bAddRep').addEventListener('click', () => { D.items.push(rp(4, [st('Run', 'time', 60), st('Walk', 'time', 60)])); renderBuilder(); toEnd(); });
+$('bAddMove').addEventListener('click', () => openPicker({ onPick: m => { D.items.push(moveStep(m.id)); renderBuilder(); toEnd(); } }));
+$('bAddCircuit').addEventListener('click', () => { D.items.push({ type: 'rep', count: 3, gap: 0, steps: ['squat_bw', 'plank', 'reverse_lunge'].map(id => moveStep(id, 40)) }); renderBuilder(); toEnd(); });
 $('btnNew').addEventListener('click', newWorkout);
 $('bSave').addEventListener('click', () => {
   const items = cleanItems();
@@ -1633,7 +2005,7 @@ function setLockCard(on) {
 }
 let settingsBuilt = false;
 const TOG = [['tCd', 'cd'], ['tVib', 'vib'], ['tSound', 'sound'], ['tScreenOff', 'screenOff'], ['tDistPocket', 'distPocket'], ['tRoute', 'route'], ['tLockCtl', 'lockCtl'], ['tDrills', 'drills'], ['tBed', 'bed']];
-const LAB = [['run', 'Run'], ['sprint', 'Sprint'], ['jog', 'Jog'], ['walk', 'Walk'], ['rest', 'Rest'], ['warm', 'Warm-up'], ['cool', 'Cool-down'], ['finish', 'Finish'], ['cdUp', 'Countdown up'], ['cdDown', 'Countdown down'], ['half', 'Halfway'], ['lastOne', 'Last one']];
+const LAB = [['run', 'Run'], ['sprint', 'Sprint'], ['jog', 'Jog'], ['walk', 'Walk'], ['rest', 'Rest'], ['warm', 'Warm-up'], ['cool', 'Cool-down'], ['strength', 'Strength'], ['knee', 'Knee'], ['mobility', 'Mobility'], ['stretch', 'Stretch'], ['yoga', 'Yoga'], ['finish', 'Finish'], ['cdUp', 'Countdown up'], ['cdDown', 'Countdown down'], ['half', 'Halfway'], ['lastOne', 'Last one']];
 let audH = null;
 function audition(name) { ensureAudio(); if (!AC || !CH) return; if (audH) killNodes(audH, true); try { audH = SND.demo(name, AC, CH.bus, AC.currentTime + 0.03); } catch (e) {} }
 function renderSettings() {
@@ -1641,6 +2013,7 @@ function renderSettings() {
     settingsBuilt = true;
     const paceW = (host, key, label) => host.append(mmss(() => settings[key], v => { if (v >= 120 && v <= 1800) { settings[key] = v; saveSettings(); renderWorkouts(); return true; } return false; }, label));
     paceW($('paceRun'), 'runPace', 'Run pace'); paceW($('paceWalk'), 'walkPace', 'Walk pace');
+    $('moveRest').append(mmss(() => settings.moveRest, v => { if (v >= 0 && v <= 300) { settings.moveRest = v; saveSettings(); return true; } return false; }, 'Rest between moves'));
     TOG.forEach(([id, k]) => $(id).addEventListener('change', () => { settings[k] = $(id).checked; saveSettings(); }));
     ['tLockCard', 'tLockCard2'].forEach(id => $(id).addEventListener('change', () => setLockCard($(id).checked)));
     $('rowSetup').addEventListener('click', () => { if (NATIVE) { openSheet('sSetupN'); renderSetupN(); return; } syncLockCard(); openSheet('sSetup'); });
@@ -1765,7 +2138,7 @@ const SND = (() => {
   const grp = (ctx, dest, v) => { const g = ctx.createGain(); g.gain.value = v; g.connect(dest); return g; };
 
   /* how loud each movement tag sits before the shared bus (tuned against the compressor) */
-  const TRIM = { run: 1, sprint: 1, jog: 1, walk: 1.12, rest: 1.4, warm: 1, cool: 1, finish: 1 };
+  const TRIM = { run: 1, sprint: 1, jog: 1, walk: 1.12, rest: 1.4, warm: 1, cool: 1, strength: 1.1, knee: 1.5, mobility: 1.1, stretch: 0.85, yoga: 1.2, finish: 1 };
   const TAGS = {
     run(c, d, t) { const g = grp(c, d, TRIM.run), n = [g];
       [['D4', 0], ['F#4', 0.11], ['A4', 0.22]].forEach(([k, dt]) => n.push(...pluck(c, g, note(k), t + dt, { bright: 0.8, decay: 0.32 })));
@@ -1785,6 +2158,19 @@ const SND = (() => {
     cool(c, d, t) { const g = grp(c, d, TRIM.cool), n = [g];
       n.push(...pad(c, g, note('D4'), t, 2.5, { from: 2500, to: 250, gain: 0.26, atk: 0.12, glide: -2 }), ...pad(c, g, note('A3'), t, 2.5, { from: 2500, to: 250, gain: 0.22, atk: 0.12, glide: -2 }),
         ...bell(c, g, note('D3'), t + 2.2, { decay: 1.4, gain: 0.3 })); return n; },
+    /* training tags, in the same voices: strength is firm and percussive (low plucks and a tick), knee bright and short (two high plucks),
+       mobility rolling (a soft arch of plucks), stretch soft and long (slow pads), yoga a gentle low bell */
+    strength(c, d, t) { const g = grp(c, d, TRIM.strength), n = [g];
+      n.push(...pluck(c, g, note('D3'), t, { bright: 1, decay: 0.24, gain: 0.62 }), ...pluck(c, g, note('A3'), t + 0.13, { bright: 1, decay: 0.22, gain: 0.56 }), ...tick(c, g, note('D6'), t, 0.2)); return n; },
+    knee(c, d, t) { const g = grp(c, d, TRIM.knee), n = [g];
+      [['A5', 0], ['D6', 0.09]].forEach(([k, dt]) => n.push(...pluck(c, g, note(k), t + dt, { bright: 1, decay: 0.16, gain: 0.34 }))); return n; },
+    mobility(c, d, t) { const g = grp(c, d, TRIM.mobility), n = [g];
+      [['E4', 0], ['G4', 0.13], ['B4', 0.26], ['G4', 0.39]].forEach(([k, dt]) => n.push(...pluck(c, g, note(k), t + dt, { bright: 0.35, decay: 0.55, gain: 0.3 })));
+      n.push(...breath(c, g, t, 0.7, { rising: true, gain: 0.07, lo: 500, hi: 1800 })); return n; },
+    stretch(c, d, t) { const g = grp(c, d, TRIM.stretch), n = [g];
+      n.push(...pad(c, g, note('D4'), t, 2.8, { from: 500, to: 1100, gain: 0.24, atk: 0.9 }), ...pad(c, g, note('A4'), t + 0.2, 2.6, { from: 500, to: 1000, gain: 0.18, atk: 0.9 })); return n; },
+    yoga(c, d, t) { const g = grp(c, d, TRIM.yoga), n = [g];
+      n.push(...bell(c, g, note('A3'), t, { decay: 2.6, gain: 0.34 }), ...bell(c, g, note('D4'), t + 0.35, { decay: 2.4, gain: 0.24 })); return n; },
     finish(c, d, t) { const g = grp(c, d, TRIM.finish), n = [g];
       [['D4', 0], ['F#4', 0.12], ['A4', 0.24], ['D5', 0.36]].forEach(([k, dt]) => n.push(...pluck(c, g, note(k), t + dt, { bright: 0.8, decay: 0.34 })));
       ['D5', 'F#5', 'A5'].forEach(k => n.push(...bell(c, g, note(k), t + 0.5, { decay: 2.2, gain: 0.18 })));
@@ -1799,6 +2185,11 @@ const SND = (() => {
     rest: (c, d, t) => pad(c, d, note('D4'), t, 1.4, { from: 900, to: 300, gain: 0.1 }),
     warm: (c, d, t) => pluck(c, d, note('A5'), t, { bright: 0.5, decay: 0.4, gain: 0.18 }),
     cool: (c, d, t) => bell(c, d, note('D4'), t, { decay: 1.6, gain: 0.16 }),
+    strength: (c, d, t) => pluck(c, d, note('D4'), t, { bright: 1, decay: 0.2, gain: 0.3 }),
+    knee: (c, d, t) => pluck(c, d, note('F#6'), t, { bright: 1, decay: 0.14, gain: 0.18 }),
+    mobility: (c, d, t) => pluck(c, d, note('E5'), t, { bright: 0.35, decay: 0.5, gain: 0.18 }),
+    stretch: (c, d, t) => pad(c, d, note('D5'), t, 1.4, { from: 700, to: 900, gain: 0.1, atk: 0.4 }),
+    yoga: (c, d, t) => bell(c, d, note('D5'), t, { decay: 1.8, gain: 0.14 }),
     finish: (c, d, t) => bell(c, d, note('D6'), t, { decay: 1.6, gain: 0.1 })
   };
   const CD = { up: ['D5', 'E5', 'F#5'].map(note), down: ['A5', 'F#5', 'E5'].map(note), level: ['E5', 'E5', 'E5'].map(note) };
@@ -1837,6 +2228,11 @@ const SHAPES = {
   rest: [[0, 5, 0], [0, 12, 0.3], [0, 16, 0.6], [0, 8, 0.9]],
   warm: [[-0.8, 6, 0], [-0.3, 9, 0.4], [0.2, 12, 0.8], [0.7, 16, 1.2]],
   cool: [[0.7, 16, 0], [0.2, 13, 0.5], [-0.3, 9, 1], [-0.8, 6, 1.5]],
+  strength: [[-0.9, 15, 0], [-0.5, 15, 0.13]],
+  knee: [[0.7, 8, 0], [0.95, 8, 0.09]],
+  mobility: [[-0.3, 9, 0], [0.2, 9, 0.13], [0.7, 9, 0.26], [0.2, 12, 0.39]],
+  stretch: [[-0.2, 16, 0], [0.1, 16, 0.4], [0.1, 10, 1]],
+  yoga: [[-0.4, 18, 0], [0.1, 16, 0.35]],
   finish: [[-0.7, 9, 0], [-0.2, 9, 0.12], [0.3, 9, 0.24], [0.8, 16, 0.5]],
   cdUp: [[-0.5, 8, 0], [0, 8, 1], [0.5, 8, 2]],
   cdDown: [[0.5, 8, 0], [0, 8, 1], [-0.5, 8, 2]],
@@ -1847,8 +2243,8 @@ function glyph(name) {
   const dots = SHAPES[name], n = dots.length, w = 72;
   return '<svg viewBox="0 0 ' + w + ' 30" width="' + w + '" height="30" aria-hidden="true" fill="currentColor">' + dots.map((d, i) => '<circle cx="' + (n === 1 ? w / 2 : 10 + i * (w - 20) / (n - 1)).toFixed(1) + '" cy="' + (15 - d[0] * 10).toFixed(1) + '" r="' + (d[1] / 2).toFixed(1) + '"/>').join('') + '</svg>';
 }
-const HAP = { run: [60, 60, 60, 60, 120], sprint: [40, 40, 40, 40, 40, 40, 160], jog: [80, 100, 80], walk: [250, 150, 250], rest: [600], warm: [100, 80, 160, 80, 240], cool: [240, 80, 160, 80, 100], finish: [80, 60, 80, 60, 400] };
-const HARD = { run: 1, sprint: 1, jog: 1 };
+const HAP = { run: [60, 60, 60, 60, 120], sprint: [40, 40, 40, 40, 40, 40, 160], jog: [80, 100, 80], walk: [250, 150, 250], rest: [600], warm: [100, 80, 160, 80, 240], cool: [240, 80, 160, 80, 100], strength: [140, 60, 140], knee: [40, 50, 40], mobility: [40, 40, 70, 40, 110], stretch: [400], yoga: [120, 160, 280], finish: [80, 60, 80, 60, 400] };
+const HARD = { run: 1, sprint: 1, jog: 1, strength: 1 };
 
 /* ---------- audio runtime ----------
    Pause for cues (default): every cue is rendered once into a short WAV and played as ONE short <audio> element
@@ -1933,7 +2329,7 @@ function cdOf(seq, k) {
   const hard = !!HARD[AK[s.act]], nx = seq[k + 1], nh = nx ? !!HARD[AK[nx.act]] : false;
   return hard === nh && nx ? 'l' : (!hard && nh ? 'u' : 'd');
 }
-const isLastIn = (seq, k) => { const s = seq[k]; return !!(s.rep && s.rep.n > 1 && s.rep.i === s.rep.n && s.rj === 0); };
+const isLastIn = (seq, k) => { const s = seq[k]; return !!(!s.mv && s.rep && s.rep.n > 1 && s.rep.i === s.rep.n && s.rj === 0); };
 const clipKey = (cd, key, last) => 'tag:' + cd + ':' + key + ':' + (last ? 1 : 0);
 /* render everything a workout will ask for, in the order it will ask, so nothing is made in a hurry */
 function warmClips(seq) {
@@ -2047,7 +2443,7 @@ function desired(now) {
     if (s.segs && s.kind === 'time') moveCues(s, id, S).forEach(c => out.push(c));
     if (s.kind === 'time' && E != null) {
       const hard = !!HARD[key], cd = cdOf(seq, k);
-      if (s.val >= 60) {
+      if (s.val >= 60 && !(s.lib && s.segs.length > 1)) {   /* a sided move has its own switch cue at the middle */
         const at = S + s.val * 500;
         if (settings.sound) out.push(clip ? { id: id + 'half', at, kind: 'clip', key: 'half:' + (hard ? 'h' : 's'), lead: CLIP_T * 1000, tagAt: at + CLIP_T * 1000, fb: () => { if (AC && CH) SND.tick(AC, CH.bus, SND.note(hard ? 'D5' : 'A4'), AC.currentTime + 0.01, 0.14); } }
           : { id: id + 'half', at, kind: 'audio', play: w => SND.tick(AC, CH.bus, SND.note(hard ? 'D5' : 'A4'), w, 0.14) });
@@ -2113,16 +2509,24 @@ const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 const actWord = a => a === 'Warm-up' ? 'Warm up' : a === 'Cool-down' ? 'Cool down' : a;
 /* a guided move, spoken at each change: the name and side, and in Full the one-line cue as well */
 function moveSpeech(g, prev) {
-  if (prev && prev.moveId === g.moveId && g.side === 'right') return 'Right side.';
+  if (prev && prev.moveId === g.moveId && g.side === 'right') return g.lib ? 'Switch sides.' : 'Right side.';
   const m = MV[g.moveId]; let t = m.name + (g.side ? '. ' + cap(g.side) + ' side.' : '.');
   if (settings.voice === 'full') t += ' ' + m.cue; return t;
 }
+const nextWord = nx => nx.mv && MV[nx.mv] ? MV[nx.mv].name.toLowerCase() : actWord(nx.act).toLowerCase();
 function voiceText(k) {
   if (settings.voice === 'off') return '';
   const s = R.seq[k], nx = R.seq[k + 1], last = isLastOne(k), base = actWord(s.act) + '. ' + cap(amountWords(s)) + '.';
+  if (s.lib) {   /* a training move: its name, the side, the time, and in Full the cue and what is next */
+    const m = MV[s.mv], g0 = s.segs[0];
+    let t = (s.rep && s.rep.n > 1 && s.rep.i === s.rep.n && s.wi === 1 ? 'Last round. ' : '') + m.name + '.' + (g0.side ? ' ' + cap(g0.side) + ' side.' : '') + ' ' + cap(timeWords(g0.secs)) + (g0.side ? ' a side.' : '.');
+    if (settings.voice === 'full') { t += ' ' + m.cue; if (nx) t += ' Up next, ' + nextWord(nx) + '.'; }
+    return t;
+  }
+  const nm = s.auto && nx && nx.mv ? ' Next, ' + MV[nx.mv].name + '.' : '';
   const mv = s.segs ? ' ' + moveSpeech(s.segs[0], null) : '';
-  if (settings.voice === 'short') return (last ? 'Last one.' : base) + mv;
-  return (last ? 'Last one. ' : '') + base + (nx ? ' Up next, ' + actWord(nx.act).toLowerCase() + '.' : ' Last step.') + mv;
+  if (settings.voice === 'short') return (last ? 'Last one.' : base) + mv + nm;
+  return (last ? 'Last one. ' : '') + base + (nx ? ' Up next, ' + nextWord(nx) + '.' : ' Last step.') + mv;
 }
 function speak(text) {
   if (!text || settings.voice === 'off') return;
@@ -2206,7 +2610,7 @@ function msClear() { if (!MS) return; try { MS.metadata = null; MS.playbackState
 /* ---------- lock-screen card: ONE ongoing notification (tag intervals-session), also mirrored to a paired watch ----------
    Posted from the page through the service worker registration. It cannot count down by itself, so the page refreshes it. */
 let swReg = null;
-const HEX = { run: '#FF4B1F', walk: '#19E3B1', jog: '#FFB400', sprint: '#C4122F', rest: '#8C98A4', warm: '#FFE100', cool: '#1F5BFF' };
+const HEX = { run: '#FF4B1F', walk: '#19E3B1', jog: '#FFB400', sprint: '#C4122F', rest: '#8C98A4', warm: '#FFE100', cool: '#1F5BFF', strength: '#FF2D8A', knee: '#A6F20D', mobility: '#25C7FF', stretch: '#7A3CFF', yoga: '#C9A8FF' };
 const clock24 = ms => { const d = new Date(ms); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const cardOn = () => NATIVE ? nSess : !!(settings.lockCard && swReg && 'Notification' in window && Notification.permission === 'granted');
 const segIdx = (s, sec) => { const c = s.segCum; let j = c.length - 1; while (j > 0 && c[j] > sec) j--; return j; };
@@ -2401,6 +2805,11 @@ function requestStart() {
 function startRun(opts) {
   opts = opts || {};
   const w = cur(), seq = flatten(w.items); if (!seq.length) return;
+  seq.forEach(q => { if (!q.mv || q.kind !== 'time') return;   /* a training move plays as one or two segments: left then right, switching at the middle */
+    const m = MV[q.mv], L = m.sides ? Math.floor(q.val / 2) : q.val;
+    q.segs = m.sides ? [{ moveId: q.mv, side: 'left', secs: L, lib: 1 }, { moveId: q.mv, side: 'right', secs: q.val - L, lib: 1 }] : [{ moveId: q.mv, side: null, secs: q.val, lib: 1 }];
+    q.segCum = m.sides ? [0, L] : [0]; q.segGi = m.sides ? [0, 0] : [0]; q.lib = true; });
+  prefetchDemos(seq);
   seq.forEach(q => { if (!q.g) return; const sg = fit(phaseOf(q.act), q.val, { beginner: !settings.drills, ov: q.ov }); if (!sg.length) { q.g = false; return; }
     let c = 0, gi = 0; q.segs = sg; q.segCum = sg.map(g => { const a = c; c += g.secs; return a; });
     q.segGi = sg.map((g, i) => { if (i > 0 && !(g.side === 'right' && sg[i - 1].moveId === g.moveId && sg[i - 1].side === 'left')) gi++; return gi; }); });
@@ -2486,14 +2895,26 @@ function drawShape(key) {
   if (!reduced()) { void box.offsetWidth; box.classList.add('go'); }
 }
 function setNext(nx, label, text) { $('rNext').textContent = ''; $('rNext').append(h('span', { class: 'k', text: label || (nx ? 'Next' : '') }), h('span', { text: text || (nx ? stepTxt(nx) : 'Last step') })); }
+/* where a training move sits: its round and set in a circuit, or its place in the session */
+const libTxt = s => s.act + ' · ' + (s.rep ? 'Round ' + s.rep.i + ' of ' + s.rep.n + ' · Set ' + s.wi + ' of ' + s.wn : 'Move ' + s.mi + ' of ' + s.mn);
+const dotsN = s => s.lib ? (s.rep ? s.wn : s.mn <= 24 ? s.mn : 0) : s.segGi[s.segs.length - 1] + 1;
+function setDemo(id) {
+  const d = $('rDemo'); if (R.dm === id && !d.hidden) return; R.dm = id;
+  $('run').dataset.demo = '1'; d.textContent = ''; d.hidden = false;
+  d.append(demoEl(id, () => { $('run').dataset.demo = '0'; }), h('span', { class: 'rdh', text: 'Easier or harder' }));
+}
+const openRunMove = () => { const s = R && !R.pre && R.seq[R.idx]; if (s && s.lib) openMoveDetail(s.mv, {}); };
+$('rDemo').addEventListener('click', openRunMove);
+$('rMove').addEventListener('click', openRunMove);
 /* a new move in a guided step: name, side, cue, dots, and what comes after it */
 function showMove(s, j) {
   if (R.mj === j) return; const prev = R.mj; R.mj = j;
   const g = s.segs[j], m = MV[g.moveId], last = j === s.segs.length - 1, nxg = s.segs[j + 1];
   $('rMove').firstChild.textContent = m.name; $('rCue').textContent = m.cue;
   const sp = $('rSide'); sp.textContent = g.side ? g.side : ''; sp.classList.toggle('none', !g.side);
-  $('rRep').textContent = s.act + ' · ' + (s.segGi[j] + 1) + ' / ' + (s.segGi[s.segs.length - 1] + 1);
-  const gj = s.segGi[j]; $('rDots').childNodes.forEach((d, i) => { d.className = i < gj ? 'done' : i === gj ? 'cur' : ''; });
+  $('rRep').textContent = s.lib ? libTxt(s) : s.act + ' · ' + (s.segGi[j] + 1) + ' / ' + (s.segGi[s.segs.length - 1] + 1);
+  if (s.lib) setDemo(s.mv);
+  const gj = s.lib ? (s.rep ? s.wi - 1 : s.mi - 1) : s.segGi[j]; $('rDots').childNodes.forEach((d, i) => { d.className = i < gj ? 'done' : i === gj ? 'cur' : ''; });
   if (last) setNext(R.seq[R.idx + 1]);
   else if (nxg.moveId === g.moveId) setNext(null, 'Next', cap(nxg.side) + ' side');
   else setNext(null, 'Next move', MV[nxg.moveId].name);
@@ -2504,18 +2925,19 @@ function renderRun() {
   const changed = R.ri !== R.idx;
   if (changed) {
     const old = R.rk; R.rk = key;
-    $('run').setAttribute('data-act', key); $('run').className = 'a-' + key + (gd ? ' guided' : '');
+    $('run').setAttribute('data-act', key); $('run').className = 'a-' + key + (gd ? ' guided' : '') + (s.lib ? ' lib' : '');
+    if (!s.lib) { $('rDemo').hidden = true; $('rDemo').textContent = ''; R.dm = null; }
     if (old && old !== key && R.ri >= 0 && !reduced()) {
       const w = $('rWipe'); w.style.background = 'var(--' + old + ')'; w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
       clearTimeout(wipeT); wipeT = setTimeout(() => w.classList.remove('go'), 340);
     }
     if (R.ri >= 0) { popEl($('rCount')); popEl($('rAct')); }
     R.ri = R.idx; drawShape(key); msKey = ''; R.mj = -1;
-    if (gd) $('rDots').replaceChildren.apply($('rDots'), Array.from({ length: s.segGi[s.segs.length - 1] + 1 }, () => h('i')));
+    if (gd) $('rDots').replaceChildren.apply($('rDots'), Array.from({ length: dotsN(s) }, () => h('i')));
     $('rBars').childNodes.forEach((b, i) => { b.className = i < R.idx ? 'done' : ''; b.firstChild.style.width = ''; });
     $('rStrip').querySelectorAll('.strip i').forEach((b, i) => { b.className = (i < R.idx ? 'done ' : i === R.idx ? 'cur ' : '') + 'a-' + AK[R.seq[i].act]; });
     $('rAct').textContent = s.act;
-    $('rRep').textContent = s.rep ? 'Rep ' + s.rep.i + ' / ' + s.rep.n : 'Step ' + (R.idx + 1) + ' / ' + R.seq.length;
+    $('rRep').textContent = s.auto ? (s.rep ? 'Round ' + s.rep.i + ' of ' + s.rep.n : 'Between moves') : s.rep ? 'Rep ' + s.rep.i + ' / ' + s.rep.n : 'Step ' + (R.idx + 1) + ' / ' + R.seq.length;
     setNext(nx);
     $('cNext').classList.toggle('emph', s.kind === 'dist');
   }
@@ -2591,7 +3013,7 @@ function finish(ended) {
     hist.unshift(e); const dropped = hist.slice(500); hist = hist.slice(0, 500); dropped.forEach(x => { if (x.trackId) DB.del(x.trackId); });
     S.set('history', hist); if (rec) DB.put(id, rec);
   }
-  $('run').className = ''; $('run').setAttribute('data-act', 'done'); $('rWipe').classList.remove('go'); $('rPause').hidden = true;
+  $('run').className = ''; $('run').setAttribute('data-act', 'done'); $('rDemo').hidden = true; $('rDemo').textContent = ''; $('rWipe').classList.remove('go'); $('rPause').hidden = true;
   $('fEyebrow').textContent = ended ? 'Ended early' : 'Workout complete';
   $('fTitle').textContent = ended ? 'Ended' : 'Done';
   $('fName').textContent = r.w.name;
@@ -2610,7 +3032,7 @@ function finish(ended) {
 }
 $('fDone').addEventListener('click', () => { if (FIN) { FIN.kill(); FIN = null; } popLayersTo(0); renderWorkouts(); renderUpdate(); });
 document.addEventListener('visibilitychange', () => { if (R && document.hidden) R.hid = true; kick(); if (R) { if (!document.hidden) getWL(); tick(); pump(); cardSync(true); } });
-window.__iv = { fit, MV, jump: sec => { if (R && !R.pre) { R.stepMs += sec * 1000; R.el += sec * 1000; tick(); pump(); } }, cardAction, cardImage, cardInfo: () => R && !R.pre ? cardInfo() : null, testCard, SND, get R() { return R; }, get AC() { return AC; }, SCH, CLIPS, LIVE, DB, G, pump, settings, get BED() { return BED; },
+window.__iv = { fit, MV, LIB, PRESETS, flatten, totals, adviceMap, voiceText: k => voiceText(k), jump: sec => { if (R && !R.pre) { R.stepMs += sec * 1000; R.el += sec * 1000; tick(); pump(); } }, cardAction, cardImage, cardInfo: () => R && !R.pre ? cardInfo() : null, testCard, SND, get R() { return R; }, get AC() { return AC; }, SCH, CLIPS, LIVE, DB, G, pump, settings, get BED() { return BED; },
   feed: (lat, lon, acc, ts, alt) => onFix({ coords: { latitude: lat, longitude: lon, accuracy: acc, altitude: alt == null ? null : alt }, timestamp: ts || Date.now() }),
   dbg: () => ({ ac: AC && AC.state, sched: [...SCH.values()].map(e => ({ id: e.id, at: e.at, done: e.done, kind: e.kind })), bed: { web: bedWebOn(), audio: bedAudioOn() }, live: [...LIVE].map(a => ({ dur: a.duration, paused: a.paused, src: a.src })), clips: [...CLIPS.values()].map(c => ({ key: c.key, dur: c.dur })), pocket: pocketOn }),
   render: async (name, secs, vol) => { const sr = 44100, oc = new OfflineAudioContext(2, sr * (secs || 4), sr), ch = SND.chain(oc, vol == null ? settings.volume : vol); SND.demo(name, oc, ch.bus, 0.05); const b = await oc.startRendering(); return [Array.from(b.getChannelData(0)), Array.from(b.getChannelData(1))]; } };

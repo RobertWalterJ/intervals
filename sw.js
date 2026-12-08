@@ -1,10 +1,11 @@
 /* Intervals service worker.
    Bump VERSION whenever the app shell changes (index.html, icons, this file), and keep APP_VERSION in index.html in step.
    A new VERSION makes a new shell cache; the old one is deleted on activate. */
-const VERSION = "1.5.2";
+const VERSION = "1.6.0";
 const PRECACHE = ["./", "index.html", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "badge-96.png", "maplibre-gl.js", "maplibre-gl.css"];
 const FONTS = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap";
 const SHELL = "intervals-shell-" + VERSION, RUNTIME = "intervals-runtime", TILES = "intervals-tiles", TILE_CAP = 300;
+const MOVES = "intervals-moves";   // move demonstrations (moves/*.webp, moves/*.mp4): cached the first time they are fetched, kept across versions
 
 self.addEventListener("install", (e) => {
   // Fonts are best effort: a failed stylesheet fetch must not block the install.
@@ -33,6 +34,8 @@ self.addEventListener("fetch", (e) => {
     if (!url.pathname.startsWith(new URL("./", location.href).pathname)) return;
     // The manifest is never served from cache, so install identity changes reach the phone.
     if (url.pathname.endsWith("/manifest.webmanifest")) return e.respondWith(fetch(req, { cache: "no-cache" }));
+    // Move demonstrations: cache first in their own cache, filled on first fetch. A video asks for byte ranges, so a cached copy is sliced to answer them.
+    if (url.pathname.startsWith(new URL("moves/", location.href).pathname)) return e.respondWith(moveReply(req));
     // App shell: cache first, so the app opens with no signal. Navigations fall back to the cached index.html.
     e.respondWith(caches.open(SHELL).then((c) => c.match(req, { ignoreSearch: true }).then((hit) =>
       hit || fetch(req).catch(() => req.mode === "navigate" ? c.match("index.html") : Response.error()))));
@@ -50,6 +53,22 @@ self.addEventListener("fetch", (e) => {
     })));
   }
 });
+
+function moveReply(req) {
+  return caches.open(MOVES).then((c) => c.match(req.url).then((hit) => {
+    const range = req.headers.get("range");
+    if (hit) {
+      if (!range) return hit;
+      return hit.arrayBuffer().then((buf) => {
+        const m = /bytes=(\d*)-(\d*)/.exec(range) || [], a = m[1] ? +m[1] : 0, b = m[2] ? Math.min(+m[2], buf.byteLength - 1) : buf.byteLength - 1;
+        if (a >= buf.byteLength || a > b) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + buf.byteLength } });
+        return new Response(buf.slice(a, b + 1), { status: 206, headers: { "Content-Type": hit.headers.get("Content-Type") || "video/mp4", "Content-Range": "bytes " + a + "-" + b + "/" + buf.byteLength, "Content-Length": String(b - a + 1) } });
+      });
+    }
+    // Not cached yet: go to the network. A whole-file answer is kept; a partial one is not (the page prefetches whole files).
+    return fetch(req).then((r) => { if (r && r.status === 200 && !range) c.put(req.url, r.clone()); return r; }).catch(() => Response.error());
+  }));
+}
 
 /* The lock-screen card's Pause and Skip buttons are handed to the page, which acts and re-posts the card.
    Tapping the card itself returns to the running workout. */

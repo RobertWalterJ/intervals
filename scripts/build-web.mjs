@@ -19,6 +19,8 @@ for (const f of files) {
   if (!existsSync(src)) throw new Error('Missing ' + f);
   cpSync(src, join(out, f));
 }
+// Move demonstrations (moves/*.webp and moves/*.mp4), when present.
+if (existsSync(join(root, 'moves'))) cpSync(join(root, 'moves'), join(out, 'moves'), { recursive: true });
 // Capacitor's JS runtime. The native bridge alone does not provide registerPlugin, so
 // without this file every call from the page to Android fails. It is added to the app
 // copy only; the web version on GitHub Pages never loads it.

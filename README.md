@@ -4,6 +4,10 @@ A run and walk interval timer that installs like an app and works offline. The d
 
 Live at https://robertwalterj.github.io/intervals/
 
+## Training moves
+
+Besides run and walk steps, a workout can hold bodyweight strength, knee (ATG), mobility, stretch and yoga moves. Pick a type in the step editor, then a move from the list (grouped, with easier and harder options). Moves can carry their own rest, and repeat blocks make circuits with rest between rounds. A few ready-made sessions are in the presets. Demonstration clips go in `moves/<id>.webp` (still) and `moves/<id>.mp4` (muted loop); moves without a clip show a coloured tile.
+
 ## Install on Android
 
 1. Open the link above in Chrome.
