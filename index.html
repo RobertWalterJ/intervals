@@ -643,7 +643,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
         <li><span class="n">3</span><div><b>Battery</b><p id="sunBatT">Lets runs keep going with the screen off.</p><div class="grow"><button class="btn" id="sunBat" type="button">Allow background use</button></div></div></li>
       </ol>
     </div>
-    <div class="sh-foot"><button class="btn primary full tall" id="sunTest" type="button" style="min-height:56px;font-size:1.2rem">Send a test card</button><p class="muted small">Lock your phone to see it. It clears itself after 20 seconds.</p></div>
+    <div class="sh-foot"><button class="btn primary full tall" id="sunTest" type="button" style="min-height:56px;font-size:1.2rem">Send a test card</button><p class="muted small">Lock your phone to see it. It clears itself after a minute.</p></div>
   </div>
 
   <!-- run screen -->
@@ -709,7 +709,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.5.1'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.5.2'; /* keep in step with VERSION in sw.js */
 /* Native Android shell (Capacitor). Every native path is gated on NATIVE, so the browser app is untouched. */
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const nplug = n => { try { return Capacitor.registerPlugin(n); } catch (e) { return null; } };

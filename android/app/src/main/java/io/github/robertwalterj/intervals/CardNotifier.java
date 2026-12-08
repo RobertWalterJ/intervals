@@ -14,7 +14,10 @@ import org.json.JSONObject;
 
 /** Channels and the workout card, shared by the foreground service and the test card. */
 final class CardNotifier {
-    static final String CH_WORKOUT = "workout";
+    // "workout2": the first channel was created as low importance, which Android and
+    // Samsung hide from the lock screen as a silent notification. A channel's importance
+    // cannot be raised after creation, so the card moved to a new channel.
+    static final String CH_WORKOUT = "workout2";
     static final String CH_CHANGES = "changes";
     static final String ACTION_CARD = "io.github.robertwalterj.intervals.CARD_ACTION";
 
@@ -24,13 +27,14 @@ final class CardNotifier {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
         if (nm == null) return;
-        NotificationChannel w = new NotificationChannel(CH_WORKOUT, "Workout card", NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel w = new NotificationChannel(CH_WORKOUT, "Workout card", NotificationManager.IMPORTANCE_DEFAULT);
         w.setDescription("The live workout card on the lock screen");
         w.setShowBadge(false);
         w.setSound(null, null);
         w.enableVibration(false);
         w.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(w);
+        try { nm.deleteNotificationChannel("workout"); } catch (Exception ignored) {}
         NotificationChannel c = new NotificationChannel(CH_CHANGES, "Interval changes", NotificationManager.IMPORTANCE_HIGH);
         c.setDescription("A short banner at each interval change");
         c.setShowBadge(false);
@@ -70,7 +74,7 @@ final class CardNotifier {
             .setSilent(true)
             .setLocalOnly(false)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_WORKOUT)
             .setColor(color)
             .setColorized(true)

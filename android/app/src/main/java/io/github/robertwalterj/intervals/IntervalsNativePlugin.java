@@ -191,7 +191,7 @@ public class IntervalsNativePlugin extends Plugin {
         call.resolve();
     }
 
-    /** One card for the Set up sheet. It clears itself after 20 seconds. */
+    /** One card for the Set up sheet. It clears itself after 60 seconds. */
     @PluginMethod
     public void testCard(PluginCall call) {
         if (!notificationsGranted()) { call.reject("Notifications are off"); return; }
@@ -201,13 +201,13 @@ public class IntervalsNativePlugin extends Plugin {
             JSONObject o = new JSONObject();
             o.put("title", "RUN · 0:36 left");
             o.put("text", "Next: Walk 1:00 · Rep 2 of 8 · 0.62 km");
-            o.put("endsAt", System.currentTimeMillis() + 36000);
+            o.put("endsAt", System.currentTimeMillis() + 60000);
             o.put("color", "#FF4B1F");
             o.put("progress", 40);
             o.put("actions", new JSONArray("[{\"id\":\"toggle\",\"title\":\"Pause\"},{\"id\":\"skip\",\"title\":\"Skip\"}]"));
             NotificationManagerCompat nm = NotificationManagerCompat.from(c);
             nm.notify(WorkoutService.ID_DONE + 7, CardNotifier.build(c, o));
-            main.postDelayed(() -> { try { nm.cancel(WorkoutService.ID_DONE + 7); } catch (Exception ignored) {} }, 20000);
+            main.postDelayed(() -> { try { nm.cancel(WorkoutService.ID_DONE + 7); } catch (Exception ignored) {} }, 60000);
             call.resolve();
         } catch (Exception e) {
             call.reject(e.getMessage());
