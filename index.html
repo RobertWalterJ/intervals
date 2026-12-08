@@ -505,39 +505,46 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 .mrow .sq{width:44px;height:44px}
 /* demonstration box: video, or a coloured tile */
 .mdemo{position:relative;width:100%;aspect-ratio:1;border-radius:24px;overflow:hidden;background:var(--act);color:var(--on)}
-.mdemo video,.mdemo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.mdemo video,.mdemo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .mdemo.tile{aspect-ratio:auto;min-height:150px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
 .mdemo.tile .tc{font-size:.76rem;font-weight:800;font-stretch:70%;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
 .mdemo.tile b{font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:1.7rem;line-height:.95}
 .mdemo.tile .tq{font-size:.95rem;line-height:1.3}
 #mvScrim{z-index:124}
 #sMove{z-index:126;max-height:92%}
-#sMove .mdemo{width:min(100%,44vh);margin:0 auto;flex:none}
-#sMove .mdemo.tile{width:100%;min-height:110px}
+#sMove .mdemo{flex:none;width:calc(100% + 40px);margin:0 -20px;height:min(100vw,44vh,420px);aspect-ratio:auto;border-radius:0}
+#sMove .mdemo video{object-fit:contain}
+#sMove .mdemo.tile{height:auto;min-height:110px}
 .mdt{display:flex;gap:6px;flex-wrap:wrap}
 .mdi{display:flex;flex-direction:column;gap:3px}
 .mdi p{margin:0;line-height:1.4}
 .mdi.ez,.mdi.hd{background:var(--surface);border-radius:16px;padding:12px 14px}
 .mdi .lbl{color:var(--muted)}
-/* session screen */
-.rdemo{display:none;border:0;padding:0;background:none;color:inherit;flex-direction:column;align-items:center;gap:4px}
-.rdemo .rdh{font-size:.68rem;font-weight:800;font-stretch:70%;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
-#run.lib .rmid{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"rep rep" "top top" "demo count" "demo unit" "bar bar" "bot bot";align-content:center;justify-items:center;column-gap:16px}
-#run.lib #rRep{grid-area:rep;margin:0 0 6px}
-#run.lib #rMoveTop{grid-area:top}
-#run.lib .rdemo:not([hidden]){display:flex;grid-area:demo;align-self:center;margin:6px 0}
-#run.lib .rdemo .mdemo{width:min(34vw,24vh,150px);border-radius:20px;background:color-mix(in srgb,var(--on) 12%,transparent)}
-#run.lib .rdemo .mdemo.tile{width:min(34vw,150px);min-height:0;aspect-ratio:1;padding:10px;background:var(--on);color:var(--act)}
-#run.lib .rdemo .mdemo.tile b{font-size:1.15rem}
-#run.lib .rdemo .mdemo.tile .tq{display:none}
-#run.lib .rdemo .mdemo.tile .tc{font-size:.66rem}
-#run.lib .count{grid-area:count;align-self:end;font-size:clamp(70px,20vw,112px);margin-top:0}
-#run.lib .cunit{grid-area:unit;align-self:start;margin-top:2px}
+/* session screen: the figure sits straight on the colour field, no tile, border or shadow */
+.mdemo video,.rdemo video{-webkit-mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
+.rdemo{display:none;border:0;padding:0;background:none;color:inherit}
+.rdemo video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.rdemo .rw{display:block;font-weight:900;font-stretch:62%;text-transform:uppercase;line-height:.85;letter-spacing:-.01em;color:transparent;-webkit-text-stroke:2px var(--on);opacity:.3;white-space:nowrap;font-size:clamp(78px,27vw,132px);pointer-events:none}
+.rinfo{display:none;position:absolute;right:0;top:2px;width:34px;height:34px;padding:0;border-radius:50%;border:2px solid var(--on);background:none;color:var(--on);font-weight:900;font-size:1.05rem;font-style:italic;font-family:Georgia,serif;place-items:center}
+#run.lib{--ds:min(62vw,36vh,290px)}
+#run.lib .rinfo{display:grid}
+#run.lib .rmid{display:grid;grid-template-columns:var(--ds) minmax(0,1fr);grid-template-areas:"rep rep" "top top" "demo count" "demo unit" "bar bar" "bot bot";align-content:center;justify-items:center;column-gap:0}
+#run.lib #rRep{grid-area:rep;margin:0 0 4px}
+#run.lib #rMoveTop{grid-area:top;position:relative;z-index:2}
+#run.lib .rdemo:not([hidden]){display:block;grid-area:demo;width:var(--ds);height:var(--ds);justify-self:start;margin:calc(var(--ds)*-.2) 0 calc(var(--ds)*-.1);position:relative;z-index:0}
+#run.lib .count{grid-area:count;justify-self:start;align-self:end;position:relative;z-index:1;margin:0 0 0 calc(var(--ds)*-.1);font-size:clamp(64px,19vw,104px)}
+#run.lib .cunit{grid-area:unit;justify-self:start;align-self:start;position:relative;z-index:1;margin:2px 0 0 calc(var(--ds)*-.1)}
 #run.lib .pbar{grid-area:bar}
-#run.lib .mvbot{grid-area:bot;margin-top:10px;gap:10px}
-#run.lib .mvname{height:auto;min-height:1.84em;font-size:clamp(2rem,10vw,2.9rem)}
+#run.lib .mvbot{grid-area:bot;margin-top:8px;gap:8px}
+#run.lib .mvname{height:auto;min-height:1.84em;font-size:clamp(2rem,10vw,2.9rem);padding:0 40px}
 #run.lib .mvcue{min-height:2.6em}
-@media (max-height:700px){#run.lib .rdemo .mdemo{width:min(30vw,20vh,120px)}#run.lib .rdemo .mdemo.tile{width:min(30vw,120px)}#run.lib .count{font-size:clamp(60px,17vw,92px)}#run.lib .mvname{min-height:0}}
+/* no render: a big outlined category word behind the timer, in the screen's own colours */
+#run.lib[data-demo="0"] .rmid{grid-template-columns:minmax(0,1fr);grid-template-areas:"rep" "top" "count" "unit" "bar" "bot"}
+#run.lib[data-demo="0"] .rdemo:not([hidden]){grid-area:count/count/unit/unit;width:auto;height:auto;margin:0;justify-self:center;align-self:center}
+#run.lib[data-demo="0"] .count{justify-self:center;margin:0;font-size:clamp(90px,28vw,150px)}
+#run.lib[data-demo="0"] .cunit{justify-self:center;margin:2px 0 0}
+@media (max-width:359px){#run.lib{--ds:min(54vw,28vh)}#run.lib .rmid{grid-template-columns:minmax(0,1fr);grid-template-areas:"rep" "top" "demo" "count" "unit" "bar" "bot"}#run.lib .rdemo:not([hidden]){justify-self:center}#run.lib .count,#run.lib .cunit{justify-self:center;margin-left:0}}
+@media (max-height:760px){#run.lib{--ds:min(60vw,34vh)}#run.lib .mvname{min-height:0;font-size:clamp(1.8rem,9vw,2.4rem)}#run.lib .mvcue{min-height:0}#run.lib .count{font-size:clamp(60px,17vw,92px)}}
 </style>
 </head>
 <body>
@@ -756,7 +763,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
       <div class="rmid">
         <div class="actname" id="rAct"></div>
         <div class="shape" id="rShape" aria-hidden="true"></div>
-        <div id="rMoveTop"><div class="mvname" id="rMove"><span></span></div><div class="sidepill none" id="rSide"></div></div>
+        <div id="rMoveTop"><div class="mvname" id="rMove"><span></span></div><div class="sidepill none" id="rSide"></div><button class="rinfo" id="rInfo" type="button" aria-label="Move details, easier and harder options">i</button></div>
         <button class="rdemo" id="rDemo" type="button" aria-label="Move details, easier and harder options" hidden></button>
         <div class="count" id="rCount" role="timer" aria-live="off">0:00</div>
         <div class="cunit" id="rUnit"></div>
@@ -1416,21 +1423,26 @@ const catName = m => CATACT[m.category] || 'Stretch';
 function thumb(m) {
   const t = h('span', { class: 'mthumb', 'aria-hidden': 'true' });
   const ini = () => { t.textContent = (m.name || '?').charAt(0); };
-  if (m && HAS_DEMO.has(m.id)) { const im = h('img', { src: 'moves/' + m.id + '.webp', alt: '', loading: 'lazy' }); im.addEventListener('error', ini, { once: true }); t.append(im); } else if (m) ini();
+  if (m && HAS_DEMO.has(m.id)) { const im = h('img', { src: 'moves/' + m.id + '-thumb.webp', alt: '', loading: 'lazy' }); im.addEventListener('error', ini, { once: true }); t.append(im); } else if (m) ini();
   return t;
+}
+/* the muted looping clip; onFail runs if it cannot load */
+function clipEl(id, onFail) {
+  const v = document.createElement('video');
+  v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1;
+  ['muted', 'playsinline', 'aria-hidden', 'disablepictureinpicture'].forEach(a => v.setAttribute(a, a === 'aria-hidden' ? 'true' : ''));
+  v.poster = 'moves/' + id + '.webp'; v.src = 'moves/' + id + '.mp4';
+  v.addEventListener('error', onFail, { once: true });
+  if (!reduced()) { v.autoplay = true; try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+  return v;
 }
 /* the demonstration: a muted looping clip when there is one, otherwise a clean tile with the name and cue */
 function demoEl(id, onTile) {
   const m = LIBX[id] || MV[id], box = h('div', { class: 'mdemo' });
   const tile = () => { box.textContent = ''; box.classList.add('tile'); box.append(h('span', { class: 'tc', text: catName(m) }), h('b', { text: m.name }), h('span', { class: 'tq', text: m.cue })); if (onTile) onTile(); };
   if (!HAS_DEMO.has(id)) { tile(); return box; }
-  const v = document.createElement('video');
-  v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1;
-  ['muted', 'playsinline', 'aria-hidden', 'disablepictureinpicture'].forEach(a => v.setAttribute(a, a === 'aria-hidden' ? 'true' : ''));
-  v.poster = 'moves/' + id + '.webp'; v.src = 'moves/' + id + '.mp4';
-  v.addEventListener('error', tile, { once: true });
+  const v = clipEl(id, tile);
   box.append(v);
-  if (!reduced()) { v.autoplay = true; try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
   return box;
 }
 /* fetch the clips a workout will show, so the service worker has them for the water or the gym floor */
@@ -2900,12 +2912,14 @@ const libTxt = s => s.act + ' · ' + (s.rep ? 'Round ' + s.rep.i + ' of ' + s.re
 const dotsN = s => s.lib ? (s.rep ? s.wn : s.mn <= 24 ? s.mn : 0) : s.segGi[s.segs.length - 1] + 1;
 function setDemo(id) {
   const d = $('rDemo'); if (R.dm === id && !d.hidden) return; R.dm = id;
-  $('run').dataset.demo = '1'; d.textContent = ''; d.hidden = false;
-  d.append(demoEl(id, () => { $('run').dataset.demo = '0'; }), h('span', { class: 'rdh', text: 'Easier or harder' }));
+  const m = LIBX[id] || MV[id]; d.textContent = ''; d.hidden = false;
+  const fb = () => { $('run').dataset.demo = '0'; d.textContent = ''; d.append(h('span', { class: 'rw', text: catName(m) })); };
+  if (!HAS_DEMO.has(id)) { fb(); return; }
+  $('run').dataset.demo = '1'; d.append(clipEl(id, fb));
 }
 const openRunMove = () => { const s = R && !R.pre && R.seq[R.idx]; if (s && s.lib) openMoveDetail(s.mv, {}); };
 $('rDemo').addEventListener('click', openRunMove);
-$('rMove').addEventListener('click', openRunMove);
+$('rMove').addEventListener('click', openRunMove); $('rInfo').addEventListener('click', openRunMove);
 /* a new move in a guided step: name, side, cue, dots, and what comes after it */
 function showMove(s, j) {
   if (R.mj === j) return; const prev = R.mj; R.mj = j;
