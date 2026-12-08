@@ -640,7 +640,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
       <ol class="steps">
         <li><span class="n">1</span><div><b>Location</b><p id="sunLocT">Needed for distance and routes.</p><div class="grow"><button class="btn" id="sunLoc" type="button">Allow location</button></div></div></li>
         <li><span class="n">2</span><div><b>Notifications</b><p id="sunNotT">Needed for the lock-screen card and its Pause and Skip buttons.</p><div class="grow"><button class="btn" id="sunNot" type="button">Allow notifications</button></div></div></li>
-        <li><span class="n">3</span><div><b>Battery: Unrestricted</b><p>Open the app details, then Battery, then Unrestricted. Samsung: Battery, Background usage limits, Never sleeping apps.</p><div class="grow"><button class="btn" id="sunBat" type="button">Open app settings</button></div></div></li>
+        <li><span class="n">3</span><div><b>Battery</b><p id="sunBatT">Lets runs keep going with the screen off.</p><div class="grow"><button class="btn" id="sunBat" type="button">Allow background use</button></div></div></li>
       </ol>
     </div>
     <div class="sh-foot"><button class="btn primary full tall" id="sunTest" type="button" style="min-height:56px;font-size:1.2rem">Send a test card</button><p class="muted small">Lock your phone to see it. It clears itself after 20 seconds.</p></div>
@@ -709,7 +709,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.5.0'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.5.1'; /* keep in step with VERSION in sw.js */
 /* Native Android shell (Capacitor). Every native path is gated on NATIVE, so the browser app is untouched. */
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const nplug = n => { try { return Capacitor.registerPlugin(n); } catch (e) { return null; } };
@@ -2292,7 +2292,7 @@ function cardDone(ended, dist, dur, gain, quiet) {
   try { swReg.showNotification(parts.join(' · '), { tag: 'intervals-done', silent: !!quiet, icon: 'icon-192.png', badge: 'badge-96.png', requireInteraction: false }).catch(() => {}); } catch (e) {}
 }
 async function testCard() {
-  if (NATIVE) { try { await IN.testCard(); toast('Sent. Lock your phone to see it'); } catch (e) { toast('Allow notifications first'); } return; }
+  if (NATIVE) { try { await IN.testCard(); toast('Sent. Lock your phone to see it'); } catch (e) { toast(e && /off/i.test(e.message || '') ? 'Allow notifications first' : 'Could not send the test card'); } return; }
   if (!('Notification' in window)) { toast('Notifications are not available here'); return; }
   let p = Notification.permission; if (p === 'default') { try { p = await Notification.requestPermission(); } catch (e) {} }
   if (p !== 'granted') { toast(NOTIF_HELP); return; }
@@ -2729,7 +2729,9 @@ async function renderSetupN() {
   const ask = async () => { try { await IN.requestPermissions(); } catch (e) {} renderSetupN(); };
   set('sunLocT', 'sunLoc', p.location === 'granted', 'Allow location', ask);
   set('sunNotT', 'sunNot', p.notifications === 'granted', 'Allow notifications', ask);
-  $('sunBat').onclick = () => IN.openAppSettings().catch(() => {});
+  let bat = false; try { bat = (await IN.batteryStatus()).unrestricted; } catch (e) {}
+  set('sunBatT', 'sunBat', bat, 'Allow background use', async () => { try { await IN.requestBatteryExemption(); } catch (e) { IN.openAppSettings().catch(() => {}); } });
+  if (!bat) $('sunBatT').textContent = 'Lets runs keep going with the screen off.';
   $('sunTest').onclick = testCard;
 }
 

@@ -1,6 +1,6 @@
 // Copies the PWA into www/ for Capacitor. The service worker is left out on purpose:
 // the native app does not register one (index.html skips it when running natively).
-import { cpSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,4 +19,13 @@ for (const f of files) {
   if (!existsSync(src)) throw new Error('Missing ' + f);
   cpSync(src, join(out, f));
 }
-console.log('www/ ready (' + files.length + ' files)');
+// Capacitor's JS runtime. The native bridge alone does not provide registerPlugin, so
+// without this file every call from the page to Android fails. It is added to the app
+// copy only; the web version on GitHub Pages never loads it.
+cpSync(join(root, 'node_modules/@capacitor/core/dist/capacitor.js'), join(out, 'capacitor.js'));
+const page = join(out, 'index.html');
+const html = readFileSync(page, 'utf8');
+const i = html.indexOf('<script');
+if (i < 0) throw new Error('No <script> in index.html');
+writeFileSync(page, html.slice(0, i) + '<script src="capacitor.js"></script>\n' + html.slice(i));
+console.log('www/ ready (' + (files.length + 1) + ' files)');
