@@ -526,14 +526,14 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 .rdemo video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .rdemo .rw{display:block;font-weight:900;font-stretch:62%;text-transform:uppercase;line-height:.85;letter-spacing:-.01em;color:transparent;-webkit-text-stroke:2px var(--on);opacity:.3;white-space:nowrap;font-size:clamp(78px,27vw,132px);pointer-events:none}
 .rinfo{display:none;position:absolute;right:0;top:2px;width:34px;height:34px;padding:0;border-radius:50%;border:2px solid var(--on);background:none;color:var(--on);font-weight:900;font-size:1.05rem;font-style:italic;font-family:Georgia,serif;place-items:center}
-#run.lib{--ds:min(62vw,36vh,290px)}
+#run.lib .rmid{container-type:size;--ds:clamp(110px,calc(100cqh - 250px),min(54cqw,280px))}
 #run.lib .rinfo{display:grid}
-#run.lib .rmid{display:grid;grid-template-columns:var(--ds) minmax(0,1fr);grid-template-areas:"rep rep" "top top" "demo count" "demo unit" "bar bar" "bot bot";align-content:center;justify-items:center;column-gap:0}
+#run.lib .rmid{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"rep rep" "top top" "demo count" "demo unit" "bar bar" "bot bot";align-content:center;justify-items:center;column-gap:0}
 #run.lib #rRep{grid-area:rep;margin:0 0 4px}
 #run.lib #rMoveTop{grid-area:top;position:relative;z-index:2}
-#run.lib .rdemo:not([hidden]){display:block;grid-area:demo;width:var(--ds);height:var(--ds);justify-self:start;margin:calc(var(--ds)*-.2) 0 calc(var(--ds)*-.1);position:relative;z-index:0}
-#run.lib .count{grid-area:count;justify-self:start;align-self:end;position:relative;z-index:1;margin:0 0 0 calc(var(--ds)*-.1);font-size:clamp(64px,19vw,104px)}
-#run.lib .cunit{grid-area:unit;justify-self:start;align-self:start;position:relative;z-index:1;margin:2px 0 0 calc(var(--ds)*-.1)}
+#run.lib .rdemo:not([hidden]){display:block;grid-area:demo;width:var(--ds);height:var(--ds);justify-self:start;margin:calc(var(--ds)*-.06) 0 calc(var(--ds)*-.04);position:relative;z-index:0}
+#run.lib .count{grid-area:count;justify-self:start;align-self:end;position:relative;z-index:1;margin:0 0 0 4px;font-size:clamp(54px,17vw,92px)}
+#run.lib .cunit{grid-area:unit;justify-self:start;align-self:start;position:relative;z-index:1;margin:2px 0 0 6px}
 #run.lib .pbar{grid-area:bar}
 #run.lib .mvbot{grid-area:bot;margin-top:8px;gap:8px}
 #run.lib .mvname{height:auto;min-height:1.84em;font-size:clamp(2rem,10vw,2.9rem);padding:0 40px}
@@ -543,8 +543,8 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 #run.lib[data-demo="0"] .rdemo:not([hidden]){grid-area:count/count/unit/unit;width:auto;height:auto;margin:0;justify-self:center;align-self:center}
 #run.lib[data-demo="0"] .count{justify-self:center;margin:0;font-size:clamp(90px,28vw,150px)}
 #run.lib[data-demo="0"] .cunit{justify-self:center;margin:2px 0 0}
-@media (max-width:359px){#run.lib{--ds:min(54vw,28vh)}#run.lib .rmid{grid-template-columns:minmax(0,1fr);grid-template-areas:"rep" "top" "demo" "count" "unit" "bar" "bot"}#run.lib .rdemo:not([hidden]){justify-self:center}#run.lib .count,#run.lib .cunit{justify-self:center;margin-left:0}}
-@media (max-height:760px){#run.lib{--ds:min(60vw,34vh)}#run.lib .mvname{min-height:0;font-size:clamp(1.8rem,9vw,2.4rem)}#run.lib .mvcue{min-height:0}#run.lib .count{font-size:clamp(60px,17vw,92px)}}
+@media (max-width:359px){#run.lib .rmid{--ds:clamp(100px,calc(100cqh - 330px),70cqw)}#run.lib .rmid{grid-template-columns:minmax(0,1fr);grid-template-areas:"rep" "top" "demo" "count" "unit" "bar" "bot"}#run.lib .rdemo:not([hidden]){justify-self:center}#run.lib .count,#run.lib .cunit{justify-self:center;margin-left:0}}
+@media (max-height:760px){#run.lib .rmid{--ds:clamp(110px,calc(100cqh - 200px),min(54cqw,260px))}#run.lib .mvname{min-height:0;font-size:clamp(1.6rem,8vw,2.2rem)}#run.lib .mvcue{min-height:0;font-size:.92rem}#run.lib .mvdots{display:none}#run.lib .count{font-size:clamp(52px,15vw,80px)}}
 </style>
 </head>
 <body>
@@ -2913,7 +2913,7 @@ const dotsN = s => s.lib ? (s.rep ? s.wn : s.mn <= 24 ? s.mn : 0) : s.segGi[s.se
 function setDemo(id) {
   const d = $('rDemo'); if (R.dm === id && !d.hidden) return; R.dm = id;
   const m = LIBX[id] || MV[id]; d.textContent = ''; d.hidden = false;
-  const fb = () => { $('run').dataset.demo = '0'; d.textContent = ''; d.append(h('span', { class: 'rw', text: catName(m) })); };
+  const fb = () => { $('run').dataset.demo = '0'; d.textContent = ''; d.hidden = true; };
   if (!HAS_DEMO.has(id)) { fb(); return; }
   $('run').dataset.demo = '1'; d.append(clipEl(id, fb));
 }
