@@ -1284,7 +1284,7 @@ function renderWorkouts() {
   $('today').textContent = new Date().toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' });
   const w = cur(), ct = totals(w.items);
   $('heroName').textContent = w.name; $('heroSum').textContent = summary(w.items);
-  const hs = $('heroStats'); hs.textContent = ''; hs.append(timeStat(ct.t, 'Total time'), distStat(ct.d, 'Est. distance'));
+  const hs = $('heroStats'); hs.textContent = ''; hs.append(timeStat(ct.t, 'Total time')); if (ct.d > 0) hs.append(distStat(ct.d, 'Est. distance'));
   $('heroStrip').replaceChildren(strip(ct.f));
   const hg = $('heroGuided'); hg.textContent = ''; const gsteps = w.items.filter(it => it.type === 'step' && isGuided(it));
   gsteps.forEach(it => hg.append(planRO(it, 'Guided ' + (it.act === 'Warm-up' ? 'warm-up' : 'cool-down')))); hg.hidden = !gsteps.length;
@@ -1293,7 +1293,7 @@ function renderWorkouts() {
     const t = totals(x.items), dp = distParts(t.d);
     l.append(h('button', { class: 'wrow', type: 'button', 'aria-pressed': String(x.id === selId), onclick: () => openDetail(x.id) }, [
       h('b', { text: x.name }),
-      h('div', { class: 'r' }, [fmtHM(t.t), h('span', { text: 'Est. ' + dp[0] + ' ' + dp[1] })]),
+      h('div', { class: 'r' }, [fmtHM(t.t), h('span', { text: t.d > 0 ? 'Est. ' + dp[0] + ' ' + dp[1] : t.n + ' steps' })]),
       h('div', { class: 'sm', text: summary(x.items) }),
       strip(t.f)]));
   });
@@ -1322,7 +1322,7 @@ function railStep(s) { const m = s.mv && MV[s.mv]; return h('div', { class: 'stw
 function renderDetail() {
   const w = cur(), t = totals(w.items);
   $('dTitle').textContent = w.name; $('dTag').hidden = !w.preset;
-  const ds = $('dStats'); ds.textContent = ''; ds.append(timeStat(t.t, 'Total time'), distStat(t.d, 'Est. distance'), stat(String(t.n), '', 'Steps'));
+  const ds = $('dStats'); ds.textContent = ''; ds.append(timeStat(t.t, 'Total time')); if (t.d > 0) ds.append(distStat(t.d, 'Est. distance')); ds.append(stat(String(t.n), '', 'Steps'));
   $('dStrip').replaceChildren(strip(t.f));
   const rail = $('dRail'); rail.textContent = '';
   w.items.forEach(it => {
@@ -1574,7 +1574,7 @@ function renderBuilder() {
 }
 const cleanItems = () => D.items.filter(it => it.type === 'step' || it.steps.length);
 function updTot() {
-  const t = totals(cleanItems()); const bs = $('bStats'); bs.textContent = ''; bs.append(timeStat(t.t, 'Total time'), distStat(t.d, 'Est. distance'));
+  const t = totals(cleanItems()); const bs = $('bStats'); bs.textContent = ''; bs.append(timeStat(t.t, 'Total time')); if (t.d > 0) bs.append(distStat(t.d, 'Est. distance'));
   $('bStrip').replaceChildren(strip(t.f)); updAdvice();
 }
 const toEnd = () => { const b = $('bItems').parentNode; b.scrollTop = b.scrollHeight; };
