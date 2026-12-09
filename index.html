@@ -389,6 +389,27 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
 .splits .sp .dd,.splits .sp .pp{font-weight:800;font-stretch:70%;font-size:1.1rem;font-variant-numeric:tabular-nums;text-align:right}
 .splits .sp .pp{min-width:84px}
 .splits .sp .pp small{font-size:.7rem;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-left:3px}
+/* active energy: stats are tappable, a quiet prompt row, the split bar and the method sheet */
+.stat.en{cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}
+.stat.en:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.enprompt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:0 16px;border:1px solid var(--line);border-radius:16px;background:transparent;color:var(--ink);font-size:.95rem;font-weight:600;text-align:left}
+.enprompt svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.enrange{font-weight:900;font-stretch:62%;font-size:3rem;line-height:.95;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.enrange small{font-size:.4em;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-left:6px}
+.enbar{display:flex;height:18px;border-radius:9px;overflow:hidden;gap:2px;background:var(--sunk)}
+.enbar i{display:block;min-width:4px}
+.enkey{display:flex;flex-direction:column;gap:6px}
+.enkey div{display:flex;align-items:center;gap:10px;font-size:.95rem}
+.enkey i{width:12px;height:12px;border-radius:50%;flex:none}
+.enkey b{margin-left:auto;font-weight:800;font-stretch:70%;font-variant-numeric:tabular-nums}
+.enmet{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;font-size:.84rem;color:var(--muted)}
+.enmet b{color:var(--ink);font-weight:800;font-stretch:70%;font-variant-numeric:tabular-nums}
+#enScrim{z-index:127}
+#sEnergy{z-index:128;max-height:92%}
+#sEnergy .sh-body{gap:16px}
+.seg.mini{width:128px;flex:none}
+.seg.mini button{min-height:44px;font-size:.9rem;padding:0 4px}
+.srow.hint{min-height:0;padding:10px 0}
 .warnline{display:flex;gap:8px;align-items:flex-start;font-size:.88rem;color:var(--muted)}
 #sSession{z-index:75;height:calc(100% - var(--sa-t) - 12px);max-height:none}
 #sSession .sh-body>*{flex:none}
@@ -597,6 +618,18 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
         <div class="glist">
           <div class="srow"><div class="tx"><b>Rest between moves</b><span>Default for new moves</span></div><div id="moveRest"></div></div>
         </div></div>
+      <div class="group" id="gEnergy"><h2 class="lbl">Body and energy</h2>
+        <div class="glist">
+          <div class="srow"><div class="tx"><b>Show active energy</b><span>An estimate on workouts and sessions</span></div><label class="sw"><input type="checkbox" role="switch" id="tEnergy" aria-label="Show active energy"><span></span></label></div>
+          <div class="srow"><div class="tx"><b>Weight</b></div><span style="display:flex;align-items:center;gap:10px"><span id="enWt"></span><div class="seg mini" id="enUnit" role="group" aria-label="Weight unit"><button type="button" data-v="kg" aria-pressed="true">kg</button><button type="button" data-v="lb" aria-pressed="false">lb</button></div></span></div>
+          <div class="srow hint"><span class="muted small">Optional. Makes the estimate fit your body better.</span></div>
+          <div class="srow"><div class="tx"><b>Age</b><span>Years</span></div><div id="enAge"></div></div>
+          <div class="srow col"><div class="tx"><b>Sex</b></div>
+            <div class="seg" id="enSex" role="group" aria-label="Sex"><button type="button" data-v="F" aria-pressed="false">Female</button><button type="button" data-v="M" aria-pressed="false">Male</button><button type="button" data-v="" aria-pressed="true">Not set</button></div></div>
+          <div class="srow"><div class="tx"><b>Height</b><span>Centimetres</span></div><div id="enHt"></div></div>
+          <button class="srow" id="rowEnHow" type="button"><span class="tx" style="flex:1"><b>How this is calculated</b><span>Method, sources and accuracy</span></span></button>
+        </div>
+        <p class="muted small" style="margin-top:8px">Stored only on this phone.</p></div>
       <div class="group"><h2 class="lbl">Sounds</h2>
         <div class="glist">
           <div class="srow"><div class="tx"><b>Sounds</b><span>Movement tags and countdown ticks</span></div><label class="sw"><input type="checkbox" role="switch" id="tSound" aria-label="Sounds"><span></span></label></div>
@@ -807,6 +840,13 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
     <div class="sh-foot"><div class="row" id="sActs"></div></div>
   </div>
 
+  <div class="scrim" id="enScrim"></div>
+  <div class="sheet" id="sEnergy" role="dialog" aria-modal="true" aria-labelledby="enTitle">
+    <div class="grab"></div>
+    <div class="sh-head"><h2 id="enTitle">Active energy</h2><button class="sq" type="button" id="enClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sh-body" id="enBody"></div>
+  </div>
+
   <div class="scrim mvs" id="mvScrim"></div>
   <div class="sheet" id="sMove" role="dialog" aria-modal="true" aria-labelledby="mdTitle">
     <div class="grab"></div>
@@ -824,7 +864,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.6.3'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.7.0'; /* keep in step with VERSION in sw.js */
 /* Native Android shell (Capacitor). Every native path is gated on NATIVE, so the browser app is untouched. */
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const nplug = n => { try { return Capacitor.registerPlugin(n); } catch (e) { return null; } };
@@ -1119,7 +1159,7 @@ const PRESETS = [
   { id: 'p12', name: 'Pre-run activation', preset: true, items: [circ(2, ['glute_bridge_march', 'clamshell', 'bird_dog', 'sl_calf_raise'], 30, 15), ms('squat_bw', 30, 0)] }
 ];
 let user = [], hist = [], selId = 'p1';
-const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, volume: 0.9, vib: true, cd: true, theme: 'system', screenOff: true, lockCard: true, drills: false, distPocket: true, audioMode: 'pause', lockCtl: false, route: true, bed: false, moveRest: 20 };
+const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, volume: 0.9, vib: true, cd: true, theme: 'system', screenOff: true, lockCard: true, drills: false, distPocket: true, audioMode: 'pause', lockCtl: false, route: true, bed: false, moveRest: 20, energyOn: false, wtKg: 0, wtUnit: 'kg', age: 0, sex: '', htCm: 0 };
 (() => {
   const u = S.get('workouts'); if (Array.isArray(u)) user = u;
   const hh = S.get('history'); if (Array.isArray(hh)) hist = hh;
@@ -1131,6 +1171,11 @@ const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, vol
     settings.bed = !!settings.bed; settings.moveRest = Math.min(300, Math.max(0, Math.round(+settings.moveRest || 0)));
     if (!('lockCard' in s) && typeof s.alerts === 'boolean') settings.lockCard = s.alerts;
     settings.lockCard = !!settings.lockCard; settings.drills = !!settings.drills;
+    settings.energyOn = !!settings.energyOn; settings.wtUnit = settings.wtUnit === 'lb' ? 'lb' : 'kg';
+    settings.wtKg = +settings.wtKg >= 25 && +settings.wtKg <= 300 ? +settings.wtKg : 0;
+    settings.age = +settings.age >= 10 && +settings.age <= 100 ? Math.round(+settings.age) : 0;
+    settings.htCm = +settings.htCm >= 100 && +settings.htCm <= 230 ? Math.round(+settings.htCm) : 0;
+    settings.sex = settings.sex === 'F' || settings.sex === 'M' ? settings.sex : '';
     settings.volume = Math.min(1, Math.max(0, +settings.volume || 0.9)); }
   const sel = S.get('sel'); if (sel) selId = sel;
 })();
@@ -1165,6 +1210,75 @@ const planDist = s => s.kind === 'time' ? (isTrain(s.act) || s.auto ? 0 : s.val 
 const totals = items => { let t = 0, d = 0; const f = flatten(items); f.forEach(s => { t += planSec(s); d += planDist(s); });
   const travel = f.some(s => !s.mv && (RUNLIKE[s.act] || s.act === 'Walk')), moves = f.filter(s => s.mv).length;
   return { t, d: travel ? d : 0, n: f.length, travel, moves, f }; };
+/* ---------- active energy: ACSM equations for running and walking, Compendium METs for everything else ----------
+   Active energy is what the workout burns above rest. It is an estimate, shown as a range, and never the hero number.
+   MET_BY_KIND: 2024 Adult Compendium of Physical Activities (Herrmann et al. 2024, pacompendium.com). Each move maps to one kind.
+   met is the Compendium MET, code its activity code. Active kcal = (MET - 1) x kg x hours, so rest and quiet breathing at MET 1.0 add nothing. */
+const MET_BY_KIND = {
+  strength: { met: 3.0, code: '02056', desc: 'Body weight resistance exercises (e.g., squat, lunge, push-up, crunch), general', label: 'Strength and knee loading' },
+  dynamic:  { met: 3.0, code: '02056', desc: 'Body weight resistance exercises, general (dynamic warm-up moves)', label: 'Dynamic warm-up moves' },
+  mobility: { met: 2.3, code: '02101', desc: 'Stretching, mild effort', label: 'Mobility' },
+  stretch:  { met: 2.3, code: '02101', desc: 'Stretching, mild effort', label: 'Stretching' },
+  yoga:     { met: 2.3, code: '02150', desc: 'Yoga, Hatha', label: 'Yoga poses and flows' },
+  calm:     { met: 1.0, code: '07010', desc: 'Sitting or lying quietly (baseline, adds nothing)', label: 'Breathing and final rest' },
+  rest:     { met: 1.0, code: '07010', desc: 'Sitting or lying quietly (baseline, adds nothing)', label: 'Rest between moves' }
+};
+/* the guided warm-up and cool-down moves that are not in the training library: walking and jogging are travel, the rest are dynamic or calm */
+const WARM_KIND = { brisk_walk: 'walk', walk_down: 'walk', easy_jog: 'jog', easy_jog_down: 'jog', deep_breaths: 'calm' };
+function moveKind(id) {
+  if (WARM_KIND[id]) return WARM_KIND[id];
+  const x = LIBX[id], m = x || MV[id]; if (!m) return 'strength';
+  if (!x) return m.block === 'stretch' ? 'stretch' : 'dynamic';
+  if (x.category === 'strength') return 'strength';
+  if (x.category === 'knee') return x.subcategory === 'stretch' ? 'stretch' : 'strength';
+  if (x.category === 'yoga') return id === 'seated_breath' || id === 'savasana' ? 'calm' : 'yoga';
+  return x.category === 'mobility' ? 'mobility' : 'stretch';
+}
+/* Harris-Benedict (1919) resting energy, in mL O2 per kg per minute; null unless sex, age and height are all set */
+function rmrMl(o, kg) {
+  const age = +o.age, cm = +o.cm; if (!(age >= 10 && cm >= 100 && kg > 0) || (o.sex !== 'F' && o.sex !== 'M')) return null;
+  const kday = o.sex === 'M' ? 66.47 + 13.75 * kg + 5.003 * cm - 6.755 * age : 655.1 + 9.563 * kg + 1.850 * cm - 4.676 * age;
+  return kday / 1440 / 5 / kg * 1000;
+}
+/* energy(steps or { steps, gpsDist, gpsMov }, { kg, sex, age, cm, runPace, walkPace }) -> { kcal, lo, hi, run, moves }, rounded to 5 kcal.
+   A step is { act, kind, val, mv, g, ov }. Paces are seconds per km. gpsDist is metres, gpsMov is moving seconds. */
+function energy(input, o) {
+  o = o || {}; const kg = +o.kg, none = { kcal: 0, lo: 0, hi: 0, run: 0, moves: 0 };
+  if (!(kg > 0)) return none;
+  const sess = Array.isArray(input) ? { steps: input } : (input || {}), steps = sess.steps || [];
+  const pr = +o.runPace > 0 ? +o.runPace : settings.runPace, pw = +o.walkPace > 0 ? +o.walkPace : settings.walkPace;
+  const trav = []; let mvKcal = 0;
+  const addTrav = (fast, t) => trav.push({ fast, t, v: 60000 / (fast ? pr : pw) });
+  const addKind = (k, t) => { if (k === 'walk' || k === 'jog') addTrav(k === 'jog', t); else mvKcal += (MET_BY_KIND[k].met - 1) * kg * t / 3600; };
+  steps.forEach(s => {
+    const t = s.kind === 'dist' ? s.val / 1000 * (RUNLIKE[s.act] ? pr : pw) : +s.val; if (!(t > 0)) return;
+    if (s.mv) addKind(moveKind(s.mv), t);
+    else if (s.g && isWC(s.act)) fit(phaseOf(s.act), Math.max(1, Math.round(t)), { beginner: !settings.drills, ov: s.ov }).forEach(g => addKind(moveKind(g.moveId), g.secs));
+    else if (s.act === 'Rest') addKind('rest', t);
+    else if (RUNLIKE[s.act]) addTrav(true, t);
+    else if (s.act === 'Walk' || isWC(s.act)) addTrav(false, t);   /* an unguided warm-up or cool-down is walked, as planDist assumes */
+  });
+  /* GPS: one average speed over the moving time, shared out across the travel steps in proportion to their plan paces */
+  let tt = 0, pv = 0; trav.forEach(x => { tt += x.t; pv += x.v * x.t; });
+  const gd = +sess.gpsDist, gm = +sess.gpsMov, k = gd > 0 && gm > 0 && tt > 0 && pv > 0 ? gd / gm * 60 * tt / pv : 1;
+  let run = 0;
+  trav.forEach(x => { const v = x.v * k, c = x.fast || v > 134 ? 0.2 : 0.1; run += c * v * kg / 1000 * 5 * x.t / 60; });   /* (VO2 - 3.5) x kg / 1000 x 5, per minute */
+  const rm = rmrMl(o, kg), f = rm ? 3.5 / rm : 1;
+  run *= f; mvKcal *= f;
+  const band = 0.15 * run + 0.30 * mvKcal, tot = run + mvKcal;
+  return { kcal: r5(tot), lo: r5(Math.max(0, tot - band)), hi: r5(tot + band), run: r5(run), moves: r5(mvKcal) };
+}
+const enOpts = () => ({ kg: settings.wtKg, sex: settings.sex, age: settings.age, cm: settings.htCm, runPace: settings.runPace, walkPace: settings.walkPace });
+const enReady = () => !!settings.energyOn && settings.wtKg > 0;
+const enRes = e => ({ kcal: e.kcal, lo: e.lo, hi: e.hi, run: e.en ? e.en.run : 0, moves: e.en ? e.en.moves : 0 });
+function energyStat(res, label, meta) {
+  const el = stat('~' + res.kcal, 'kcal', label);
+  el.classList.add('en'); el.setAttribute('role', 'button'); el.tabIndex = 0;
+  el.setAttribute('aria-label', label + ', about ' + res.kcal + ' kcal. Show how it is worked out');
+  el.addEventListener('click', () => openEnergy(res, meta));
+  el.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openEnergy(res, meta); } });
+  return el;
+}
 const countStat = t => t.moves && !t.travel ? stat(String(t.moves), '', t.moves === 1 ? 'Move' : 'Moves') : stat(String(t.n), '', 'Intervals');
 const stepTxt = s => (s.mv && MV[s.mv] ? MV[s.mv].name : s.act) + ' ' + (s.kind === 'time' ? fmt(s.val) : s.val + ' m');
 const summary = items => items.map(it => it.type === 'step' ? stepTxt(it) : it.steps.filter(x => x.mv).length > 3 ? it.count + ' rounds of ' + it.steps.filter(x => x.mv).length + ' moves' : it.count + ' × ' + it.steps.map(stepTxt).join(' / ')).join(', ');
@@ -1335,7 +1449,9 @@ function railStep(s) { const m = s.mv && MV[s.mv]; return h('div', { class: 'stw
 function renderDetail() {
   const w = cur(), t = totals(w.items);
   $('dTitle').textContent = w.name; $('dTag').hidden = !w.preset;
-  const ds = $('dStats'); ds.textContent = ''; ds.append(timeStat(t.t, 'Total time')); if (t.d > 0) ds.append(distStat(t.d, 'Est. distance')); ds.append(countStat(t)); $('dDistNote').hidden = !(t.d > 0);
+  const ds = $('dStats'); ds.textContent = ''; ds.append(timeStat(t.t, 'Total time')); if (t.d > 0) ds.append(distStat(t.d, 'Est. distance')); ds.append(countStat(t));
+  if (enReady()) { const er = energy(t.f, enOpts()); if (er.kcal > 0) ds.append(energyStat(er, 'Est. active energy', { kg: settings.wtKg, planned: true, corr: !!rmrMl(enOpts(), settings.wtKg) })); }
+  $('dDistNote').hidden = !(t.d > 0);
   $('dStrip').replaceChildren(strip(t.f));
   const rail = $('dRail'); rail.textContent = '';
   w.items.forEach(it => {
@@ -1898,7 +2014,10 @@ function mountSession(host, e, rec, o) {
     els.push(h('div', { class: 'mapcard' }, [mb.el, profHost]));
   }
   const gainEl = stat('\u2013', '', 'Elevation gain'), dd = km2(e.dist), pt = paceTxt(e.mov || e.dur, e.dist);
-  els.push(h('div', { class: 'sgrid' }, [stat(e.measured ? dd[0] : '\u2013', e.measured ? dd[1] : '', 'Distance (GPS)'), timeStat(e.dur, 'Time'), gainEl, stat(pt, pt === '\u2013' ? '' : '/km', 'Avg pace')]));
+  const grid = h('div', { class: 'sgrid' }, [stat(e.measured ? dd[0] : '\u2013', e.measured ? dd[1] : '', 'Distance (GPS)'), timeStat(e.dur, 'Time'), gainEl, stat(pt, pt === '\u2013' ? '' : '/km', 'Avg pace')]);
+  els.push(grid);
+  if (settings.energyOn && e.kcal > 0) grid.append(energyStat(enRes(e), 'Active energy', { kg: e.en && e.en.kg, gps: !!(e.en && e.en.gps), corr: !!(e.en && e.en.corr) }));
+  if (o.prompt && settings.energyOn && !(settings.wtKg > 0)) els.push(h('button', { class: 'enprompt', type: 'button', id: 'enPrompt', onclick: energyToSettings }, [h('span', { text: 'Add your weight to see active energy' }), (() => { const c = h('span'); c.innerHTML = SVG('<path d="M9 6l6 6-6 6"/>'); return c; })()]));
   if (o.strip) els.push(h('div', {}, [strip(o.strip)]));
   const sp = rec && splitsEl(rec); if (sp) els.push(sp);
   host.append.apply(host, els);
@@ -1944,12 +2063,12 @@ const gDist = e => e.measured ? e.dist : 0; /* sessions logged before 1.3.0 with
 function renderHistory() {
   const box = $('hist'); box.textContent = '';
   /* this week: totals and a seven day chart */
-  const w0 = weekStart(Date.now()), days = [0, 0, 0, 0, 0, 0, 0]; let wDur = 0, wDist = 0, wGain = 0, wN = 0;
-  hist.forEach(e => { if (e.ts >= w0) { wDur += e.dur; wDist += gDist(e); wGain += e.gain || 0; wN++; const di = Math.min(6, Math.floor((e.ts - w0) / 864e5)); days[di] += e.dur; } });
+  const w0 = weekStart(Date.now()), days = [0, 0, 0, 0, 0, 0, 0]; let wDur = 0, wDist = 0, wGain = 0, wN = 0; const wE = { kcal: 0, lo: 0, hi: 0, run: 0, moves: 0 };
+  hist.forEach(e => { if (e.ts >= w0) { wDur += e.dur; wDist += gDist(e); wGain += e.gain || 0; wN++; if (e.kcal > 0) { wE.kcal += e.kcal; wE.lo += e.lo || e.kcal; wE.hi += e.hi || e.kcal; wE.run += e.en ? e.en.run : 0; wE.moves += e.en ? e.en.moves : 0; } const di = Math.min(6, Math.floor((e.ts - w0) / 864e5)); days[di] += e.dur; } });
   const todayI = (new Date().getDay() + 6) % 7, mx = Math.max.apply(null, days.concat([1]));
   const chart = h('div', { class: 'chart', role: 'img', 'aria-label': 'Minutes per day this week' }, days.map((v, i) =>
     h('div', { class: 'col' + (i === todayI ? ' today' : '') }, [h('div', { class: 'bar' + (v ? ' on' : ''), style: 'height:' + (v ? Math.max(6, v / mx * 100 * 0.78) : 0) + '%' }), h('span', { class: 'd', text: 'MTWTFSS'[i] })])));
-  const wk = h('div', { class: 'wk' }, [h('h2', { class: 'lbl', text: 'This week' }), h('div', { class: 'stats g4' }, [timeStat(wDur, 'Time'), distStat(wDist), stat(String(Math.round(wGain)), 'm', 'Elevation gain'), stat(String(wN), '', wN === 1 ? 'Session' : 'Sessions')]), chart]);
+  const wk = h('div', { class: 'wk' }, [h('h2', { class: 'lbl', text: 'This week' }), h('div', { class: 'stats g4' }, [timeStat(wDur, 'Time'), distStat(wDist), stat(String(Math.round(wGain)), 'm', 'Elevation gain'), stat(String(wN), '', wN === 1 ? 'Session' : 'Sessions')].concat(settings.energyOn && wE.kcal > 0 ? [energyStat(wE, 'Active energy', { week: true })] : [])), chart]);
   box.append(wk);
   if (!hist.length) { box.append(h('div', { class: 'empty' }, [h('div', { class: 'disp', text: 'No sessions yet' }), h('p', { text: 'Finish a workout, or end one early, and it will show up here with its route, GPS distance and climb.' })])); return; }
   const groups = new Map();
@@ -1963,7 +2082,7 @@ function renderHistory() {
       const d = new Date(e.ts), th = h('span', { class: 'th' });
       if (e.th && e.th.length > 1) th.append(thumbSvg(e.th)); else th.innerHTML = '<svg class="dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3"/></svg>';
       hl.append(h('button', { class: 'hbtn', type: 'button', 'data-id': e.id, 'aria-label': e.name + ', open session', onclick: () => openSession(e.id) }, [
-        th, h('b', { text: e.name }), h('span', { class: 'r', text: e.measured ? fmtDist(e.dist) : '\u2013' }),
+        th, h('b', { text: e.name }), h('span', { class: 'r', text: e.measured ? fmtDist(e.dist) : (settings.energyOn && e.kcal > 0 ? '~' + e.kcal + ' kcal' : '\u2013') }),
         h('span', { class: 'd', text: d.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hour12: false }) }),
         h('span', { class: 'r2', text: fmtHM(e.dur) + (typeof e.gain === 'number' && e.gain > 0 ? ' · +' + e.gain + ' m' : '') }),
         h('div', { class: 'tags' }, [h('span', { class: 'tag ' + (e.completed ? '' : 'warn'), text: e.completed ? 'Completed' : 'Ended early' })].concat(e.measured ? [] : [h('span', { class: 'tag', text: 'No GPS' })]))]));
@@ -2021,6 +2140,53 @@ function setLockCard(on) {
   if (Notification.permission === 'denied') { off(NOTIF_HELP); return; }
   try { Notification.requestPermission().then(p => { if (p === 'granted') ok(); else off(NOTIF_HELP); }).catch(() => off()); } catch (e) { off(); }
 }
+/* Settings, Body and energy: weight is kept in kg whatever unit is shown */
+const LB = 2.20462;
+const wtShown = () => settings.wtKg > 0 ? (settings.wtUnit === 'lb' ? Math.round(settings.wtKg * LB) : Math.round(settings.wtKg)) : '';
+function enSettings() {
+  const clearable = (inp, key) => inp.addEventListener('input', () => { if (inp.value === '') { settings[key] = 0; saveSettings(); inp.classList.remove('bad'); } });
+  const wt = numInput(wtShown, 0, 9999, () => {}, 'Weight');
+  /* the allowed range follows the unit, so check it on each keystroke instead of at build time */
+  wt.addEventListener('input', () => { if (wt.value === '') { settings.wtKg = 0; saveSettings(); wt.classList.remove('bad'); return; } const n = parseInt(wt.value, 10), lb = settings.wtUnit === 'lb', ok = n >= (lb ? 55 : 25) && n <= (lb ? 660 : 300); if (ok) { settings.wtKg = lb ? Math.round(n / LB * 100) / 100 : n; saveSettings(); } wt.classList.toggle('bad', !ok); });
+  $('enWt').append(wt);
+  $('enUnit').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings.wtUnit = b.dataset.v; saveSettings(); wt.set(wtShown()); renderSettings(); }));
+  const age = numInput(() => settings.age || '', 10, 100, n => { settings.age = n; saveSettings(); }, 'Age'), cm = numInput(() => settings.htCm || '', 100, 230, n => { settings.htCm = n; saveSettings(); }, 'Height in centimetres');
+  clearable(age, 'age'); clearable(cm, 'htCm'); $('enAge').append(age); $('enHt').append(cm);
+  $('enSex').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings.sex = b.dataset.v; saveSettings(); renderSettings(); }));
+  $('tEnergy').addEventListener('change', () => { settings.energyOn = $('tEnergy').checked; saveSettings(); });
+  $('rowEnHow').addEventListener('click', () => openEnergy(null, {}));
+}
+function energyToSettings() { popLayersTo(0); renderWorkouts(); go('settings'); const g = $('gEnergy'); if (g.scrollIntoView) g.scrollIntoView({ block: 'start' }); }
+/* the Active energy sheet: range, split bar, plain method, citations. With no result it is the method sheet from Settings. */
+let enOpen = false;
+function openEnergy(res, meta) {
+  if (enOpen) return; meta = meta || {};
+  const b = $('enBody'); b.textContent = ''; b.scrollTop = 0;
+  if (res) {
+    const tot = res.run + res.moves, pr = tot > 0 ? res.run / tot * 100 : 100;
+    b.append(h('div', { class: 'enrange' }, [res.lo + ' to ' + res.hi, h('small', { text: 'kcal' })]),
+      h('div', { class: 'enbar', role: 'img', 'aria-label': 'Running and walking ' + res.run + ' kcal, moves ' + res.moves + ' kcal' }, [
+        pr > 0 ? h('i', { style: 'width:' + pr.toFixed(1) + '%;background:var(--run)' }) : null, pr < 100 ? h('i', { style: 'flex:1;background:var(--strength)' }) : null]),
+      h('div', { class: 'enkey' }, [
+        h('div', {}, [h('i', { style: 'background:var(--run)' }), h('span', { text: 'Running and walking' }), h('b', { text: '~' + res.run + ' kcal' })]),
+        h('div', {}, [h('i', { style: 'background:var(--strength)' }), h('span', { text: 'Moves and rests' }), h('b', { text: '~' + res.moves + ' kcal' })])]));
+  }
+  b.append(h('div', { style: 'display:flex;flex-direction:column;gap:8px' }, [
+    h('p', { text: 'Running and walking use speed and your weight, from GPS when it was recorded, otherwise from your plan paces.' }),
+    h('p', { text: 'Strength, yoga, stretching and rests use set effort levels for the time each move takes.' }),
+    h('p', { text: 'Both count only what you burn above rest' + (res && meta.corr ? ', and are adjusted to your age, sex and height.' : ', and can be fitted to your age, sex and height in Settings.') })]));
+  if (res && meta.kg) b.append(h('p', { class: 'muted small', text: (meta.week ? 'Weekly total of saved sessions.' : 'Worked out at ' + (settings.wtUnit === 'lb' ? Math.round(meta.kg * LB) + ' lb' : Math.round(meta.kg) + ' kg') + (meta.planned ? ' from the plan paces.' : meta.gps ? ' with your GPS speed.' : ' from the plan paces.')) }));
+  else if (res && meta.week) b.append(h('p', { class: 'muted small', text: 'Weekly total of saved sessions.' }));
+  if (!res) b.append(h('div', { class: 'enmet' }, [].concat.apply([], Object.keys(MET_BY_KIND).map(k => { const m = MET_BY_KIND[k]; return [h('span', { text: m.label }), h('span', { text: m.code }), h('b', { text: String(m.met.toFixed(1)) })]; }))));
+  b.append(h('div', { style: 'display:flex;flex-direction:column;gap:4px' }, [h('span', { class: 'lbl', text: 'Sources' }),
+    h('p', { class: 'small', text: 'ACSM\u2019s Guidelines for Exercise Testing and Prescription, metabolic equations' }),
+    h('p', { class: 'small', text: '2024 Adult Compendium of Physical Activities' })]),
+    h('p', { class: 'muted small', text: 'Active energy excludes what your body burns at rest. It is an estimate, typically within 15% for running and walking and 30% for strength and yoga.' }));
+  $('sEnergy').classList.add('on'); $('enScrim').classList.add('on'); enOpen = true;
+  pushLayer('en', () => { $('sEnergy').classList.remove('on'); $('enScrim').classList.remove('on'); enOpen = false; });
+}
+$('enClose').addEventListener('click', closeTop);
+$('enScrim').addEventListener('click', closeTop);
 let settingsBuilt = false;
 const TOG = [['tCd', 'cd'], ['tVib', 'vib'], ['tSound', 'sound'], ['tScreenOff', 'screenOff'], ['tDistPocket', 'distPocket'], ['tRoute', 'route'], ['tLockCtl', 'lockCtl'], ['tDrills', 'drills'], ['tBed', 'bed']];
 const LAB = [['run', 'Run'], ['sprint', 'Sprint'], ['jog', 'Jog'], ['walk', 'Walk'], ['rest', 'Rest'], ['warm', 'Warm-up'], ['cool', 'Cool-down'], ['strength', 'Strength'], ['knee', 'Knee'], ['mobility', 'Mobility'], ['stretch', 'Stretch'], ['yoga', 'Yoga'], ['finish', 'Finish'], ['cdUp', 'Countdown up'], ['cdDown', 'Countdown down'], ['half', 'Halfway'], ['lastOne', 'Last one']];
@@ -2032,6 +2198,7 @@ function renderSettings() {
     const paceW = (host, key, label) => host.append(mmss(() => settings[key], v => { if (v >= 120 && v <= 1800) { settings[key] = v; saveSettings(); renderWorkouts(); return true; } return false; }, label));
     paceW($('paceRun'), 'runPace', 'Run pace'); paceW($('paceWalk'), 'walkPace', 'Walk pace');
     $('moveRest').append(mmss(() => settings.moveRest, v => { if (v >= 0 && v <= 300) { settings.moveRest = v; saveSettings(); return true; } return false; }, 'Rest between moves'));
+    enSettings();
     TOG.forEach(([id, k]) => $(id).addEventListener('change', () => { settings[k] = $(id).checked; saveSettings(); }));
     ['tLockCard', 'tLockCard2'].forEach(id => $(id).addEventListener('change', () => setLockCard($(id).checked)));
     $('rowSetup').addEventListener('click', () => { if (NATIVE) { openSheet('sSetupN'); renderSetupN(); return; } syncLockCard(); openSheet('sSetup'); });
@@ -2053,6 +2220,9 @@ function renderSettings() {
     $('rowUpd').addEventListener('click', () => checkUpdate(true));
   }
   TOG.forEach(([id, k]) => { $(id).checked = !!settings[k]; });
+  $('tEnergy').checked = !!settings.energyOn;
+  $('enUnit').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === settings.wtUnit)));
+  $('enSex').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === settings.sex)));
   syncLockCard();
   $('vol').value = settings.volume;
   $('voiceSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === settings.voice)));
@@ -2864,7 +3034,7 @@ const closeStep = r => { const s = r.seq[r.idx]; if (r.cur && s) r.cur.ms = s.ki
 function enterStep(mode, delay) {
   const s = R.seq[R.idx], nx = R.seq[R.idx + 1], key = AK[s.act];
   R.stepMs = R.carry || 0; R.carry = 0; R.stepGps = 0; R.d100 = 0; R.d50 = false;
-  R.cur = { a: s.act, d: 0, ms: 0 }; R.log.push(R.cur);
+  R.cur = { a: s.act, d: 0, ms: 0, mv: s.mv || null, g: !!s.g, ov: s.ov, auto: !!s.auto }; R.log.push(R.cur);
   R.vis[R.idx] = (R.vis[R.idx] || 0) + 1;
   if (mode === 'manual') { fadeRinging(); cancelPending(); try { speechSynthesis.cancel(); } catch (e) {} }
   if (mode !== 'first') {
@@ -3029,6 +3199,10 @@ function finish(ended) {
   const dur = Math.round(r.el / 1000), keep = dur >= 5, id = Date.now().toString(36), dist = Math.round(r.gpsTot);
   const rec = keep ? buildTrack(r, id, dur) : null;
   const e = { id, v: 2, ts: Date.now(), t0: r.t0, name: r.w.name, dur, dist, measured: dist > 0, completed: !ended, mov: rec ? rec.mov : dur, gain: null, gaps: r.gaps, trackId: rec ? id : null, th: rec ? thumbOf(rec) : null };
+  if (keep && enReady()) {
+    const er = energy({ steps: r.log.map(x => ({ act: x.a, kind: 'time', val: x.ms / 1000, mv: x.mv, g: x.g, ov: x.ov })), gpsDist: dist, gpsMov: e.mov }, enOpts());
+    if (er.kcal > 0) { e.kcal = er.kcal; e.lo = er.lo; e.hi = er.hi; e.en = { run: er.run, moves: er.moves, kg: settings.wtKg, gps: dist > 0 && e.mov > 0, corr: !!rmrMl(enOpts(), settings.wtKg) }; }
+  }
   if (keep) {
     hist.unshift(e); const dropped = hist.slice(500); hist = hist.slice(0, 500); dropped.forEach(x => { if (x.trackId) DB.del(x.trackId); });
     S.set('history', hist); if (rec) DB.put(id, rec);
@@ -3038,7 +3212,7 @@ function finish(ended) {
   $('fTitle').textContent = ended ? 'Ended' : 'Done';
   $('fName').textContent = r.w.name;
   if (FIN) FIN.kill(); const body = $('fBody'); body.textContent = ''; $('runFin').scrollTop = 0;
-  FIN = mountSession(body, e, rec, { strip: r.seq });
+  FIN = mountSession(body, e, rec, { strip: r.seq, prompt: true });
   cardDone(ended, dist, dur, null, false);
   if (rec) elevate(rec).then(x => { const E = x && x.elev; if (E && E.src !== 'none' && E.gain > 0) cardDone(ended, dist, dur, E.gain, true); }).catch(() => {});
   const notes = [];
@@ -3052,7 +3226,7 @@ function finish(ended) {
 }
 $('fDone').addEventListener('click', () => { if (FIN) { FIN.kill(); FIN = null; } popLayersTo(0); renderWorkouts(); renderUpdate(); });
 document.addEventListener('visibilitychange', () => { if (R && document.hidden) R.hid = true; kick(); if (R) { if (!document.hidden) getWL(); tick(); pump(); cardSync(true); } });
-window.__iv = { fit, MV, LIB, PRESETS, flatten, totals, adviceMap, voiceText: k => voiceText(k), jump: sec => { if (R && !R.pre) { R.stepMs += sec * 1000; R.el += sec * 1000; tick(); pump(); } }, cardAction, cardImage, cardInfo: () => R && !R.pre ? cardInfo() : null, testCard, SND, get R() { return R; }, get AC() { return AC; }, SCH, CLIPS, LIVE, DB, G, pump, settings, get BED() { return BED; },
+window.__iv = { energy, MET_BY_KIND, moveKind, openEnergy, enOpts, renderHistory, fit, MV, LIB, PRESETS, flatten, totals, adviceMap, voiceText: k => voiceText(k), jump: sec => { if (R && !R.pre) { R.stepMs += sec * 1000; R.el += sec * 1000; tick(); pump(); } }, cardAction, cardImage, cardInfo: () => R && !R.pre ? cardInfo() : null, testCard, SND, get R() { return R; }, get AC() { return AC; }, SCH, CLIPS, LIVE, DB, G, pump, settings, get BED() { return BED; },
   feed: (lat, lon, acc, ts, alt) => onFix({ coords: { latitude: lat, longitude: lon, accuracy: acc, altitude: alt == null ? null : alt }, timestamp: ts || Date.now() }),
   dbg: () => ({ ac: AC && AC.state, sched: [...SCH.values()].map(e => ({ id: e.id, at: e.at, done: e.done, kind: e.kind })), bed: { web: bedWebOn(), audio: bedAudioOn() }, live: [...LIVE].map(a => ({ dur: a.duration, paused: a.paused, src: a.src })), clips: [...CLIPS.values()].map(c => ({ key: c.key, dur: c.dur })), pocket: pocketOn }),
   render: async (name, secs, vol) => { const sr = 44100, oc = new OfflineAudioContext(2, sr * (secs || 4), sr), ch = SND.chain(oc, vol == null ? settings.volume : vol); SND.demo(name, oc, ch.bus, 0.05); const b = await oc.startRendering(); return [Array.from(b.getChannelData(0)), Array.from(b.getChannelData(1))]; } };
