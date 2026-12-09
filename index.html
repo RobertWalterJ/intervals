@@ -824,7 +824,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.6.0'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.6.1'; /* keep in step with VERSION in sw.js */
 /* Native Android shell (Capacitor). Every native path is gated on NATIVE, so the browser app is untouched. */
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const nplug = n => { try { return Capacitor.registerPlugin(n); } catch (e) { return null; } };
@@ -1076,7 +1076,8 @@ const LIBX = {}; LIB.forEach(m => { LIBX[m.id] = m; MV[m.id] = m; });
 /* the guided cool-down's own stretches are offered under Stretch too */
 MOVES.filter(m => m.phase === 'cool' && m.block === 'stretch').forEach(m => { LIBX[m.id] = Object.assign({}, m, { category: 'stretch', subcategory: 'after a run', mode: 'hold', xtra: true }); });
 /* moves with a rendered demonstration in moves/<id>.webp (still) and moves/<id>.mp4 (muted loop); the rest show a coloured tile */
-const HAS_DEMO = new Set(['split_squat', 'tibialis_raise', 'downward_dog', 'side_plank', 'pigeon']);
+const HAS_DEMO = new Set(['split_squat', 'tibialis_raise', 'downward_dog', 'side_plank', 'pigeon',
+  'cat_cow', 'sl_calf_raise', 'low_lunge', 'half_split', 'bridge_pose', 'squat_bw', 'plank', 'bird_dog', 'warrior_2', 'chair_pose']);
 const EVID = { high: 'Strong evidence', moderate: 'Moderate evidence', low: 'Limited evidence', expert: 'Expert opinion' };
 const SUBN = { lower: 'Legs', posterior: 'Glutes and hamstrings', core: 'Core', upper: 'Upper body', plyo: 'Jumps', ankle: 'Ankles', hip: 'Hips', spine: 'Spine', 'full body': 'Whole body', calf: 'Calves', hamstring: 'Hamstrings', adductor: 'Inner thigh', stretch: 'Held stretch', pose: 'Poses', flow: 'Flow', 'after a run': 'After a run' };
 const SUBK = { knee: { lower: 'Knee loading', ankle: 'Ankles and shins', posterior: 'Hamstrings' }, stretch: { ankle: 'Shins and ankles' }, mobility: {} };
