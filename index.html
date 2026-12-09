@@ -394,6 +394,10 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
 .stat.en:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .enprompt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:0 16px;border:1px solid var(--line);border-radius:16px;background:transparent;color:var(--ink);font-size:.95rem;font-weight:600;text-align:left}
 .enprompt svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.numin::placeholder{color:var(--muted);opacity:.45}
+.stats.four{flex-wrap:nowrap;gap:8px;margin:0 -6px}
+.stats.four .stat{flex:0 1 auto;min-width:min-content}
+.stats.four .k{white-space:normal;line-height:1.15}
 .enrange{font-weight:900;font-stretch:62%;font-size:3rem;line-height:.95;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .enrange small{font-size:.4em;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-left:6px}
 .enbar{display:flex;height:18px;border-radius:9px;overflow:hidden;gap:2px;background:var(--sunk)}
@@ -1215,13 +1219,17 @@ const totals = items => { let t = 0, d = 0; const f = flatten(items); f.forEach(
    MET_BY_KIND: 2024 Adult Compendium of Physical Activities (Herrmann et al. 2024, pacompendium.com). Each move maps to one kind.
    met is the Compendium MET, code its activity code. Active kcal = (MET - 1) x kg x hours, so rest and quiet breathing at MET 1.0 add nothing. */
 const MET_BY_KIND = {
+  /* verified on pacompendium.com (2024 Adult Compendium): 02056 3.0, 02035 5.0, 02101 2.3, 02150 2.3, 02180 3.5, 07075 1.0, 07021 1.0 */
   strength: { met: 3.0, code: '02056', desc: 'Body weight resistance exercises (e.g., squat, lunge, push-up, crunch), general', label: 'Strength and knee loading' },
-  dynamic:  { met: 3.0, code: '02056', desc: 'Body weight resistance exercises, general (dynamic warm-up moves)', label: 'Dynamic warm-up moves' },
-  mobility: { met: 2.3, code: '02101', desc: 'Stretching, mild effort', label: 'Mobility' },
-  stretch:  { met: 2.3, code: '02101', desc: 'Stretching, mild effort', label: 'Stretching' },
+  dynamic:  { met: 3.0, code: '02056', desc: 'Body weight resistance exercises (e.g., squat, lunge, push-up, crunch), general', label: 'Dynamic warm-up moves' },
+  /* a block of two or more strength or dynamic moves with rests of 30 s or less between them, rests included */
+  circuit:  { met: 5.0, code: '02035', desc: 'Circuit training, moderate effort', label: 'Strength circuit block' },
+  mobility: { met: 2.3, code: '02101', desc: 'Stretching, mild', label: 'Mobility' },
+  stretch:  { met: 2.3, code: '02101', desc: 'Stretching, mild', label: 'Stretching' },
   yoga:     { met: 2.3, code: '02150', desc: 'Yoga, Hatha', label: 'Yoga poses and flows' },
-  calm:     { met: 1.0, code: '07010', desc: 'Sitting or lying quietly (baseline, adds nothing)', label: 'Breathing and final rest' },
-  rest:     { met: 1.0, code: '07010', desc: 'Sitting or lying quietly (baseline, adds nothing)', label: 'Rest between moves' }
+  surya:    { met: 3.5, code: '02180', desc: 'Yoga, Surya Namaskar', label: 'Sun salutations' },
+  calm:     { met: 1.0, code: '07075', desc: 'Meditating (also 07011 lying quietly), baseline, adds nothing', label: 'Breathing and final rest' },
+  rest:     { met: 1.0, code: '07021', desc: 'Sitting quietly, general, baseline, adds nothing', label: 'Rest over 30 s' }
 };
 /* the guided warm-up and cool-down moves that are not in the training library: walking and jogging are travel, the rest are dynamic or calm */
 const WARM_KIND = { brisk_walk: 'walk', walk_down: 'walk', easy_jog: 'jog', easy_jog_down: 'jog', deep_breaths: 'calm' };
@@ -1231,7 +1239,7 @@ function moveKind(id) {
   if (!x) return m.block === 'stretch' ? 'stretch' : 'dynamic';
   if (x.category === 'strength') return 'strength';
   if (x.category === 'knee') return x.subcategory === 'stretch' ? 'stretch' : 'strength';
-  if (x.category === 'yoga') return id === 'seated_breath' || id === 'savasana' ? 'calm' : 'yoga';
+  if (x.category === 'yoga') return id === 'seated_breath' || id === 'savasana' ? 'calm' : id === 'sun_salute_a' ? 'surya' : 'yoga';
   return x.category === 'mobility' ? 'mobility' : 'stretch';
 }
 /* Harris-Benedict (1919) resting energy, in mL O2 per kg per minute; null unless sex, age and height are all set */
@@ -1250,14 +1258,29 @@ function energy(input, o) {
   const trav = []; let mvKcal = 0;
   const addTrav = (fast, t) => trav.push({ fast, t, v: 60000 / (fast ? pr : pw) });
   const addKind = (k, t) => { if (k === 'walk' || k === 'jog') addTrav(k === 'jog', t); else mvKcal += (MET_BY_KIND[k].met - 1) * kg * t / 3600; };
+  /* a run of consecutive moves with rests of 30 s or less between them is one block, scored with its rests */
+  let blk = [], pend = [];
+  const flush = () => {
+    if (blk.length) {
+      const tm = blk.reduce((a, x) => a + x.t, 0), rs = blk.rest, hard = blk.filter(x => x.k === 'strength' || x.k === 'dynamic').length, sc = tm > 0 ? 1 + rs / tm : 1;
+      blk.forEach(x => addKind(hard >= 2 && (x.k === 'strength' || x.k === 'dynamic') ? 'circuit' : x.k, x.t * sc));
+    }
+    blk = []; pend = [];
+  };
+  const fresh = () => { const a = []; a.rest = 0; return a; };
+  blk = fresh();
   steps.forEach(s => {
     const t = s.kind === 'dist' ? s.val / 1000 * (RUNLIKE[s.act] ? pr : pw) : +s.val; if (!(t > 0)) return;
-    if (s.mv) addKind(moveKind(s.mv), t);
+    const mk = s.mv ? moveKind(s.mv) : null;
+    if (mk && mk !== 'walk' && mk !== 'jog') { if (blk.length) { blk.rest += pend.reduce((a, x) => a + x, 0); } pend = []; blk.push({ k: mk, t }); return; }
+    if (!s.mv && s.act === 'Rest') { if (t > 30) { flush(); blk = fresh(); } else if (blk.length) pend.push(t); return; }
+    flush(); blk = fresh();
+    if (s.mv) addKind(mk, t);
     else if (s.g && isWC(s.act)) fit(phaseOf(s.act), Math.max(1, Math.round(t)), { beginner: !settings.drills, ov: s.ov }).forEach(g => addKind(moveKind(g.moveId), g.secs));
-    else if (s.act === 'Rest') addKind('rest', t);
     else if (RUNLIKE[s.act]) addTrav(true, t);
     else if (s.act === 'Walk' || isWC(s.act)) addTrav(false, t);   /* an unguided warm-up or cool-down is walked, as planDist assumes */
   });
+  flush();
   /* GPS: one average speed over the moving time, shared out across the travel steps in proportion to their plan paces */
   let tt = 0, pv = 0; trav.forEach(x => { tt += x.t; pv += x.v * x.t; });
   const gd = +sess.gpsDist, gm = +sess.gpsMov, k = gd > 0 && gm > 0 && tt > 0 && pv > 0 ? gd / gm * 60 * tt / pv : 1;
@@ -1451,6 +1474,8 @@ function renderDetail() {
   $('dTitle').textContent = w.name; $('dTag').hidden = !w.preset;
   const ds = $('dStats'); ds.textContent = ''; ds.append(timeStat(t.t, 'Total time')); if (t.d > 0) ds.append(distStat(t.d, 'Est. distance')); ds.append(countStat(t));
   if (enReady()) { const er = energy(t.f, enOpts()); if (er.kcal > 0) ds.append(energyStat(er, 'Est. active energy', { kg: settings.wtKg, planned: true, corr: !!rmrMl(enOpts(), settings.wtKg) })); }
+  ds.classList.toggle('four', ds.children.length >= 4);
+  if (ds.children.length >= 4) { const ck = ds.children[ds.children.length - 2].querySelector('.k'); if (ck && ck.textContent === 'Intervals') ck.textContent = 'Steps'; }   /* a shorter label keeps four stats on one row */
   $('dDistNote').hidden = !(t.d > 0);
   $('dStrip').replaceChildren(strip(t.f));
   const rail = $('dRail'); rail.textContent = '';
@@ -2151,7 +2176,7 @@ function enSettings() {
   $('enWt').append(wt);
   $('enUnit').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings.wtUnit = b.dataset.v; saveSettings(); wt.set(wtShown()); renderSettings(); }));
   const age = numInput(() => settings.age || '', 10, 100, n => { settings.age = n; saveSettings(); }, 'Age'), cm = numInput(() => settings.htCm || '', 100, 230, n => { settings.htCm = n; saveSettings(); }, 'Height in centimetres');
-  clearable(age, 'age'); clearable(cm, 'htCm'); $('enAge').append(age); $('enHt').append(cm);
+  age.placeholder = cm.placeholder = '-'; clearable(age, 'age'); clearable(cm, 'htCm'); $('enAge').append(age); $('enHt').append(cm);
   $('enSex').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings.sex = b.dataset.v; saveSettings(); renderSettings(); }));
   $('tEnergy').addEventListener('change', () => { settings.energyOn = $('tEnergy').checked; saveSettings(); });
   $('rowEnHow').addEventListener('click', () => openEnergy(null, {}));
