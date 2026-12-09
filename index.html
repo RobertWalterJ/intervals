@@ -395,9 +395,9 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
 .enprompt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:0 16px;border:1px solid var(--line);border-radius:16px;background:transparent;color:var(--ink);font-size:.95rem;font-weight:600;text-align:left}
 .enprompt svg{width:18px;height:18px;flex:none;color:var(--muted)}
 .numin::placeholder{color:var(--muted);opacity:.45}
-.stats.four{flex-wrap:nowrap;gap:8px;margin:0 -6px}
-.stats.four .stat{flex:0 1 auto;min-width:min-content}
-.stats.four .k{white-space:normal;line-height:1.15}
+
+
+
 .enrange{font-weight:900;font-stretch:62%;font-size:3rem;line-height:.95;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .enrange small{font-size:.4em;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-left:6px}
 .enbar{display:flex;height:18px;border-radius:9px;overflow:hidden;gap:2px;background:var(--sunk)}
@@ -1474,8 +1474,7 @@ function renderDetail() {
   $('dTitle').textContent = w.name; $('dTag').hidden = !w.preset;
   const ds = $('dStats'); ds.textContent = ''; ds.append(timeStat(t.t, 'Total time')); if (t.d > 0) ds.append(distStat(t.d, 'Est. distance')); ds.append(countStat(t));
   if (enReady()) { const er = energy(t.f, enOpts()); if (er.kcal > 0) ds.append(energyStat(er, 'Est. active energy', { kg: settings.wtKg, planned: true, corr: !!rmrMl(enOpts(), settings.wtKg) })); }
-  ds.classList.toggle('four', ds.children.length >= 4);
-  if (ds.children.length >= 4) { const ck = ds.children[ds.children.length - 2].querySelector('.k'); if (ck && ck.textContent === 'Intervals') ck.textContent = 'Steps'; }   /* a shorter label keeps four stats on one row */
+  if (ds.children.length >= 4) ds.children[ds.children.length - 2].remove();   /* with energy shown, drop the interval count: the bar below already shows it, and three stats keep the row calm */
   $('dDistNote').hidden = !(t.d > 0);
   $('dStrip').replaceChildren(strip(t.f));
   const rail = $('dRail'); rail.textContent = '';
