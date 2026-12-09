@@ -1077,7 +1077,8 @@ const LIBX = {}; LIB.forEach(m => { LIBX[m.id] = m; MV[m.id] = m; });
 MOVES.filter(m => m.phase === 'cool' && m.block === 'stretch').forEach(m => { LIBX[m.id] = Object.assign({}, m, { category: 'stretch', subcategory: 'after a run', mode: 'hold', xtra: true }); });
 /* moves with a rendered demonstration in moves/<id>.webp (still) and moves/<id>.mp4 (muted loop); the rest show a coloured tile */
 const HAS_DEMO = new Set(['split_squat', 'tibialis_raise', 'downward_dog', 'side_plank', 'pigeon',
-  'cat_cow', 'sl_calf_raise', 'low_lunge', 'half_split', 'bridge_pose', 'squat_bw', 'plank', 'bird_dog', 'warrior_2', 'chair_pose']);
+  'cat_cow', 'sl_calf_raise', 'low_lunge', 'half_split', 'bridge_pose', 'squat_bw', 'plank', 'bird_dog', 'warrior_2', 'chair_pose',
+  'seated_breath', 'warrior_1', 'supine_twist', 'ankle_rocker', 'incline_pushup', 'reverse_lunge', 'dead_bug', 'sl_glute_bridge', 'happy_baby', 'savasana']);
 const EVID = { high: 'Strong evidence', moderate: 'Moderate evidence', low: 'Limited evidence', expert: 'Expert opinion' };
 const SUBN = { lower: 'Legs', posterior: 'Glutes and hamstrings', core: 'Core', upper: 'Upper body', plyo: 'Jumps', ankle: 'Ankles', hip: 'Hips', spine: 'Spine', 'full body': 'Whole body', calf: 'Calves', hamstring: 'Hamstrings', adductor: 'Inner thigh', stretch: 'Held stretch', pose: 'Poses', flow: 'Flow', 'after a run': 'After a run' };
 const SUBK = { knee: { lower: 'Knee loading', ankle: 'Ankles and shins', posterior: 'Hamstrings' }, stretch: { ankle: 'Shins and ankles' }, mobility: {} };
