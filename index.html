@@ -676,7 +676,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
       <div class="stats" id="dStats" style="--ns:3rem"></div>
       <div id="dStrip" style="--sh:64px"></div>
       <div class="rail" id="dRail"></div>
-      <p class="muted small">Est. distance uses the paces in Settings. Your real distance comes from GPS.</p>
+      <p class="muted small" id="dDistNote">Est. distance uses the paces in Settings. Your real distance comes from GPS.</p>
     </div>
     <div class="sh-foot"><button class="btn primary full tall" id="dStart" type="button" style="min-height:56px;font-size:1.3rem">Start</button><div class="row" id="dActs"></div></div>
   </div>
@@ -824,7 +824,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.6.1'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.6.2'; /* keep in step with VERSION in sw.js */
 /* Native Android shell (Capacitor). Every native path is gated on NATIVE, so the browser app is untouched. */
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const nplug = n => { try { return Capacitor.registerPlugin(n); } catch (e) { return null; } };
@@ -1160,7 +1160,11 @@ const flatten = items => { const o = [];
   return o; };
 const planSec = s => s.kind === 'time' ? s.val : s.val / 1000 * pace(s.act);
 const planDist = s => s.kind === 'time' ? (isTrain(s.act) || s.auto ? 0 : s.val / pace(s.act) * 1000) : s.val;
-const totals = items => { let t = 0, d = 0; const f = flatten(items); f.forEach(s => { t += planSec(s); d += planDist(s); }); return { t, d, n: f.length, f }; };
+/* travel: the workout has real run, jog, sprint or walk steps (not a warm-up or cool-down), so a distance estimate means something */
+const totals = items => { let t = 0, d = 0; const f = flatten(items); f.forEach(s => { t += planSec(s); d += planDist(s); });
+  const travel = f.some(s => !s.mv && (RUNLIKE[s.act] || s.act === 'Walk')), moves = f.filter(s => s.mv).length;
+  return { t, d: travel ? d : 0, n: f.length, travel, moves, f }; };
+const countStat = t => t.moves && !t.travel ? stat(String(t.moves), '', t.moves === 1 ? 'Move' : 'Moves') : stat(String(t.n), '', 'Intervals');
 const stepTxt = s => (s.mv && MV[s.mv] ? MV[s.mv].name : s.act) + ' ' + (s.kind === 'time' ? fmt(s.val) : s.val + ' m');
 const summary = items => items.map(it => it.type === 'step' ? stepTxt(it) : it.steps.filter(x => x.mv).length > 3 ? it.count + ' rounds of ' + it.steps.filter(x => x.mv).length + ' moves' : it.count + ' × ' + it.steps.map(stepTxt).join(' / ')).join(', ');
 
@@ -1301,7 +1305,7 @@ function renderWorkouts() {
     const t = totals(x.items), dp = distParts(t.d);
     l.append(h('button', { class: 'wrow', type: 'button', 'aria-pressed': String(x.id === selId), onclick: () => openDetail(x.id) }, [
       h('b', { text: x.name }),
-      h('div', { class: 'r' }, [fmtHM(t.t), h('span', { text: t.d > 0 ? 'Est. ' + dp[0] + ' ' + dp[1] : t.n + ' steps' })]),
+      h('div', { class: 'r' }, [fmtHM(t.t), h('span', { text: t.d > 0 ? 'Est. ' + dp[0] + ' ' + dp[1] : (t.moves && !t.travel ? t.moves + (t.moves === 1 ? ' move' : ' moves') : t.n + ' intervals') })]),
       h('div', { class: 'sm', text: summary(x.items) }),
       strip(t.f)]));
   });
@@ -1330,7 +1334,7 @@ function railStep(s) { const m = s.mv && MV[s.mv]; return h('div', { class: 'stw
 function renderDetail() {
   const w = cur(), t = totals(w.items);
   $('dTitle').textContent = w.name; $('dTag').hidden = !w.preset;
-  const ds = $('dStats'); ds.textContent = ''; ds.append(timeStat(t.t, 'Total time')); if (t.d > 0) ds.append(distStat(t.d, 'Est. distance')); ds.append(stat(String(t.n), '', 'Steps'));
+  const ds = $('dStats'); ds.textContent = ''; ds.append(timeStat(t.t, 'Total time')); if (t.d > 0) ds.append(distStat(t.d, 'Est. distance')); ds.append(countStat(t)); $('dDistNote').hidden = !(t.d > 0);
   $('dStrip').replaceChildren(strip(t.f));
   const rail = $('dRail'); rail.textContent = '';
   w.items.forEach(it => {
