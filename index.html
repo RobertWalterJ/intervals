@@ -868,7 +868,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.7.0'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.7.1'; /* keep in step with VERSION in sw.js */
 /* Native Android shell (Capacitor). Every native path is gated on NATIVE, so the browser app is untouched. */
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const nplug = n => { try { return Capacitor.registerPlugin(n); } catch (e) { return null; } };
@@ -1120,6 +1120,11 @@ const LIBX = {}; LIB.forEach(m => { LIBX[m.id] = m; MV[m.id] = m; });
 /* the guided cool-down's own stretches are offered under Stretch too */
 MOVES.filter(m => m.phase === 'cool' && m.block === 'stretch').forEach(m => { LIBX[m.id] = Object.assign({}, m, { category: 'stretch', subcategory: 'after a run', mode: 'hold', xtra: true }); });
 /* moves with a rendered demonstration in moves/<id>.webp (still) and moves/<id>.mp4 (muted loop); the rest show a coloured tile */
+/* Clips that were re-rendered after release. The service worker keeps move clips across versions, keyed by URL,
+   so a revised clip needs a new URL: bump its number here whenever moves/<id>.* is replaced. */
+const DEMO_REV = { squat_bw: 2, chair_pose: 2, warrior_1: 2, warrior_2: 2, bridge_pose: 2, sl_glute_bridge: 2, plank: 2, bird_dog: 2,
+  half_split: 2, incline_pushup: 2, side_plank: 2, downward_dog: 2, supine_twist: 2 };
+const demoUrl = (id, tail) => 'moves/' + id + tail + (DEMO_REV[id] ? '?r=' + DEMO_REV[id] : '');
 const HAS_DEMO = new Set(['split_squat', 'tibialis_raise', 'downward_dog', 'side_plank', 'pigeon',
   'cat_cow', 'sl_calf_raise', 'low_lunge', 'half_split', 'bridge_pose', 'squat_bw', 'plank', 'bird_dog', 'warrior_2', 'chair_pose',
   'seated_breath', 'warrior_1', 'supine_twist', 'ankle_rocker', 'incline_pushup', 'reverse_lunge', 'dead_bug', 'sl_glute_bridge', 'happy_baby', 'savasana']);
@@ -1569,7 +1574,7 @@ const catName = m => CATACT[m.category] || 'Stretch';
 function thumb(m) {
   const t = h('span', { class: 'mthumb', 'aria-hidden': 'true' });
   const ini = () => { t.textContent = (m.name || '?').charAt(0); };
-  if (m && HAS_DEMO.has(m.id)) { const im = h('img', { src: 'moves/' + m.id + '-thumb.webp', alt: '', loading: 'lazy' }); im.addEventListener('error', ini, { once: true }); t.append(im); } else if (m) ini();
+  if (m && HAS_DEMO.has(m.id)) { const im = h('img', { src: demoUrl(m.id, '-thumb.webp'), alt: '', loading: 'lazy' }); im.addEventListener('error', ini, { once: true }); t.append(im); } else if (m) ini();
   return t;
 }
 /* the muted looping clip; onFail runs if it cannot load */
@@ -1577,7 +1582,7 @@ function clipEl(id, onFail) {
   const v = document.createElement('video');
   v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1;
   ['muted', 'playsinline', 'aria-hidden', 'disablepictureinpicture'].forEach(a => v.setAttribute(a, a === 'aria-hidden' ? 'true' : ''));
-  v.poster = 'moves/' + id + '.webp'; v.src = 'moves/' + id + '.mp4';
+  v.poster = demoUrl(id, '.webp'); v.src = demoUrl(id, '.mp4');
   v.addEventListener('error', onFail, { once: true });
   if (!reduced()) { v.autoplay = true; try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
   return v;
@@ -1592,7 +1597,7 @@ function demoEl(id, onTile) {
   return box;
 }
 /* fetch the clips a workout will show, so the service worker has them for the water or the gym floor */
-function prefetchDemos(seq) { try { const ids = new Set(seq.filter(q => q.mv && HAS_DEMO.has(q.mv)).map(q => q.mv)); ids.forEach(id => ['webp', 'mp4'].forEach(e => fetch('moves/' + id + '.' + e).catch(() => {}))); } catch (e) {} }
+function prefetchDemos(seq) { try { const ids = new Set(seq.filter(q => q.mv && HAS_DEMO.has(q.mv)).map(q => q.mv)); ids.forEach(id => ['webp', 'mp4'].forEach(e => fetch(demoUrl(id, '.' + e)).catch(() => {}))); } catch (e) {} }
 
 const PK = { cat: 'strength', cur: null, onPick: null };
 let mdOpen = false;
