@@ -334,6 +334,27 @@ public class IntervalsNativePlugin extends Plugin {
         }));
     }
 
+    // ---------------------------------------------------------------- crash report
+
+    @PluginMethod
+    public void lastCrash(PluginCall call) {
+        JSObject r = new JSObject();
+        String text = "";
+        try {
+            File f = new File(getContext().getFilesDir(), MainActivity.CRASH_FILE);
+            if (f.exists()) text = new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+        } catch (Exception ignored) {}
+        r.put("text", text);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void clearCrash(PluginCall call) {
+        //noinspection ResultOfMethodCallIgnored
+        new File(getContext().getFilesDir(), MainActivity.CRASH_FILE).delete();
+        call.resolve();
+    }
+
     // ---------------------------------------------------------------- files
 
     /** Writes text into the Downloads folder and returns the file name it was saved under. */

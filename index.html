@@ -590,6 +590,11 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
         <details id="updNotes" hidden><summary>What is new</summary><pre id="updBody"></pre></details>
         <div class="acts"><button class="btn text" id="updLater" type="button">Later</button><button class="btn primary" id="updGo" type="button">Update now</button></div>
       </div>
+      <div class="install native-only" id="crashCard" hidden>
+        <img src="icon-192.png" alt="" width="44" height="44">
+        <div class="tx"><b>The app closed unexpectedly last time</b><span class="muted small" id="crashSub"></span></div>
+        <div class="acts"><button class="btn text" id="crashDismiss" type="button">Dismiss</button><button class="btn primary" id="crashCopy" type="button">Copy details</button></div>
+      </div>
       <section class="hero" aria-label="Selected workout">
         <div class="hero-top"><div style="min-width:0"><h2 id="heroName"></h2><div class="sm" id="heroSum"></div></div><button class="btn text" id="heroMore" type="button">Details</button></div>
         <div class="hg" id="heroGuided" hidden></div>
@@ -870,12 +875,16 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.7.3'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.7.4'; /* keep in step with VERSION in sw.js */
 /* Native Android shell (Capacitor). Every native path is gated on NATIVE, so the browser app is untouched. */
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const nplug = n => { try { return Capacitor.registerPlugin(n); } catch (e) { return null; } };
 const IN = NATIVE ? nplug('IntervalsNative') : null, SBAR = NATIVE ? nplug('StatusBar') : null, CAPAPP = NATIVE ? nplug('App') : null;
 const $ = id => document.getElementById(id);
+/* breadcrumbs for crash hunting: the last 20 steps of a start, kept in localStorage (native only) */
+let CRUMBS = [];
+try { if (NATIVE) CRUMBS = JSON.parse(localStorage.getItem('intervals:crumbs') || '[]').slice(-20); } catch (e) {}
+const crumb = msg => { if (!NATIVE) return; CRUMBS.push(new Date().toISOString().slice(11, 23) + ' ' + msg); if (CRUMBS.length > 20) CRUMBS.shift(); try { localStorage.setItem('intervals:crumbs', JSON.stringify(CRUMBS)); } catch (e) {} };
 const h = (tag, a = {}, kids = []) => {
   const e = document.createElement(tag);
   for (const k in a) { const v = a[k];
@@ -3023,6 +3032,7 @@ let R = null, timer = null, pumpT = null, wipeT = null, nStarting = false;
 function popEl(el) { if (reduced()) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 /* Start: distance workouts offer pocket mode first, so the screen stays on and GPS keeps tracking */
 function requestStart() {
+  crumb('requestStart');
   const w = cur(); if (!flatten(w.items).length) return;
   if (NATIVE) {   /* ask for location and notifications once, then go: GPS works with the screen off, so no Pocket mode by default */
     if (nStarting) return; nStarting = true; ensureAudio();
@@ -3036,6 +3046,7 @@ function requestStart() {
   startRun({});
 }
 function startRun(opts) {
+  crumb('startRun');
   opts = opts || {};
   const w = cur(), seq = flatten(w.items); if (!seq.length) return;
   seq.forEach(q => { if (!q.mv || q.kind !== 'time') return;   /* a training move plays as one or two segments: left then right, switching at the middle */
@@ -3057,7 +3068,7 @@ function startRun(opts) {
     R.gps = G.denied ? 'denied' : G.na ? 'fail' : 'wait'; startWatch();
     if (G.pos && t0 - G.goodAt < 10000 && !G.denied) { R.gps = 'ok'; R.fixAt = t0; }
   }
-  getWL(); syncAwake(); bedStart(); msInit(); msState('playing'); warmClips(seq); nativeSessionStart();
+  getWL(); syncAwake(); bedStart(); msInit(); msState('playing'); warmClips(seq); crumb('warmClips began'); nativeSessionStart();
   /* the 3, 2, 1 and the first tag: one clip in "Pause for cues", or ticks and a tag on the audio clock in "Mix over" */
   if (settings.sound && !pauseMode()) [3, 2, 1].forEach(i => schedule({ id: 'pre' + i, at: R.pre.end - i * 1000, kind: 'audio', pin: true, play: x => SND.tick(AC, CH.bus, SND.note('E5'), x, 0.16) }));
   stepCues(0, 1, R.pre.end, true, 'l').forEach(schedule);
@@ -3301,26 +3312,29 @@ const nErr = e => (e && e.message) || 'Something went wrong';
 
 /* ---- permissions, asked once at Start ---- */
 async function nativePerms(needLoc) {
+  crumb('nativePerms before');
   try {
     let p = await IN.checkPermissions();
     if ((needLoc && p.location !== 'granted') || p.notifications !== 'granted') p = await IN.requestPermissions();
     G.denied = needLoc && p.location !== 'granted';
   } catch (e) {}
+  crumb('nativePerms after');
 }
 
 /* ---- session lifecycle ---- */
 function nativeSessionStart() {
   if (!NATIVE || !R) return;
-  renderUpdate();
+  renderUpdate(); crumb('nativeSessionStart');
   const s0 = R.seq[0], r0 = R;
   IN.startSession({ title: 'Get ready', text: R.w.name, endsAt: R.pre ? R.pre.end : 0, color: HEX[AK[s0.act]], paused: false, gps: !!R.use,
     actions: [{ id: 'toggle', title: 'Pause' }, { id: 'skip', title: 'Skip' }] })
     .then(res => {
+      crumb('startSession resolved');
       if (R !== r0) { IN.stopSession({}).catch(() => {}); return; }   /* the run ended while the service was starting */
       nSess = !!(res && res.started);
       if (R.use && res && res.gps === false && !G.pos) R.gps = 'denied';
       nativeSched();
-    }).catch(() => { nSess = false; });
+    }).catch(e => { crumb('startSession rejected: ' + nErr(e)); nSess = false; });
 }
 function nativeSessionStop() {
   if (!NATIVE) return;
@@ -3446,6 +3460,24 @@ async function doUpdate(fromResume) {
     await IN.downloadAndInstall({ url: L.url, sha256: L.sha, sha256Url: L.shaUrl });
     upd.state = 'installing'; renderUpdate();
   } catch (e) { upd.state = 'error'; upd.msg = nErr(e); renderUpdate(); }
+}
+/* ---- last crash report (native only) ---- */
+let crashText = '';
+async function showCrash() {
+  try {
+    const r = await IN.lastCrash(); crashText = (r && r.text || '').trim(); if (!crashText) return;
+    $('crashSub').textContent = crashText.split('\n')[0]; $('crashCard').hidden = false;
+  } catch (e) {}
+}
+function copyText(t) {
+  const fb = () => { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; document.body.appendChild(a); a.focus(); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(fb); } catch (e) {}
+  fb(); return Promise.resolve();
+}
+if (NATIVE) {
+  showCrash();
+  $('crashCopy').addEventListener('click', () => { copyText(crashText + '\n\nApp ' + APP_VERSION + '\nBreadcrumbs:\n' + CRUMBS.join('\n')).then(() => { $('crashCopy').textContent = 'Copied'; setTimeout(() => { $('crashCopy').textContent = 'Copy details'; }, 2000); }); });
+  $('crashDismiss').addEventListener('click', () => { $('crashCard').hidden = true; crashText = ''; IN.clearCrash().catch(() => {}); });
 }
 if (NATIVE) {
   IN.addListener('updateProgress', e => { upd.pct = e.percent; if (upd.state === 'downloading') { $('updSub').textContent = 'Downloading ' + (e.percent >= 0 ? e.percent + '%' : ''); $('updFill').style.width = Math.max(0, e.percent) + '%'; } });
