@@ -661,6 +661,8 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
         </div></div>
       <div class="group"><h2 class="lbl">Screen off</h2>
         <div class="glist">
+          <div class="srow native-only"><div class="tx"><b>Keep screen on</b><span>During moves keeps it on while a demo shows</span></div>
+            <div class="seg" id="awakeSeg" role="group" aria-label="Keep screen on"><button type="button" data-v="off" aria-pressed="false">Off</button><button type="button" data-v="moves" aria-pressed="false">During moves</button><button type="button" data-v="always" aria-pressed="false">Whole workout</button></div></div>
           <div class="srow pwa-only"><div class="tx"><b>Screen-off mode</b><span>Keep the timer alive when the phone locks</span></div><label class="sw"><input type="checkbox" role="switch" id="tScreenOff" aria-label="Screen-off mode"><span></span></label></div>
           <div class="srow pwa-only"><div class="tx"><b>Lock-screen card</b><span>A live card with Pause and Skip. Reaches a paired watch too.</span></div><label class="sw"><input type="checkbox" role="switch" id="tLockCard" aria-label="Lock-screen card"><span></span></label></div>
           <div class="srow native-only"><div class="tx"><b>Keep-alive tone</b><span>Only if cues stop with the screen off. A near silent tone keeps the page awake.</span></div><label class="sw"><input type="checkbox" role="switch" id="tBed" aria-label="Keep-alive tone"><span></span></label></div>
@@ -868,7 +870,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.7.1'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.7.2'; /* keep in step with VERSION in sw.js */
 /* Native Android shell (Capacitor). Every native path is gated on NATIVE, so the browser app is untouched. */
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const nplug = n => { try { return Capacitor.registerPlugin(n); } catch (e) { return null; } };
@@ -1168,13 +1170,14 @@ const PRESETS = [
   { id: 'p12', name: 'Pre-run activation', preset: true, items: [circ(2, ['glute_bridge_march', 'clamshell', 'bird_dog', 'sl_calf_raise'], 30, 15), ms('squat_bw', 30, 0)] }
 ];
 let user = [], hist = [], selId = 'p1';
-const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, volume: 0.9, vib: true, cd: true, theme: 'system', screenOff: true, lockCard: true, drills: false, distPocket: true, audioMode: 'pause', lockCtl: false, route: true, bed: false, moveRest: 20, energyOn: false, wtKg: 0, wtUnit: 'kg', age: 0, sex: '', htCm: 0 };
+const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, volume: 0.9, vib: true, cd: true, theme: 'system', screenOff: true, lockCard: true, drills: false, distPocket: true, audioMode: 'pause', lockCtl: false, route: true, bed: false, awake: 'moves', moveRest: 20, energyOn: false, wtKg: 0, wtUnit: 'kg', age: 0, sex: '', htCm: 0 };
 (() => {
   const u = S.get('workouts'); if (Array.isArray(u)) user = u;
   const hh = S.get('history'); if (Array.isArray(hh)) hist = hh;
   const s = S.get('settings'); if (s && typeof s === 'object') { for (const k in settings) if (k in s) settings[k] = s[k];
     if (typeof s.voice === 'boolean') settings.voice = s.voice ? 'short' : 'off';
     if (s.beep === false && !('sound' in s)) settings.sound = false;
+    if (!['off', 'moves', 'always'].includes(settings.awake)) settings.awake = 'moves';
     if (!['off', 'short', 'full'].includes(settings.voice)) settings.voice = 'short';
     if (!['pause', 'duck', 'mix'].includes(settings.audioMode) || (settings.audioMode === 'duck' && !NATIVE)) settings.audioMode = 'pause';
     settings.bed = !!settings.bed; settings.moveRest = Math.min(300, Math.max(0, Math.round(+settings.moveRest || 0)));
@@ -2232,6 +2235,7 @@ function renderSettings() {
     ['tLockCard', 'tLockCard2'].forEach(id => $(id).addEventListener('change', () => setLockCard($(id).checked)));
     $('rowSetup').addEventListener('click', () => { if (NATIVE) { openSheet('sSetupN'); renderSetupN(); return; } syncLockCard(); openSheet('sSetup'); });
     $('suTest').addEventListener('click', testCard);
+    $('awakeSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings.awake = b.dataset.v; saveSettings(); renderSettings(); syncAwake(); }));
     $('voiceSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings.voice = b.dataset.v; saveSettings(); renderSettings(); if (R) return; ensureAudio(); if (settings.voice !== 'off') speak(settings.voice === 'full' ? 'Run. One minute. Up next, walk.' : 'Run. One minute.'); }));
     $('audSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings.audioMode = b.dataset.v; saveSettings(); renderSettings(); idleWarm(); }));
     const vol = $('vol');
@@ -2254,6 +2258,7 @@ function renderSettings() {
   $('enSex').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === settings.sex)));
   syncLockCard();
   $('vol').value = settings.volume;
+  $('awakeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === settings.awake)));
   $('voiceSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === settings.voice)));
   $('themeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === settings.theme)));
   $('audSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === settings.audioMode)));
@@ -2930,6 +2935,16 @@ async function testCard() {
 
 let wl = null;
 function getWL() { if (NATIVE && !pocketOn) return; try { if (R && !wl && navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(l => { wl = l; l.addEventListener('release', () => { wl = null; }); }).catch(() => {}); } catch (e) {} }
+/* Native keep-screen-on: the window flag follows the Keep screen on setting, pocket mode and the current step. Web keeps its always-on wake lock. */
+const isMv = s => !!(s && s.mv);
+function wantAwake(r, st, pk) {
+  if (!r) return false; if (pk || st.awake === 'always') return true; if (st.awake !== 'moves') return false;
+  const i = r.pre ? 0 : r.idx, s = r.seq[i]; if (!s) return false;
+  return isMv(s) || (s.act === 'Rest' && (isMv(r.seq[i - 1]) || isMv(r.seq[i + 1])));
+}
+let awakeOn = false;
+function awakeSet(on) { if (!NATIVE || on === awakeOn) return; awakeOn = on; try { IN.keepAwake({ on }).catch(() => {}); } catch (e) {} }
+function syncAwake() { if (NATIVE) awakeSet(wantAwake(R, settings, pocketOn)); }
 function relWL() { try { if (wl) wl.release(); } catch (e) {} wl = null; }
 
 /* ---------- GPS: warmed up before Start so a fix is likely by GO ----------
@@ -2984,8 +2999,8 @@ function addPt(r, lat, lon, ts, alt, acc, brk, gapD) {
 /* ---------- pocket mode: pure black, keeps the screen on so GPS and cues keep working ---------- */
 let pocketOn = false, pkDimT = null;
 function undimPocket() { $('pocket').classList.remove('dim'); clearTimeout(pkDimT); pkDimT = setTimeout(() => $('pocket').classList.add('dim'), 10000); }
-function enterPocket() { pocketOn = true; $('pocket').hidden = false; undimPocket(); getWL(); updatePocket(); }
-function exitPocket() { pocketOn = false; $('pocket').hidden = true; clearTimeout(pkDimT); }
+function enterPocket() { pocketOn = true; $('pocket').hidden = false; undimPocket(); getWL(); syncAwake(); updatePocket(); }
+function exitPocket() { pocketOn = false; $('pocket').hidden = true; clearTimeout(pkDimT); syncAwake(); }
 function updatePocket(act, time) {
   if (!pocketOn) return;
   if (act != null) { $('pkAct').textContent = act; $('pkTime').textContent = time; }
@@ -3041,7 +3056,7 @@ function startRun(opts) {
     R.gps = G.denied ? 'denied' : G.na ? 'fail' : 'wait'; startWatch();
     if (G.pos && t0 - G.goodAt < 10000 && !G.denied) { R.gps = 'ok'; R.fixAt = t0; }
   }
-  getWL(); bedStart(); msInit(); msState('playing'); warmClips(seq); nativeSessionStart();
+  getWL(); syncAwake(); bedStart(); msInit(); msState('playing'); warmClips(seq); nativeSessionStart();
   /* the 3, 2, 1 and the first tag: one clip in "Pause for cues", or ticks and a tag on the audio clock in "Mix over" */
   if (settings.sound && !pauseMode()) [3, 2, 1].forEach(i => schedule({ id: 'pre' + i, at: R.pre.end - i * 1000, kind: 'audio', pin: true, play: x => SND.tick(AC, CH.bus, SND.note('E5'), x, 0.16) }));
   stepCues(0, 1, R.pre.end, true, 'l').forEach(schedule);
@@ -3070,7 +3085,7 @@ function enterStep(mode, delay) {
     if (mode === 'manual' || !SCH.has(R.idx + '.' + R.vis[R.idx] + ':tag')) stepCues(R.idx, R.vis[R.idx], Date.now() + (delay || 0)).forEach(schedule);
     if (!document.hidden && !(NATIVE && mode === 'auto')) vib(HAP[key]);   /* natively the service vibrates on time */
   }
-  nativeSched();
+  nativeSched(); syncAwake();
   renderRun();
 }
 function advance(mode) { closeStep(R); R.done++; R.idx++; if (R.idx >= R.seq.length) { finish(false); return false; } enterStep(mode || 'auto'); return true; }
@@ -3188,7 +3203,7 @@ function togglePause() {
   if (!R || R.pre) return; R.last = Date.now(); R.paused = !R.paused;
   if (R.paused) { try { speechSynthesis.cancel(); } catch (e) {} cancelPending(); pauseCues(); bedPause(); R.ref = null; R.win = []; R.sm = null; R.segNew = 'p'; cueNow('pause', w => SND.pauseS(AC, CH.bus, w)); msState('paused'); }
   else { bedStart(); kick(); cueNow('resume', w => SND.resumeS(AC, CH.bus, w)); msState('playing'); pump(); }
-  nativeSched(); renderRun(); cardSync(true); if (!pocketOn) (R.paused ? $('cResume') : $('cPause')).focus();
+  nativeSched(); syncAwake(); renderRun(); cardSync(true); if (!pocketOn) (R.paused ? $('cResume') : $('cPause')).focus();
 }
 $('cPause').addEventListener('click', togglePause);
 $('cResume').addEventListener('click', togglePause);
@@ -3216,7 +3231,7 @@ function holdEnd(btn) {
 holdEnd($('cEnd')); holdEnd($('cEnd2'));
 function stopRun() {
   if (timer) { clearInterval(timer); timer = null; } if (pumpT) { clearInterval(pumpT); pumpT = null; }
-  stopWatch(); relWL(); try { speechSynthesis.cancel(); } catch (e) {}
+  stopWatch(); relWL(); awakeSet(false); try { speechSynthesis.cancel(); } catch (e) {}
   bedStop(); msClear(); closeNotifs(); exitPocket(); nativeSessionStop();
 }
 let FIN = null;
@@ -3254,8 +3269,8 @@ function finish(ended) {
   if (tab === 'history') renderHistory();
 }
 $('fDone').addEventListener('click', () => { if (FIN) { FIN.kill(); FIN = null; } popLayersTo(0); renderWorkouts(); renderUpdate(); });
-document.addEventListener('visibilitychange', () => { if (R && document.hidden) R.hid = true; kick(); if (R) { if (!document.hidden) getWL(); tick(); pump(); cardSync(true); } });
-window.__iv = { energy, MET_BY_KIND, moveKind, openEnergy, enOpts, renderHistory, fit, MV, LIB, PRESETS, flatten, totals, adviceMap, voiceText: k => voiceText(k), jump: sec => { if (R && !R.pre) { R.stepMs += sec * 1000; R.el += sec * 1000; tick(); pump(); } }, cardAction, cardImage, cardInfo: () => R && !R.pre ? cardInfo() : null, testCard, SND, get R() { return R; }, get AC() { return AC; }, SCH, CLIPS, LIVE, DB, G, pump, settings, get BED() { return BED; },
+document.addEventListener('visibilitychange', () => { if (R && document.hidden) R.hid = true; kick(); if (R) { if (!document.hidden) getWL(); syncAwake(); tick(); pump(); cardSync(true); } });
+window.__iv = { wantAwake, syncAwake, energy, MET_BY_KIND, moveKind, openEnergy, enOpts, renderHistory, fit, MV, LIB, PRESETS, flatten, totals, adviceMap, voiceText: k => voiceText(k), jump: sec => { if (R && !R.pre) { R.stepMs += sec * 1000; R.el += sec * 1000; tick(); pump(); } }, cardAction, cardImage, cardInfo: () => R && !R.pre ? cardInfo() : null, testCard, SND, get R() { return R; }, get AC() { return AC; }, SCH, CLIPS, LIVE, DB, G, pump, settings, get BED() { return BED; },
   feed: (lat, lon, acc, ts, alt) => onFix({ coords: { latitude: lat, longitude: lon, accuracy: acc, altitude: alt == null ? null : alt }, timestamp: ts || Date.now() }),
   dbg: () => ({ ac: AC && AC.state, sched: [...SCH.values()].map(e => ({ id: e.id, at: e.at, done: e.done, kind: e.kind })), bed: { web: bedWebOn(), audio: bedAudioOn() }, live: [...LIVE].map(a => ({ dur: a.duration, paused: a.paused, src: a.src })), clips: [...CLIPS.values()].map(c => ({ key: c.key, dur: c.dur })), pocket: pocketOn }),
   render: async (name, secs, vol) => { const sr = 44100, oc = new OfflineAudioContext(2, sr * (secs || 4), sr), ch = SND.chain(oc, vol == null ? settings.volume : vol); SND.demo(name, oc, ch.bus, 0.05); const b = await oc.startRendering(); return [Array.from(b.getChannelData(0)), Array.from(b.getChannelData(1))]; } };

@@ -16,6 +16,7 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.view.WindowManager;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSArray;
@@ -95,6 +96,17 @@ public class IntervalsNativePlugin extends Plugin {
         r.put("location", locationGranted() ? "granted" : "prompt");
         r.put("notifications", notificationsGranted() ? "granted" : "prompt");
         return r;
+    }
+
+    /** Keeps the screen on (or lets it time out) by flagging the activity window. */
+    @PluginMethod
+    public void keepAwake(PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            if (on) getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            call.resolve();
+        });
     }
 
     @PluginMethod
