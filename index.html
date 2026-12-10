@@ -2109,11 +2109,11 @@ function renderHistory() {
   groups.forEach((list, k) => {
     const dur = list.reduce((a, e) => a + e.dur, 0), dist = list.reduce((a, e) => a + gDist(e), 0), gain = list.reduce((a, e) => a + (e.gain || 0), 0);
     const g = h('div', { class: 'group' }, [h('div', { class: 'week' }, [h('b', { class: 'lbl', text: 'Week of ' + new Date(k).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }) }),
-      h('span', { class: 'lbl', text: list.length + (list.length === 1 ? ' session' : ' sessions') + ' · ' + fmtHM(dur) + ' · ' + fmtDist(dist) + (gain > 0 ? ' · +' + Math.round(gain) + ' m' : '') })])]);
+      h('span', { class: 'lbl', text: list.length + (list.length === 1 ? ' session' : ' sessions') + ' · ' + fmtHM(dur) + (dist > 0 ? ' · ' + fmtDist(dist) : '') + (gain > 0 ? ' · +' + Math.round(gain) + ' m' : '') })])]);
     const hl = h('div', { class: 'hlist' }); g.append(hl);
     list.forEach(e => {
       const d = new Date(e.ts), th = h('span', { class: 'th' });
-      if (e.th && e.th.length > 1) th.append(thumbSvg(e.th)); else th.innerHTML = '<svg class="dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3"/></svg>';
+      if (e.th && e.th.length > 1) th.append(thumbSvg(e.th)); else if (e.travel === false) th.innerHTML = '<svg class="dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 8v8M4 10v4M17 8v8M20 10v4M7 12h10"/></svg>'; else th.innerHTML = '<svg class="dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3"/></svg>';
       hl.append(h('button', { class: 'hbtn', type: 'button', 'data-id': e.id, 'aria-label': e.name + ', open session', onclick: () => openSession(e.id) }, [
         th, h('b', { text: e.name }), h('span', { class: 'r', text: e.measured ? fmtDist(e.dist) : (settings.energyOn && e.kcal > 0 ? '~' + e.kcal + ' kcal' : '\u2013') }),
         h('span', { class: 'd', text: d.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hour12: false }) }),
