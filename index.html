@@ -2041,12 +2041,13 @@ function setStat(el, v, unit, label) {
 /* map + profile, the four numerals, splits: one view for the finish screen and the History sheet */
 function mountSession(host, e, rec, o) {
   o = o || {}; const m = { dead: false, kills: [] }, els = []; let profHost = null;
-  if (rec && rec.pts.length > 1) {
+  const noTrav = e.travel === false;   /* a workout with no run, jog or walk: only time and energy apply */
+  if (!noTrav && rec && rec.pts.length > 1) {
     const mb = buildMapBox(rec); m.kills.push(mb.kill); profHost = h('div');
     els.push(h('div', { class: 'mapcard' }, [mb.el, profHost]));
   }
   const gainEl = stat('\u2013', '', 'Elevation gain'), dd = km2(e.dist), pt = paceTxt(e.mov || e.dur, e.dist);
-  const grid = h('div', { class: 'sgrid' }, [stat(e.measured ? dd[0] : '\u2013', e.measured ? dd[1] : '', 'Distance (GPS)'), timeStat(e.dur, 'Time'), gainEl, stat(pt, pt === '\u2013' ? '' : '/km', 'Avg pace')]);
+  const grid = h('div', { class: 'sgrid' }, noTrav ? [timeStat(e.dur, 'Time')] : [stat(e.measured ? dd[0] : '\u2013', e.measured ? dd[1] : '', 'Distance (GPS)'), timeStat(e.dur, 'Time'), gainEl, stat(pt, pt === '\u2013' ? '' : '/km', 'Avg pace')]);
   els.push(grid);
   if (settings.energyOn && e.kcal > 0) grid.append(energyStat(enRes(e), 'Active energy', { kg: e.en && e.en.kg, gps: !!(e.en && e.en.gps), corr: !!(e.en && e.en.corr) }));
   if (o.prompt && settings.energyOn && !(settings.wtKg > 0)) els.push(h('button', { class: 'enprompt', type: 'button', id: 'enPrompt', onclick: energyToSettings }, [h('span', { text: 'Add your weight to see active energy' }), (() => { const c = h('span'); c.innerHTML = SVG('<path d="M9 6l6 6-6 6"/>'); return c; })()]));
@@ -2117,7 +2118,7 @@ function renderHistory() {
         th, h('b', { text: e.name }), h('span', { class: 'r', text: e.measured ? fmtDist(e.dist) : (settings.energyOn && e.kcal > 0 ? '~' + e.kcal + ' kcal' : '\u2013') }),
         h('span', { class: 'd', text: d.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hour12: false }) }),
         h('span', { class: 'r2', text: fmtHM(e.dur) + (typeof e.gain === 'number' && e.gain > 0 ? ' · +' + e.gain + ' m' : '') }),
-        h('div', { class: 'tags' }, [h('span', { class: 'tag ' + (e.completed ? '' : 'warn'), text: e.completed ? 'Completed' : 'Ended early' })].concat(e.measured ? [] : [h('span', { class: 'tag', text: 'No GPS' })]))]));
+        h('div', { class: 'tags' }, [h('span', { class: 'tag ' + (e.completed ? '' : 'warn'), text: e.completed ? 'Completed' : 'Ended early' })].concat(e.measured || e.travel === false ? [] : [h('span', { class: 'tag', text: 'No GPS' })]))]));
     });
     box.append(g);
   });
@@ -3025,7 +3026,7 @@ function requestStart() {
   const w = cur(); if (!flatten(w.items).length) return;
   if (NATIVE) {   /* ask for location and notifications once, then go: GPS works with the screen off, so no Pocket mode by default */
     if (nStarting) return; nStarting = true; ensureAudio();
-    nativePerms(hasDistSteps(w) || settings.route).finally(() => { nStarting = false; ensureAudio(); bedStart(); if (hasDistSteps(w)) warmGps(); startRun({}); });
+    nativePerms(totals(w.items).travel && (hasDistSteps(w) || settings.route)).finally(() => { nStarting = false; ensureAudio(); bedStart(); if (hasDistSteps(w)) warmGps(); startRun({}); });
     return;
   }
   ensureAudio(); bedStart();
@@ -3048,8 +3049,8 @@ function startRun(opts) {
   S.set('last', w.id); ensureAudio(); SCH.clear();
   let plan = 0; seq.forEach(s => { plan += planSec(s); });
   const t0 = Date.now();
-  const hasDist = seq.some(s => s.kind === 'dist'), use = hasDist || settings.route;
-  R = { w, seq, idx: 0, stepMs: 0, el: 0, paused: false, hold: false, last: t0, gpsTot: 0, stepGps: 0, gps: 'off', gpsT0: t0, fixAt: 0, done: 0, carry: 0, plan, hasDist, use, rec: settings.route, ri: -1, rk: null, mj: -1, frac: 0, cardIdx: -1, cardAt: 0, cardTitle: '', cardMj: -2, vis: [], d100: 0, d50: false, t0,
+  const hasDist = seq.some(s => s.kind === 'dist'), trav = totals(w.items).travel, use = trav && (hasDist || settings.route);   /* no run, jog or walk steps: no GPS, no route */
+  R = { w, seq, idx: 0, stepMs: 0, el: 0, paused: false, hold: false, last: t0, gpsTot: 0, stepGps: 0, gps: 'off', gpsT0: t0, fixAt: 0, done: 0, carry: 0, plan, hasDist, trav, use, rec: trav && settings.route, ri: -1, rk: null, mj: -1, frac: 0, cardIdx: -1, cardAt: 0, cardTitle: '', cardMj: -2, vis: [], d100: 0, d50: false, t0,
     pre: { end: t0 + 3000, n: 4, go: 0 }, cum: [], trk: [], brk: [], win: [], sm: null, ref: null, segNew: null, hid: false, gaps: 0, log: [], cur: null };
   let c = 0; seq.forEach(s => { R.cum.push(c); c += planSec(s); }); R.cumTot = c || 1;
   if (use) {
@@ -3242,7 +3243,7 @@ function finish(ended) {
   if (!ended) { if (!SCH.has('fin')) cueNow('tag:n:finish:0', w => SND.tag('finish', AC, CH.bus, w)); vib(HAP.finish); if (settings.voice !== 'off') setTimeout(() => speak('Workout complete.'), 900); }
   const dur = Math.round(r.el / 1000), keep = dur >= 5, id = Date.now().toString(36), dist = Math.round(r.gpsTot);
   const rec = keep ? buildTrack(r, id, dur) : null;
-  const e = { id, v: 2, ts: Date.now(), t0: r.t0, name: r.w.name, dur, dist, measured: dist > 0, completed: !ended, mov: rec ? rec.mov : dur, gain: null, gaps: r.gaps, trackId: rec ? id : null, th: rec ? thumbOf(rec) : null };
+  const e = { id, v: 2, ts: Date.now(), t0: r.t0, name: r.w.name, dur, dist, measured: dist > 0, completed: !ended, mov: rec ? rec.mov : dur, gain: null, gaps: r.gaps, trackId: rec ? id : null, th: rec ? thumbOf(rec) : null, travel: !!r.trav };
   if (keep && enReady()) {
     const er = energy({ steps: r.log.map(x => ({ act: x.a, kind: 'time', val: x.ms / 1000, mv: x.mv, g: x.g, ov: x.ov })), gpsDist: dist, gpsMov: e.mov }, enOpts());
     if (er.kcal > 0) { e.kcal = er.kcal; e.lo = er.lo; e.hi = er.hi; e.en = { run: er.run, moves: er.moves, kg: settings.wtKg, gps: dist > 0 && e.mov > 0, corr: !!rmrMl(enOpts(), settings.wtKg) }; }
@@ -3260,9 +3261,9 @@ function finish(ended) {
   cardDone(ended, dist, dur, null, false);
   if (rec) elevate(rec).then(x => { const E = x && x.elev; if (E && E.src !== 'none' && E.gain > 0) cardDone(ended, dist, dur, E.gain, true); }).catch(() => {});
   const notes = [];
-  if (!r.use) notes.push('Route recording is off, so there is no GPS distance.');
+  if (!r.trav) {} else if (!r.use) notes.push('Route recording is off, so there is no GPS distance.');
   else if (!dist) notes.push(G.denied ? 'Location is blocked, so there is no GPS distance or route.' : 'No GPS fix, so there is no distance or route.');
-  if (r.gaps) notes.push('GPS paused while the screen was off.');
+  if (r.gaps && r.trav) notes.push('GPS paused while the screen was off.');
   if (!keep) notes.push('Too short to save.');
   $('fNote').textContent = notes.join(' '); $('fSaved').hidden = !keep;
   $('runPre').hidden = true; $('runLive').hidden = true; $('runFin').hidden = false;
