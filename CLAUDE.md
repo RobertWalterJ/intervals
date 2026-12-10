@@ -2,6 +2,14 @@
 
 Run and walk interval timer: presets, a workout builder, GPS-only distance, voice cues, route maps with elevation gain and a session history.
 
+## Product direction
+
+A simple coach on the phone: tell the user when to go, stop and change activity, and help them get better at it over time.
+
+- The watch handles sensors. No heart rate pairing or other device integrations; Robert decided against them in December 2026 as clutter that duplicates his Garmin.
+- Prefer fewer, better features. New features are opt-in and secondary to the workout itself (active energy is off by default and never the headline number).
+- Where to invest instead: coaching quality (move demos, voice cues, a clean finish moment).
+
 ## PWA identity rules (shared origin)
 
 This app shares `https://robertwalterj.github.io/` with all of Robert's other apps, so browser storage and Chrome install records are shared. Full rules: `PWA-IDENTITY-RULES.md` in `GPA Work - Claude Cowork\PWA Repos\`.
