@@ -25,7 +25,7 @@ def one(move):
     pk.save(f'{HERE}/b1_{move}_peak.png'); outs[0].save(f'{HERE}/b1_{move}_start.png'); outs[len(outs)//2].save(f'{HERE}/b1_{move}_mid.png')
     json.dump(r,open(f'{HERE}/b1_{move}.json','w')); print(move,r,flush=True)
 def contact():
-    C=360; P=14; f2=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',14); Fb=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',16)
+    C=360; P=14; f2=ImageFont.truetype(os.environ.get('FONT_DIR','/usr/share/fonts/truetype/dejavu')+'/DejaVuSans.ttf',14); Fb=ImageFont.truetype(os.environ.get('FONT_DIR','/usr/share/fonts/truetype/dejavu')+'/DejaVuSans-Bold.ttf',16)
     ZO=json.load(open(f'{HERE}/zoom_b1.json')) if os.path.exists(f'{HERE}/zoom_b1.json') else []
     mv=[m for m in ORDER if os.path.exists(f'{HERE}/b1_{m}_peak.png')]
     W=P+5*(C+P); blk=2*C+P+24; H=P+26+2*(blk+P)+(26+320+22+P if ZO else 0)

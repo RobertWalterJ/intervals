@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image,ImageFilter,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__)); APP=os.path.dirname(HERE)+'/app'; RAW=os.environ.get('RAWA','raw6a')
 CATC={'strength':'#FF2D8A','knee':'#A6F20D','yoga':'#C9A8FF','mobility':'#25C7FF','stretch':'#7A3CFF'}
-LIB={x['id']:x['category'] for x in json.load(open(HERE+'/../../../../research/training/library.json'))}
+LIB={x['id']:x['category'] for x in json.load(open(os.environ.get('INTERVALS_LIBRARY',HERE+'/../../../../research/training/library.json'),encoding='utf-8'))}
 HOLD={'split_squat':(0.45,0.7),'tibialis_raise':(0.45,0.8),'downward_dog':(0.6,1.0),'side_plank':(0.6,1.0),'pigeon':(0.7,1.0)}
 LOOP={'split_squat':3.2,'tibialis_raise':3.0,'downward_dog':3.8,'side_plank':3.6,'pigeon':4.0}
 N=640; FILL_RENDER=0.85; FILL=0.86; AO_K=0.55
@@ -102,7 +102,7 @@ def main(moves):
         rep[move]=r; sheet[move]=(pk,outs[0]); print(move,r,flush=True)
     json.dump(rep,open(f'{HERE}/app_report.json','w'),indent=1); contact(moves,sheet)
 def contact(moves,sheet):
-    C=400; P=16; f2=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',14); Fb=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',16)
+    C=400; P=16; f2=ImageFont.truetype(os.environ.get('FONT_DIR','/usr/share/fonts/truetype/dejavu')+'/DejaVuSans.ttf',14); Fb=ImageFont.truetype(os.environ.get('FONT_DIR','/usr/share/fonts/truetype/dejavu')+'/DejaVuSans-Bold.ttf',16)
     ZO=json.load(open(f'{HERE}/zoom.json')) if os.path.exists(f'{HERE}/zoom.json') else []
     W=P+5*(C+P); H=P+26+2*(C+P)+22+(26+320+22+P if ZO else 0)
     im=Image.new('RGB',(W,H),'#15151A'); d=ImageDraw.Draw(im); y=P

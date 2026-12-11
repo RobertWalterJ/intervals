@@ -1,0 +1,17 @@
+# Render outputs and machine-local files stay out of git
+venv/
+app/
+app_fade/
+work/raw*/
+work/app_*/
+work/_obsolete/
+work/before_fix/
+work/fonts/
+work/library.json
+work/cycles_device.txt
+work/*.done
+work/log_*.txt
+work/log_*.err
+work/*.png
+work/*.jpg
+work/__pycache__/

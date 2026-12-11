@@ -63,7 +63,7 @@ def one(move):
              op_min=round(min(ops),2),op_max=round(max(ops),2),old_kb=round(os.path.getsize(old)/1024,1),new_kb=round(os.path.getsize(f'{FADE}/{move}.mp4')/1024,1))
     json.dump(r,open(f'{HERE}/fade_{move}.json','w')); print('FADE',move,{k:r[k] for k in ('cls','start','deep','op_min','op_max','old_kb','new_kb','corner_max_diff','loop_border_max_diff')},flush=True)
 def strip(moves=('cat_cow','half_split','squat_bw','plank')):
-    C=300; Pd=12; f2=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',14); Fb=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',15)
+    C=300; Pd=12; f2=ImageFont.truetype(os.environ.get('FONT_DIR','/usr/share/fonts/truetype/dejavu')+'/DejaVuSans.ttf',14); Fb=ImageFont.truetype(os.environ.get('FONT_DIR','/usr/share/fonts/truetype/dejavu')+'/DejaVuSans-Bold.ttf',15)
     im=Image.new('RGB',(Pd+6*(C+Pd),Pd+len(moves)*(C+52)),'#15151A'); d=ImageDraw.Draw(im)
     for r_,m in enumerate(moves):
         R=json.load(open(f'{HERE}/fade_{m}.json')); n=len(R['opacity']); idx=[round(k*(n-1)/5) for k in range(6)]; y=Pd+r_*(C+52)

@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__)); APP=os.path.dirname(HERE)+'/app'
 NOTE=json.load(open(f'{HERE}/fix_notes.json'))
 MV=[m for m in NOTE if os.path.exists(f'{HERE}/fix_{m}_peak.png')]
-C=236; P=10; LH=40; f2=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',13); Fb=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',15)
+C=236; P=10; LH=40; f2=ImageFont.truetype(os.environ.get('FONT_DIR','/usr/share/fonts/truetype/dejavu')+'/DejaVuSans.ttf',13); Fb=ImageFont.truetype(os.environ.get('FONT_DIR','/usr/share/fonts/truetype/dejavu')+'/DejaVuSans-Bold.ttf',15)
 rows=(len(MV)+1)//2; bw=4*C+3*4+P; W=P+2*(bw+P); H=P+30+rows*(C+LH+P)
 im=Image.new('RGB',(W,H),'#15151A'); d=ImageDraw.Draw(im)
 d.text((P,P),'Joint limit fixes, 640 px app copies. Each move: before start, before peak | after start, after peak',font=Fb,fill='#EEE')

@@ -20,3 +20,16 @@ Start with `work/HANDOFF.md`: commands, visual standards, joint limits, current 
 
 `work/*.blend` are the two figures (Ana and Kai) built with the MPFB2 add-on, with their rigs and muscle masks.
 Bare variants have no hair or clothing.
+
+## Windows (NVIDIA laptop)
+
+From PowerShell, in the clone:
+
+    powershell -ExecutionPolicy Bypass -File work\setup_windows.ps1   # venv, bpy, GPU check, fonts, move library, old clip
+    powershell -ExecutionPolicy Bypass -File work\gpu_test.ps1        # one dead_bug frame, GPU against CPU
+    powershell -ExecutionPolicy Bypass -File work\run_d_bug.ps1       # dead_bug spring pilot: render, treat, fade, side-by-side
+
+Needs Python 3.11 (`winget install Python.Python.3.11`) and ffmpeg (`winget install Gyan.FFmpeg`).
+`work\win_env.ps1` holds the Windows paths: `FONT_DIR` and `INTERVALS_LIBRARY` replace the Linux font folder and the
+`research/training/library.json` file that only existed in the cloud. `CYCLES_DEVICE` comes from `work\cycles_device.txt`.
+Render settings are the same as in the bash scripts. `run_d_bug.ps1` can be run again after any stop and resumes.
