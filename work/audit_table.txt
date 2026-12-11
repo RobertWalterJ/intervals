@@ -1,0 +1,23 @@
+move            joint         finding              value  limit                  by  frames (t)           
+cat_cow         elbow_flex.L  lock, pose needs it  3.5    under 5 from straight      0.0,0.25,0.5,0.75,1.0
+cat_cow         elbow_flex.R  lock, pose needs it  3.5    under 5 from straight      0.0,0.25,0.5,0.75,1.0
+downward_dog    elbow_flex.L  lock, pose needs it  3.2    under 5 from straight      0.0,0.25,0.5,0.75    
+downward_dog    knee_flex.L   lock, pose needs it  4.3    under 5 from straight      1.0                  
+downward_dog    elbow_flex.R  lock, pose needs it  3.2    under 5 from straight      0.0,0.25,0.5,0.75    
+downward_dog    knee_flex.R   lock, pose needs it  4.3    under 5 from straight      1.0                  
+incline_pushup  knee_flex.L   lock, pose needs it  0.0    under 5 from straight      0.0,0.25,0.5,0.75,1.0
+incline_pushup  knee_flex.R   lock, pose needs it  0.0    under 5 from straight      0.0,0.25,0.5,0.75,1.0
+reverse_lunge   knee_flex.L   lock, pose needs it  4.9    under 5 from straight      0.0                  
+reverse_lunge   knee_flex.R   lock, pose needs it  3.6    under 5 from straight      0.5                  
+side_plank      knee_flex.L   lock, pose needs it  4.1    under 5 from straight      0.0,0.25,0.5,0.75,1.0
+side_plank      knee_flex.R   lock, pose needs it  4.1    under 5 from straight      0.0,0.25,0.5,0.75,1.0
+sl_calf_raise   knee_flex.L   lock, pose needs it  4.9    under 5 from straight      0.0,0.25,0.5,0.75,1.0
+supine_twist    elbow_flex.L  lock, pose needs it  3.1    under 5 from straight      0.0,0.25,0.5,0.75,1.0
+tibialis_raise  knee_flex.L   lock, pose needs it  3.6    under 5 from straight      0.0,0.25,0.5,0.75,1.0
+tibialis_raise  knee_flex.R   lock, pose needs it  3.6    under 5 from straight      0.0,0.25,0.5,0.75,1.0
+warrior_1       knee_flex.R   lock, pose needs it  3.6    under 5 from straight      0.0,0.25,0.5,0.75,1.0
+warrior_2       elbow_flex.L  lock, pose needs it  3.8    under 5 from straight      0.0,0.25,0.5,0.75,1.0
+warrior_2       elbow_flex.R  lock, pose needs it  3.8    under 5 from straight      0.0,0.25,0.5,0.75,1.0
+warrior_2       knee_flex.R   lock, pose needs it  4.9    under 5 from straight      0.0,0.25,0.5,0.75,1.0
+clean: ankle_rocker, bird_dog, bridge_pose, chair_pose, dead_bug, half_split, happy_baby, low_lunge, pigeon, plank, savasana, seated_breath, sl_glute_bridge, split_squat, squat_bw
+moves audited: 25

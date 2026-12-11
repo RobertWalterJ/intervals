@@ -1,0 +1,127 @@
+{
+ "split_squat": {
+  "mp4_kb": 34,
+  "corner_max_diff": 2,
+  "corner_decoded": [
+   255,
+   43,
+   136
+  ],
+  "frames_checked": 7,
+  "probe": "h264,640,640,yuvj420p,3.233333,97",
+  "err": "",
+  "cat": "strength",
+  "colour": "#FF2D8A",
+  "frames": 13,
+  "loop_s": 3.2,
+  "webp_kb": 10,
+  "thumb_kb": 1.8,
+  "still_border_max_diff": 0,
+  "tone": [
+   0.524,
+   0.795
+  ],
+  "glow_norm": 0.999,
+  "top_L": 0.392
+ },
+ "tibialis_raise": {
+  "mp4_kb": 18,
+  "corner_max_diff": 2,
+  "corner_decoded": [
+   164,
+   241,
+   12
+  ],
+  "frames_checked": 7,
+  "probe": "h264,640,640,yuvj420p,3.033333,91",
+  "err": "",
+  "cat": "knee",
+  "colour": "#A6F20D",
+  "frames": 13,
+  "loop_s": 3.0,
+  "webp_kb": 8,
+  "thumb_kb": 1.5,
+  "still_border_max_diff": 0,
+  "tone": [
+   0.535,
+   0.812
+  ],
+  "glow_norm": 0.994,
+  "top_L": 0.678
+ },
+ "downward_dog": {
+  "mp4_kb": 42,
+  "corner_max_diff": 2,
+  "corner_decoded": [
+   201,
+   166,
+   255
+  ],
+  "frames_checked": 8,
+  "probe": "h264,640,640,yuvj420p,3.833333,115",
+  "err": "",
+  "cat": "yoga",
+  "colour": "#C9A8FF",
+  "frames": 13,
+  "loop_s": 3.8,
+  "webp_kb": 7,
+  "thumb_kb": 1.4,
+  "still_border_max_diff": 0,
+  "tone": [
+   0.501,
+   0.779
+  ],
+  "glow_norm": 0.996,
+  "top_L": 0.592
+ },
+ "side_plank": {
+  "mp4_kb": 41,
+  "corner_max_diff": 2,
+  "corner_decoded": [
+   255,
+   43,
+   136
+  ],
+  "frames_checked": 8,
+  "probe": "h264,640,640,yuvj420p,3.633333,109",
+  "err": "",
+  "cat": "strength",
+  "colour": "#FF2D8A",
+  "frames": 13,
+  "loop_s": 3.6,
+  "webp_kb": 12,
+  "thumb_kb": 2.0,
+  "still_border_max_diff": 0,
+  "tone": [
+   0.528,
+   0.832
+  ],
+  "glow_norm": 0.995,
+  "top_L": 0.392
+ },
+ "pigeon": {
+  "mp4_kb": 30,
+  "corner_max_diff": 2,
+  "corner_decoded": [
+   201,
+   166,
+   255
+  ],
+  "frames_checked": 9,
+  "probe": "h264,640,640,yuvj420p,4.033333,121",
+  "err": "",
+  "cat": "yoga",
+  "colour": "#C9A8FF",
+  "frames": 13,
+  "loop_s": 4.0,
+  "webp_kb": 5,
+  "thumb_kb": 0.9,
+  "still_border_max_diff": 0,
+  "tone": [
+   0.363,
+   0.753
+  ],
+  "glow_norm": 0.882,
+  "top_L": 0.592
+ }
+}

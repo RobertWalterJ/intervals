@@ -1,0 +1,12 @@
+CAL incline push up: box top 0.524 hands at bottom mm above box -1.0
+E 0.0 {'lower': 19.0, 'pelv': 436.9, 'upper': 818.8, 'arm': 528.0, 'body': 185.8, 'footL': 14.2, 'footR': 14.2, 'handL': 528.0, 'handR': 528.0}
+E 0.1 {'lower': 19.0, 'pelv': 427.8, 'upper': 795.3, 'arm': 526.5, 'body': 184.6, 'footL': 14.2, 'footR': 14.2, 'handL': 526.5, 'handR': 526.5}
+E 0.2 {'lower': 19.0, 'pelv': 418.6, 'upper': 771.3, 'arm': 525.6, 'body': 183.5, 'footL': 14.2, 'footR': 14.2, 'handL': 525.6, 'handR': 525.6}
+E 0.3 {'lower': 19.0, 'pelv': 409.2, 'upper': 747.0, 'arm': 525.0, 'body': 182.4, 'footL': 14.2, 'footR': 14.2, 'handL': 525.0, 'handR': 525.0}
+E 0.4 {'lower': 19.0, 'pelv': 399.6, 'upper': 722.2, 'arm': 524.6, 'body': 181.3, 'footL': 14.2, 'footR': 14.2, 'handL': 524.6, 'handR': 524.6}
+E 0.5 {'lower': 19.0, 'pelv': 389.9, 'upper': 697.2, 'arm': 524.2, 'body': 180.2, 'footL': 14.2, 'footR': 14.2, 'handL': 524.2, 'handR': 524.2}
+E 0.6 {'lower': 19.0, 'pelv': 380.1, 'upper': 671.7, 'arm': 523.9, 'body': 179.1, 'footL': 14.2, 'footR': 14.2, 'handL': 523.9, 'handR': 523.9}
+E 0.7 {'lower': 19.0, 'pelv': 370.1, 'upper': 645.9, 'arm': 523.6, 'body': 178.0, 'footL': 14.2, 'footR': 14.2, 'handL': 523.6, 'handR': 523.6}
+E 0.8 {'lower': 19.0, 'pelv': 360.0, 'upper': 619.8, 'arm': 523.4, 'body': 176.9, 'footL': 14.2, 'footR': 14.2, 'handL': 523.4, 'handR': 523.4}
+E 0.9 {'lower': 19.0, 'pelv': 349.8, 'upper': 593.4, 'arm': 523.2, 'body': 175.9, 'footL': 14.2, 'footR': 14.2, 'handL': 523.2, 'handR': 523.2}
+E 1.0 {'lower': 19.0, 'pelv': 339.4, 'upper': 566.8, 'arm': 522.2, 'body': 174.8, 'footL': 14.2, 'footR': 14.2, 'handL': 522.9, 'handR': 522.9}

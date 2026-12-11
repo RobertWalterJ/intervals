@@ -1,0 +1,54 @@
+{
+ "squat_bw": [
+  "soft knees at the standing start",
+  "knee 8 at the start (was 3.6)"
+ ],
+ "chair_pose": [
+  "soft knees at the standing start",
+  "knee 10 at the start (was 3.6)"
+ ],
+ "warrior_1": [
+  "soft front knee at start, less back hip extension",
+  "front knee 9 (was 5), back hip extension 42 (was 49)"
+ ],
+ "warrior_2": [
+  "soft front knee at the start",
+  "front knee 8 (was 4.9)"
+ ],
+ "bridge_pose": [
+  "elbows soft, fingers relaxed",
+  "elbows 12 to 20 (were 3.6)"
+ ],
+ "sl_glute_bridge": [
+  "elbows soft, lifted knee soft",
+  "elbows 13 to 20 (were 3.6), lifted knee 9 (was 0)"
+ ],
+ "plank": [
+  "forearms rolled toward thumb up, fingers loose",
+  "forearm rotation 74 (was 90)"
+ ],
+ "bird_dog": [
+  "reaching arm swings nearly straight",
+  "wrist deviation 24 at most (was 58)"
+ ],
+ "half_split": [
+  "arms never lock, hands turn later",
+  "elbows 15 to 26 mid way (were 3.5), wrist deviation within -20 to 22"
+ ],
+ "incline_pushup": [
+  "elbows closer, hands turned in a little",
+  "wrist deviation 20 at the bottom (was 39)"
+ ],
+ "side_plank": [
+  "side bend capped at 40, forearm rolled, top hand turned",
+  "bend 40 (was 49), shoulder ext 55 (was 64), wrist dev 23 (was 43), forearm 78 (was 105)"
+ ],
+ "downward_dog": [
+  "less shoulder shrug",
+  "clavicle 28 (was 38)"
+ ],
+ "supine_twist": [
+  "spine 44, pelvis rolls with the knees, hips give the rest",
+  "spine rotation 44 (was 76), top hip adduction about 48 (tagged row, limit 50)"
+ ]
+}

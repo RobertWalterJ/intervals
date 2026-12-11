@@ -1,0 +1,243 @@
+# Plaster v3: adult proportions for Ana, sculpted garment edges in the same surface, hand poses with collision checks.
+import sys,os,time,math,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import bpy,bmesh,studio as S,pose,moves3d as M,render_v2 as R2
+from mathutils import Vector as V, Matrix
+from mathutils.bvhtree import BVHTree
+RAW='raw4'
+GL={'split_squat':(0.08,0.18),'tibialis_raise':(0,0),'downward_dog':(0.5,0.62),'side_plank':(0,0),'pigeon':(0.4,0.5)}
+ST={}
+def garments(name,body,rig,co):
+    J=S.joints(rig); base=name.split('_')[0]
+    hip=J['upperleg01.L'][0].z; knee=J['lowerleg01.L'][0].z; ank=J['foot.L'][0].z
+    sh=J['upperarm01.L'][0]; el=J['lowerarm01.L'][0]; wr=J['wrist.L'][0]; nk=J['neck01'][0]; hd=J['head'][0]
+    def arm_d(p):
+        q=V((abs(p.x),p.y,p.z)); a=V((abs(sh.x),sh.y,sh.z+0.005)); e=V((abs(el.x),el.y,el.z))
+        return min(S.seg_dist(q,a,e),S.seg_dist(q,e,V((abs(wr.x)+0.1,wr.y-0.1,wr.z-0.1))))
+    def neck_d(p,r=0.068,scoop=0.078,drop=0.0):
+        return min(S.seg_dist(p,V((0,nk.y,nk.z-0.02)),V((0,hd.y,hd.z+0.3)))-r,(p-V((0,nk.y-0.075,nk.z+0.005-drop))).length-scoop,nk.z+0.04-p.z)
+    if base=='kai':
+        waist=hip+0.105; hem=hip-(hip-knee)*0.42; th=hip+0.035
+        f2=lambda p: min(waist-p.z,p.z-hem,0.3-abs(p.x))
+        f1=lambda p: min(p.z-th,arm_d(p)-0.066,neck_d(p),0.3-abs(p.x))
+    else:
+        waist=hip+0.125; hem=ank+0.075; bh=ST['tipz']-(0.085 if os.environ.get('V3') else 0.092)
+        f2=lambda p: min(waist-p.z,p.z-hem,0.3-abs(p.x))
+        f1=lambda p: min(p.z-bh,arm_d(p)-0.060,neck_d(p,0.066,0.088,0.02),0.3-abs(p.x))
+    bi=body.vertex_groups['body'].index
+    isb=[any(g.group==bi for g in v.groups) for v in body.data.vertices]
+    for nm,f in (('h1',f1),('h2',f2)):
+        a=body.data.attributes.new(nm,'FLOAT','POINT')
+        a.data.foreach_set('value',[max(-0.05,min(0.05,f(co[i]))) if isb[i] else -0.05 for i in range(len(co))])
+def clay_bump():
+    m=bpy.data.materials.get('claymat') or S.clay_mat(); nt=m.node_tree; N=nt.nodes; L=nt.links
+    if N.get('hembump'): return
+    def mr(src,a,b,lo,hi):
+        n=N.new('ShaderNodeMapRange'); n.interpolation_type='SMOOTHSTEP'
+        n.inputs['From Min'].default_value=a; n.inputs['From Max'].default_value=b; n.inputs['To Min'].default_value=lo; n.inputs['To Max'].default_value=hi
+        L.new(src,n.inputs['Value']); return n.outputs[0]
+    def mt(op,a,b):
+        n=N.new('ShaderNodeMath'); n.operation=op
+        for i,x in enumerate((a,b)):
+            if isinstance(x,(int,float)): n.inputs[i].default_value=x
+            else: L.new(x,n.inputs[i])
+        return n.outputs[0]
+    tot=None
+    for nm in ('h1','h2'):
+        at=N.new('ShaderNodeAttribute'); at.attribute_name=nm; d=at.outputs['Fac']
+        step=mr(d,-0.004,0.006,0.0,0.0040)                       # garment thickness
+        ridge=mt('MULTIPLY',mr(d,-0.002,0.007,0.0,0.0030),mr(d,0.011,0.024,1.0,0.0))   # soft raised hem
+        h=mt('ADD',step,ridge); tot=h if tot is None else mt('ADD',tot,h)
+    b=N.new('ShaderNodeBump'); b.name='hembump'; b.inputs['Strength'].default_value=1.0; b.inputs['Distance'].default_value=1.0
+    L.new(tot,b.inputs['Height']); L.new(b.outputs[0],N['Principled BSDF'].inputs['Normal'])
+def prep(name,body,rig):
+    gk=R2.prep(name,body,rig); base=name.split('_')[0]
+    if base=='ana' and not os.environ.get('V3'): body.data.shape_keys.key_blocks['relax'].value=0.0
+    co,no=S.rest_mesh(body); J=S.joints(rig)
+    bi=body.vertex_groups['body'].index; z0=J['spine02'][0].z; z1=J['neck01'][0].z-0.05
+    isb=[any(g.group==bi for g in v.groups) for v in body.data.vertices]
+    cand=[i for i,p in enumerate(co) if isb[i] and z0<p.z<z1 and 0.04<p.x<0.17]
+    tip=co[min(cand,key=lambda i:co[i].y)]; ST['tipz']=tip.z
+    ST['grav']=[]
+    if base=='ana':
+        # bust settles a little with gravity in each pose
+        for ax in range(3):
+            k=body.shape_key_add(name='bg%d'%ax,from_mix=False); k.slider_min=-2; k.slider_max=2
+            for i,p in enumerate(co):
+                if not isb[i]: continue
+                d=(V((abs(p.x),p.y,p.z))-tip).length; w=1-S.ss(0.02,0.095,d)
+                if w>0.003 and p.y<tip.y+0.09:
+                    o=V((0,0,0)); o[ax]=0.011*w; k.data[i].co=k.data[i].co+o
+            ST['grav'].append(k)
+    mi=[i for i,sl in enumerate(body.material_slots) if sl.material and 'nipple' in sl.material.name]
+    if mi:
+        bm=bmesh.new(); bm.from_mesh(body.data); bm.verts.ensure_lookup_table()
+        sel=set(v.index for f in bm.faces if f.material_index in mi for v in f.verts)
+        for r in range(5 if os.environ.get('V3') else 3): sel|=set(e.other_vert(bm.verts[i]).index for i in list(sel) for e in bm.verts[i].link_edges)
+        pos={i:co[i].copy() for i in range(len(co))}
+        for it in range(400):
+            pos.update({i:sum((pos[e.other_vert(bm.verts[i]).index] for e in bm.verts[i].link_edges),V())/len(bm.verts[i].link_edges) for i in sel})
+        bm.free(); k=body.shape_key_add(name='relax2',from_mix=False)
+        for i in sel: k.data[i].co=k.data[i].co+(pos[i]-co[i])
+        k.value=1.0; print('nipple verts',len(sel),flush=True)
+    garments(name,body,rig,co)
+    # vertex sets for the hand checks
+    gi={g.index:g.name for g in body.vertex_groups}
+    def wsum(v,pred): return sum(g.weight for g in v.groups if pred(gi[g.group]))
+    ST['hand']={}; ST['fing']={}; ST['tree_polys']={}
+    for sd in 'LR':
+        ish=lambda n:n.endswith('.'+sd) and (n.startswith('wrist') or n.startswith('metacarpal') or n.startswith('finger'))
+        isa=lambda n:ish(n) or (n.endswith('.'+sd) and n.startswith('lowerarm'))
+        ST['hand'][sd]=[v.index for v in body.data.vertices if isb[v.index] and wsum(v,ish)>0.6]
+        ST['fing'][sd]={f:[v.index for v in body.data.vertices if isb[v.index] and wsum(v,lambda n:n.endswith('.'+sd) and n.startswith('finger%d-'%f))>0.5] for f in range(1,6)}
+        ex=set(v.index for v in body.data.vertices if wsum(v,isa)>0.03)
+        ST['tree_polys'][sd]=[tuple(p.vertices) for p in body.data.polygons if all(isb[i] and i not in ex for i in p.vertices)]
+    return gk
+def posed(body):
+    st=[(m,m.show_viewport) for m in body.modifiers if m.type in('MASK','SUBSURF')]
+    for m,_ in st: m.show_viewport=False
+    dg=bpy.context.evaluated_depsgraph_get(); dg.update(); ev=body.evaluated_get(dg); me=ev.to_mesh()
+    co=[ev.matrix_world@v.co for v in me.vertices]; ev.to_mesh_clear()
+    for m,v in st: m.show_viewport=v
+    return co
+def setkeys(rig,move,gk,e):
+    gk.value=GL[move][0]+(GL[move][1]-GL[move][0])*e
+    if ST['grav']:
+        bpy.context.view_layer.update()
+        pb=rig.pose.bones['spine02']; D=(rig.matrix_world@pb.matrix@pb.bone.matrix_local.inverted()).to_3x3()
+        gl=D.inverted()@V((0,0,-1)); off=gl-V((0,0,-1))
+        for ax in range(3): ST['grav'][ax].value=off[ax]*0.55
+def clearance(co,sd,idx):
+    tr=BVHTree.FromPolygons(co,ST['tree_polys'][sd]); best=(0.08,None,None)
+    for i in idx:
+        loc,nor,fi,dist=tr.find_nearest(co[i],0.08)
+        if loc is None: continue
+        s=dist if (co[i]-loc).dot(nor)>=0 else -dist
+        if s<best[0]: best=(s,nor.copy(),i)
+    return best
+def fix_hands(P,body,rig,move,gk,p,e,log,bisect=True):
+    for sd in 'LR':
+        arm=p['arms'][sd]; hand=ST['hand'][sd]; fg=ST['fing'][sd]
+        fset=set(i for f in range(1,6) for i in fg[f]); palm=[i for i in hand if i not in fset]
+        def shift(vec):
+            if 'wrist' in arm: arm['wrist']=V(arm['wrist'])+vec
+            else:
+                Lr=P.L[sd]['upper']+P.L[sd]['fore']
+                arm['upper']=V(arm['upper']).normalized()+vec/Lr; arm['fore']=V(arm['fore']).normalized()+vec/Lr
+        def ev():
+            P.apply(p); setkeys(rig,move,gk,e); return posed(body)
+        for it in range(18):
+            co=ev(); moved=False
+            zmin=min(co[i].z for i in hand)
+            if arm.get('planted'):
+                if abs(zmin-0.0015)>0.0007: shift(V((0,0,0.0015-zmin))); moved=True
+            elif zmin<0.001: shift(V((0,0,0.002-zmin))); moved=True
+            m,n,_=clearance(co,sd,palm if arm.get('contact') else hand)
+            if n is not None and arm.get('planted'):
+                n=V((n.x,n.y,0)); n=n.normalized() if n.length>0.15 else V((1 if sd=='L' else -1,0,0))
+            if n is not None:
+                if arm.get('contact'):
+                    if m<0.001 or m>0.004: shift(n*(0.0025-m)*0.9); moved=True
+                elif m<0.003: shift(n*(0.0045-m)); moved=True
+            if not moved: break
+        if arm.get('contact'):
+            if bisect:
+                arm['thumb']=-0.9; co=ev()
+                if clearance(co,sd,fg[1])[0]<0.0015:
+                    lo=-0.9; hi=0.5
+                    for it in range(6):
+                        arm['thumb']=(lo+hi)/2; co=ev()
+                        if clearance(co,sd,fg[1])[0]<0.0015: lo=arm['thumb']
+                        else: hi=arm['thumb']
+                    arm['thumb']=hi
+                lo=55.0; hi=125.0
+                for it in range(7):
+                    q=(lo+hi)/2; arm['fc']=(q,q,q,q); co=ev()
+                    m=min(clearance(co,sd,fg[f])[0] for f in range(2,6))
+                    if m<0.0015: hi=q
+                    else: lo=q
+                arm['fc']=(lo,lo,lo,lo)
+            for it in range(6):
+                co=ev(); m,n,_=clearance(co,sd,hand)
+                if m>=0.001 or n is None: break
+                shift(n*(0.002-m))
+        co=ev(); m,n,_=clearance(co,sd,hand); zmin=min(co[i].z for i in hand)
+        log[sd]=dict(body_mm=round(m*1000,1) if n is not None else None,floor_mm=round(zmin*1000,1),thumb=arm.get('thumb'),fc=[round(x) for x in arm.get('fc',())],curl=arm.get('curl',90))
+        c=sum((co[i] for i in hand),V())/len(hand)
+        ST.setdefault('hc',{})[(e,sd)]=(c,n.copy() if (n is not None and m<0.03) else None)
+def main(move,ts,size,samples,settings,tag):
+    mv=M.MOVES[move]; name=mv['char']
+    if os.environ.get('V3'): name='ana_v3'
+    body,rig=S.load(name)
+    S.muscle_attr(body,rig,mv['mus'])
+    g=0.0 if name.endswith('bare') else 0.013
+    gk=prep(name,body,rig); clay_bump()
+    P=pose.Poser(rig); ks=mv['fn'](P,g)
+    if mv.get('solve'): ks=[mv['solve'](P,k,g) for k in ks]
+    rep={}
+    for i,k in enumerate(ks):
+        rep['start' if i==0 else 'peak']={}; fix_hands(P,body,rig,move,gk,k,float(i),rep['start' if i==0 else 'peak'])
+    print('HANDS',move,json.dumps(rep),flush=True)
+    json.dump(dict(rep=rep,dbg={k:v for k,v in getattr(P,'dbg',{}).items()}),open(f'{S.HERE}/hands_{move}.json','w'))
+    FR={}
+    def setpose(t):
+        e=0.5-0.5*math.cos(math.pi*t)
+        if t<=0 or t>=1: p=ks[int(t)]
+        else:
+            key=round(t,4)
+            if key not in FR:
+                p=pose.lerp(ks[0],ks[1],e); lg={}
+                for sd in 'LR':
+                    a0,a1=ks[0]['arms'][sd],ks[1]['arms'][sd]
+                    if 'wrist' in a0 and 'wrist' in a1 and a0.get('planted') and (V(a0['wrist'])-V(a1['wrist'])).length>0.3:
+                        # a planted hand that travels far lifts off and arcs over instead of sliding through the leg
+                        arm=p['arms'][sd]; arm.pop('planted',None); arm['wrist']=V(arm['wrist'])+V((0,0,0.16*math.sin(math.pi*e)))
+                fix_hands(P,body,rig,move,gk,p,e,lg,bisect=False); FR[key]=p
+                print('MID',move,key,json.dumps(lg),flush=True)
+            p=FR[key]
+        P.apply(p); setkeys(rig,move,gk,e)
+        bpy.context.view_layer.update(); R2.tail(rig)
+    if tag=='r':
+        # standing reference of the character: profile and three-quarter
+        st=dict(hip=P.hip0+V((0,0,g)),legs={sd:dict(ankle=P.h('foot.'+sd)+V((0,0,g)),pole=(0,-1,0),foot=M.flat(P,sd)) for sd in 'LR'},arms={'L':M.hang(1),'R':M.hang(-1)})
+        P.apply(st); setkeys(rig,move,gk,0.0); gk.value=0; bpy.context.view_layer.update(); R2.tail(rig)
+        sc=S.scene('light',size,samples); pts=S.world_verts(body)
+        for nm,a2 in (('profile',90),('threeq',40)):
+            fr=S.autoframe(pts,a2,6,0.86); S.camera(fr[0],fr[1],a2,6)
+            S.render_mask(f'{S.HERE}/{RAW}/ref-mask-{nm}{os.environ.get("V3","")}100.png'); S.render_clay(f'{S.HERE}/{RAW}/ref-claylight-{nm}{os.environ.get("V3","")}100.png')
+        return
+    if tag=='h':
+        sc=S.scene('light',400,samples); tg,wd,az,el=mv['cam']
+        for t in ([0.0,1.0] if move=='pigeon' else [1.0]):
+            setpose(t)
+            if mv.get('wall'): S.wall(body,'light')
+            for sd in 'LR':
+                c,n=ST['hc'][(t,sd)]
+                dg=bpy.context.evaluated_depsgraph_get(); views=[]
+                for da,e2 in ((0,el),(45,14),(-45,14),(90,14),(-90,14),(135,14),(-135,14),(180,14),(0,50),(90,50),(-90,50),(180,50)):
+                    a_=math.radians(az+da); e_=math.radians(e2); d=V((math.sin(a_)*math.cos(e_),-math.cos(a_)*math.cos(e_),math.sin(e_)))
+                    hit,loc,*_r=bpy.context.scene.ray_cast(dg,c+d*3.0,-d)
+                    if (not hit) or (loc-c).length<0.05: views.append(('ab'[len(views)],az+da,e2))
+                    if len(views)==2: break
+                for vn,a2,e2 in views:
+                    S.camera(c,0.30,a2,e2); n_=f'h{sd}{vn}{int(t*100):03d}'
+                    S.render_mask(f'{S.HERE}/{RAW}/{move}-mask-{n_}.png'); S.render_clay(f'{S.HERE}/{RAW}/{move}-claylight-{n_}.png')
+        return
+    for si,setting in enumerate(settings):
+        sc=S.scene(setting,size,samples); tg,wd,az,el=mv['cam']
+        if si==0:
+            pts=[]
+            for k in ks:
+                P.apply(k); pts+=S.world_verts(body)
+            fr=S.autoframe(pts,az,el,mv.get('fill',0.78))
+        S.camera(fr[0],fr[1],az,el)
+        if os.environ.get('E_AZ'):
+            az2,el2=float(os.environ['E_AZ']),float(os.environ.get('E_EL',8)); fr2=S.autoframe(pts,az2,el2,0.8); S.camera(fr2[0],fr2[1],az2,el2)
+        for t in ts:
+            setpose(t)
+            if mv.get('wall'): S.wall(body,setting)
+            n=f'{tag}{int(round(t*100)):03d}'; t0=time.time()
+            if si==0: S.render_mask(f'{S.HERE}/{RAW}/{move}-mask-{n}.png')
+            S.render_clay(f'{S.HERE}/{RAW}/{move}-clay{setting}-{os.environ.get("E_AZ","")}{n}.png')
+            print('rendered',move,setting,n,round(time.time()-t0,1),flush=True)
+if __name__=='__main__':
+    a=sys.argv[1:]; main(a[0],[float(x) for x in a[1].split(',')],int(a[2]),int(a[3]),a[4].split(','),a[5])

@@ -1,0 +1,12 @@
+CAL reverse lunge 0.298 73.7
+E 0.0 {'lower': 13.0, 'pelv': 496.1, 'upper': 1105.4, 'arm': 977.0, 'body': 116.7, 'footL': 7.3, 'footR': 11.3, 'handL': 979.8, 'handR': 979.8}
+E 0.1 {'lower': 13.0, 'pelv': 496.1, 'upper': 1105.4, 'arm': 977.0, 'body': 120.4, 'footL': 7.3, 'footR': 24.3, 'handL': 979.8, 'handR': 979.8}
+E 0.2 {'lower': 13.0, 'pelv': 482.3, 'upper': 1095.8, 'arm': 967.2, 'body': 122.1, 'footL': 7.3, 'footR': 54.6, 'handL': 969.9, 'handR': 969.9}
+E 0.3 {'lower': 13.0, 'pelv': 442.9, 'upper': 1060.6, 'arm': 931.1, 'body': 121.6, 'footL': 7.3, 'footR': 72.6, 'handL': 933.8, 'handR': 933.8}
+E 0.4 {'lower': 13.0, 'pelv': 427.1, 'upper': 1006.5, 'arm': 875.6, 'body': 120.5, 'footL': 7.3, 'footR': 59.9, 'handL': 878.3, 'handR': 878.3}
+E 0.5 {'lower': 13.0, 'pelv': 435.9, 'upper': 940.6, 'arm': 808.2, 'body': 119.6, 'footL': 7.3, 'footR': 40.7, 'handL': 810.9, 'handR': 810.9}
+E 0.6 {'lower': 13.0, 'pelv': 347.4, 'upper': 870.1, 'arm': 736.2, 'body': 119.3, 'footL': 7.3, 'footR': 12.7, 'handL': 739.0, 'handR': 739.0}
+E 0.7 {'lower': 13.0, 'pelv': 213.6, 'upper': 802.5, 'arm': 667.3, 'body': 119.3, 'footL': 7.3, 'footR': 12.0, 'handL': 670.0, 'handR': 670.0}
+E 0.8 {'lower': 13.0, 'pelv': 138.2, 'upper': 745.0, 'arm': 608.8, 'body': 119.8, 'footL': 7.3, 'footR': 12.0, 'handL': 611.5, 'handR': 611.5}
+E 0.9 {'lower': 13.0, 'pelv': 90.8, 'upper': 705.2, 'arm': 568.2, 'body': 90.8, 'footL': 7.3, 'footR': 12.0, 'handL': 570.9, 'handR': 570.9}
+E 1.0 {'lower': 13.0, 'pelv': 73.7, 'upper': 690.3, 'arm': 553.0, 'body': 73.7, 'footL': 7.3, 'footR': 12.0, 'handL': 555.7, 'handR': 555.7}

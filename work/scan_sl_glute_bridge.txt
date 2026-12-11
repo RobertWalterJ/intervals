@@ -1,0 +1,11 @@
+E 0.0 {'lower': 13.0, 'pelv': 2.0, 'upper': 2.0, 'arm': 1.8, 'body': 2.0, 'footL': 7.3, 'footR': 857.8, 'handL': 2.1, 'handR': 2.1}
+E 0.1 {'lower': 13.0, 'pelv': 19.1, 'upper': 2.0, 'arm': 1.8, 'body': 2.0, 'footL': 7.3, 'footR': 852.2, 'handL': 2.1, 'handR': 2.1}
+E 0.2 {'lower': 13.0, 'pelv': 36.2, 'upper': 2.0, 'arm': 1.8, 'body': 2.0, 'footL': 7.3, 'footR': 843.9, 'handL': 2.1, 'handR': 2.1}
+E 0.3 {'lower': 13.0, 'pelv': 53.2, 'upper': 2.0, 'arm': 1.8, 'body': 2.0, 'footL': 7.3, 'footR': 833.0, 'handL': 2.1, 'handR': 2.1}
+E 0.4 {'lower': 13.0, 'pelv': 70.1, 'upper': 2.0, 'arm': 1.8, 'body': 2.0, 'footL': 7.3, 'footR': 819.9, 'handL': 2.1, 'handR': 2.1}
+E 0.5 {'lower': 13.0, 'pelv': 89.9, 'upper': 2.0, 'arm': 1.8, 'body': 2.0, 'footL': 7.3, 'footR': 802.8, 'handL': 2.1, 'handR': 2.1}
+E 0.6 {'lower': 13.0, 'pelv': 111.5, 'upper': 2.0, 'arm': 1.8, 'body': 2.0, 'footL': 7.3, 'footR': 782.6, 'handL': 2.1, 'handR': 2.1}
+E 0.7 {'lower': 13.0, 'pelv': 132.9, 'upper': 2.0, 'arm': 1.8, 'body': 2.0, 'footL': 7.3, 'footR': 761.3, 'handL': 2.2, 'handR': 2.2}
+E 0.8 {'lower': 13.0, 'pelv': 153.8, 'upper': 2.0, 'arm': 1.9, 'body': 2.0, 'footL': 7.3, 'footR': 739.5, 'handL': 2.4, 'handR': 2.4}
+E 0.9 {'lower': 13.0, 'pelv': 173.9, 'upper': 2.0, 'arm': 2.0, 'body': 2.0, 'footL': 7.3, 'footR': 717.6, 'handL': 2.5, 'handR': 2.5}
+E 1.0 {'lower': 13.0, 'pelv': 193.8, 'upper': 2.0, 'arm': 2.1, 'body': 2.0, 'footL': 7.3, 'footR': 695.9, 'handL': 2.7, 'handR': 2.7}
