@@ -68,7 +68,9 @@ $n = ($json | ConvertFrom-Json).Count
 Write-Host "library.json: $n moves"
 New-Item -ItemType Directory -Force (Join-Path $W '_obsolete') | Out-Null
 $old = Join-Path $W '_obsolete\dead_bug_v1.mp4'
-if (-not (Test-Path $old)) { cmd /c "git -C `"$ROOT`" show FETCH_HEAD:moves/dead_bug.mp4 > `"$old`"" }
+# v1 is the pre-spring clip from main at 258837e (1.6.2, 36,610 bytes); main's tip has carried the spring version since cce1d04 (1.7.5)
+$v1 = '258837e0fd2c2a9411ef1b9c1740f22371385722'
+if (-not (Test-Path $old)) { & git -C $ROOT fetch --depth 1 origin $v1; cmd /c "git -C `"$ROOT`" show ${v1}:moves/dead_bug.mp4 > `"$old`"" }
 Write-Host ("old dead_bug clip: {0:N0} bytes" -f (Get-Item $old).Length)
 
 Test-OnPower

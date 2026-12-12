@@ -12,6 +12,7 @@ $total = [Diagnostics.Stopwatch]::StartNew()
 
 # 1. App layers, 1280 px / 32 samples, into raw8a (resumes with SKIP=1)
 $env:SKIP = '1'; $env:RAW = 'raw8a'
+New-Item -ItemType Directory -Force (Join-Path $W 'raw8a'), (Join-Path $W 'raw8q') | Out-Null   # render_v8.py does not create RAW (they existed in the cloud)
 while (-not (Test-Path a8_dead_bug.done)) {
     $k = (Get-ChildItem 'log_a8_dead_bug.part*.txt' -ErrorAction SilentlyContinue | Where-Object Name -notmatch 'err').Count
     $rc = Invoke-Py "log_a8_dead_bug.part$k.txt" @('render_v8.py','dead_bug',$T,'1280','32','light','a')

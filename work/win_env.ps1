@@ -7,6 +7,7 @@ $PY   = Join-Path $ROOT 'venv\Scripts\python.exe'
 
 $env:FONT_DIR          = Join-Path $W 'fonts'          # DejaVu fonts for the contact sheets (setup_windows.ps1 fetches them)
 $env:INTERVALS_LIBRARY = Join-Path $W 'library.json'   # move id -> category, taken from main's index.html by setup_windows.ps1
+$env:MPFB_TARGETS      = (Join-Path $W 'mpfb_targets') + '\'   # MPFB2 target files (render_v2.py reads buttocks\buttocks-volume-incr.target.gz)
 $env:PYTHONUTF8        = '1'
 
 # GPU: OPTIX for RTX cards, CUDA for older NVIDIA cards. setup_windows.ps1 writes the choice to work\cycles_device.txt.

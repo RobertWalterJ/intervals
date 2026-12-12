@@ -2,7 +2,7 @@
 import sys,os,time,gzip,math; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy,studio as S,pose,moves3d as M
 from mathutils import Vector as V
-TG='/root/.config/blender/5.0/extensions/user_default/mpfb/data/targets/'
+TG=os.environ.get('MPFB_TARGETS','/root/.config/blender/5.0/extensions/user_default/mpfb/data/targets/')
 GL={'split_squat':(0.08,0.18),'tibialis_raise':(0,0),'downward_dog':(0.5,0.62),'side_plank':(0,0),'pigeon':(0.4,0.5)}
 def add_target(body,name,path):
     k=body.shape_key_add(name=name,from_mix=False)

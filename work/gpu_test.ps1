@@ -20,6 +20,7 @@ foreach ($r in $runs) {
         $raw = "rawt_$($label.ToLower())_$size"
         $log = "log_gpu_test_$($label.ToLower())_$size.txt"
         $env:CYCLES_DEVICE = $dev; $env:RAW = $raw; Remove-Item Env:SKIP -ErrorAction SilentlyContinue
+        New-Item -ItemType Directory -Force (Join-Path $W $raw) | Out-Null   # render_v8.py does not create RAW
         $sw = [Diagnostics.Stopwatch]::StartNew()
         $rc = Invoke-Py $log @('render_v8.py','dead_bug',$t,"$size","$spp",'light','a')
         if ($rc) { Write-Warning "$label $size failed (exit $rc): see $log.err" }
