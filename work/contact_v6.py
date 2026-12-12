@@ -3,7 +3,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import comp
 from PIL import Image,ImageDraw,ImageFont
 O=comp.OUT; C=400; P=24; LB=34
-F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',17); f2=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',14)
+F=ImageFont.truetype(os.environ.get('FONT_DIR','/usr/share/fonts/truetype/dejavu')+'/DejaVuSans-Bold.ttf',17); f2=ImageFont.truetype(os.environ.get('FONT_DIR','/usr/share/fonts/truetype/dejavu')+'/DejaVuSans.ttf',14)
 W=P+5*(C+P); H=P+3*(LB+LB+C+P)
 im=Image.new('RGB',(W,H),'#ECE8E1'); d=ImageDraw.Draw(im)
 U=(0.2,0.0,0.8,0.6)

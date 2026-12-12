@@ -11,10 +11,14 @@ T.LOOP.update(seated_breath=4.0,savasana=4.0,warrior_1=3.8,supine_twist=3.8,happ
 # batch 3A (raw9a)
 T.HOLD.update(tempo_squat=(0.5,0.9),glute_bridge_march=(0.3,0.3),pushup=(0.4,0.6),wall_sit=(0.5,1.0),deep_squat_hold=(0.4,0.6),cobra=(0.5,1.2),legs_up_wall=(0.5,1.0),butterfly=(0.4,0.8),clamshell=(0.3,0.6),superman=(0.4,0.8))
 T.LOOP.update(tempo_squat=6.0,glute_bridge_march=3.6,pushup=3.4,wall_sit=4.0,deep_squat_hold=4.5,cobra=4.0,legs_up_wall=4.5,butterfly=4.5,clamshell=3.4,superman=3.6)
+# batch 3B (raw10a)
+T.HOLD.update(sit_to_stand=(0.5,0.8),step_up=(0.4,0.8),bulgarian_split=(0.4,0.6),sl_rdl=(0.4,0.8),good_morning=(0.4,0.8),bent_knee_calf=(0.4,0.8),fire_hydrant=(0.3,0.7),chair_dip=(0.4,0.6),mountain_climber=(0.0,0.0),squat_jump=(0.4,0.1))
+T.LOOP.update(sit_to_stand=4.0,step_up=3.6,bulgarian_split=3.8,sl_rdl=4.0,good_morning=3.8,bent_knee_calf=3.2,fire_hydrant=3.4,chair_dip=3.4,mountain_climber=1.2,squat_jump=3.0)
 ORDER='seated_breath savasana warrior_1 supine_twist happy_baby ankle_rocker incline_pushup reverse_lunge dead_bug sl_glute_bridge'.split()
 # incline push up: the box takes the figure's own four tone steps, each one step lighter
 import inspect
 PROP4={'incline_pushup'}
+PROP4.update({'sit_to_stand','step_up','bulgarian_split','chair_dip'})      # batch 3B props take the figure's own tone steps
 src=inspect.getsource(T.treat)
 a="wallc=kw[...,None]*wsteps[0]+(1-kw[...,None])*wsteps[1]"; assert src.count(a)==1
 src=src.replace(a,a+"\n        if move in PROP4: wallc=sum(w[i][...,None]*psteps[i] for i in range(4))")

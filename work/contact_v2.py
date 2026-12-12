@@ -3,7 +3,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import comp
 from PIL import Image,ImageDraw,ImageFont
 O=comp.OUT; C=400; P=24; LB=34
-try: F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',17); f2=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',15)
+try: F=ImageFont.truetype(os.environ.get('FONT_DIR','/usr/share/fonts/truetype/dejavu')+'/DejaVuSans-Bold.ttf',17); f2=ImageFont.truetype(os.environ.get('FONT_DIR','/usr/share/fonts/truetype/dejavu')+'/DejaVuSans.ttf',15)
 except Exception: F=f2=ImageFont.load_default()
 BA=[('downward_dog','Down dog',''),('pigeon','Pigeon','-start'),('pigeon','Pigeon fold',''),('tibialis_raise','Tib raise','')]
 ALL=[('split_squat','Split squat'),('tibialis_raise','Tib raise'),('downward_dog','Down dog'),('side_plank','Side plank'),('pigeon','Pigeon')]

@@ -2,6 +2,8 @@
 import sys,os,time,math,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy,bmesh,studio as S,pose,moves3d as M,render_v2 as R2
 import moves7,moves8,moves9
+try: import moves10
+except Exception as _ex10: print('MOVES10 import failed',repr(_ex10),flush=True)
 from mathutils import Vector as V, Matrix
 from mathutils.bvhtree import BVHTree
 Rx_=pose.Rx

@@ -28,8 +28,14 @@ M={'cat_cow':('1','spine flexion (head drop as the back rounds)','head',2,'mm'),
    'cobra':('1','chest lift (head height)','head',2,'mm'),'legs_up_wall':('0','none','',None,''),'butterfly':('1s','forward hinge (head height)','head',2,'mm'),
    'clamshell':('2','top knee lift (knee height)','lowerleg01.L',2,'mm'),'superman':('2','leg lift (ankle height)','foot.L',2,'mm'),
    'chair_pose':('2','knee angle','kneeang.L',None,'deg'),'savasana':('0','none','',None,''),'seated_breath':('0','none','',None,'')}
+# batch 3B
+M.update({'sit_to_stand':('2','knee angle','kneeang.L',None,'deg'),'step_up':('2','knee angle of the stepping leg','kneeang.L',None,'deg'),
+   'bulgarian_split':('2','front knee angle','kneeang.L',None,'deg'),'sl_rdl':('2','hip hinge (head height)','head',2,'mm'),
+   'good_morning':('2','hip hinge (head height)','head',2,'mm'),'bent_knee_calf':('2','heel height (ankle joint)','foot.L',2,'mm'),
+   'fire_hydrant':('2','top knee lift (knee height)','lowerleg01.L',2,'mm'),'chair_dip':('2','elbow angle','elbow.L',None,'deg'),
+   'mountain_climber':('3','alternating knee drive (constant white)','head',2,'mm'),'squat_jump':('3','jump (constant white)','head',2,'mm')})
 def rawdir(move):
-    for d in ('raw9a','raw9hbL','rawfix','raw8a','raw7a','raw6a'):
+    for d in ('raw9a','raw9hbL','rawfix','raw8a','raw7a','raw6a','raw10a'):
         if glob.glob(f'{HERE}/{d}/{move}-claylight-a*.png'): return d
 def depth(move,fs):
     cls,name,key,comp,unit=M[move]

@@ -6,7 +6,7 @@ from PIL import Image,ImageDraw,ImageFont
 HERE=comp.HERE; OUT=comp.OUT
 HOLD={'split_squat':(0.45,0.7),'tibialis_raise':(0.45,0.8),'downward_dog':(0.6,1.0),'side_plank':(0.6,1.0),'pigeon':(0.7,1.0)}
 LOOP={'split_squat':3.2,'tibialis_raise':3.0,'downward_dog':3.8,'side_plank':3.6,'pigeon':4.0}
-f2=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',14)
+f2=ImageFont.truetype(os.environ.get('FONT_DIR','/usr/share/fonts/truetype/dejavu')+'/DejaVuSans.ttf',14)
 moves=[m for m in sys.argv[1:]]
 for move in moves:
     for st in ('light','dark'):

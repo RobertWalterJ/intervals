@@ -3,7 +3,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import comp
 from PIL import Image,ImageDraw,ImageFont
 O=comp.OUT; C=400; P=24; LB=34; HC=241
-F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',17); f2=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',14)
+F=ImageFont.truetype(os.environ.get('FONT_DIR','/usr/share/fonts/truetype/dejavu')+'/DejaVuSans-Bold.ttf',17); f2=ImageFont.truetype(os.environ.get('FONT_DIR','/usr/share/fonts/truetype/dejavu')+'/DejaVuSans.ttf',14)
 ALL=[('split_squat','Split squat'),('tibialis_raise','Tib raise'),('downward_dog','Down dog'),('side_plank','Side plank'),('pigeon','Pigeon')]
 hands=sorted(glob.glob(f'{O}/hands-v3/*.png')); hr=(len(hands)+7)//8
 W=P+5*(C+P); H=P+LB+LB+C+P+LB+2*(C+P)+LB+LB+hr*(HC+LB)+P

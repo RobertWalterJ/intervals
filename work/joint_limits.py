@@ -154,3 +154,11 @@ def measure(rig):
         td=(Tl(s('toe2-1'))-H(s('toe2-1'))); td0=t0(s('toe2-1'))-h0(s('toe2-1')); ft0=h0(s('toe2-1'))-h0(s('foot'))
         o[s('toe_ext')]=ang(ft,td)-ang(ft0,td0)       # bend at the ball of the foot away from its rest angle (extension in every move here)
     return {k:(None if v is None else round(v,2)) for k,v in o.items()}
+# batch 3B (tagged widened rows, per move and joint)
+MOVE_CTX.update({
+ 'sit_to_stand':  {**_ctx('ankle_loaded')},
+ 'chair_dip':     {**_ctx('wrist_loaded')},
+ 'fire_hydrant':  {**_ctx('wrist_loaded'),**_ctx('ankle_loaded')},
+ 'mountain_climber':{**_ctx('wrist_loaded')},
+ 'squat_jump':    {**_ctx('ankle_loaded')},
+})
