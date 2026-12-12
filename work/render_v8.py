@@ -1,7 +1,7 @@
 # Plaster v3: adult proportions for Ana, sculpted garment edges in the same surface, hand poses with collision checks.
 import sys,os,time,math,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy,bmesh,studio as S,pose,moves3d as M,render_v2 as R2
-import moves7,moves8
+import moves7,moves8,moves9
 from mathutils import Vector as V, Matrix
 from mathutils.bvhtree import BVHTree
 Rx_=pose.Rx

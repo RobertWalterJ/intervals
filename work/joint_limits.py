@@ -73,6 +73,12 @@ MOVE_CTX={
  'warrior_2':     {**_ctx('ankle_loaded'),**_ctx('hip_warrior2')},
  'supine_twist':  {**_ctx('hip_cross_body','R')},
  'happy_baby':    {**_ctx('hip_deep_stretch')},
+ # batch 3A
+ 'tempo_squat':   {**_ctx('ankle_loaded'),**_ctx('hip_deep_squat')},
+ 'pushup':        {**_ctx('wrist_loaded'),**_ctx('ankle_loaded')},
+ 'deep_squat_hold':{**_ctx('ankle_loaded')},
+ 'clamshell':     {**_ctx('wrist_loaded','L')},
+ 'cobra':         {**_ctx('wrist_loaded')},
 }
 def base(name): return name.split('.')[0].rstrip('2345') if name.startswith(('mcp','pip','dip')) else name.split('.')[0]
 def limits(name,move=None):

@@ -8,6 +8,9 @@ import treat_app as T
 T.FILL_RENDER=T.FILL
 T.HOLD.update(seated_breath=(0.3,0.4),savasana=(0.3,0.4),warrior_1=(0.5,1.0),supine_twist=(0.5,1.0),happy_baby=(0.3,0.3),ankle_rocker=(0.4,0.6),incline_pushup=(0.4,0.4),reverse_lunge=(0.4,0.5),dead_bug=(0.4,0.7),sl_glute_bridge=(0.4,0.8))
 T.LOOP.update(seated_breath=4.0,savasana=4.0,warrior_1=3.8,supine_twist=3.8,happy_baby=6.5,ankle_rocker=3.2,incline_pushup=3.2,reverse_lunge=3.6,dead_bug=3.8,sl_glute_bridge=3.4)
+# batch 3A (raw9a)
+T.HOLD.update(tempo_squat=(0.5,0.9),glute_bridge_march=(0.3,0.3),pushup=(0.4,0.6),wall_sit=(0.5,1.0),deep_squat_hold=(0.4,0.6),cobra=(0.5,1.2),legs_up_wall=(0.5,1.0),butterfly=(0.4,0.8),clamshell=(0.3,0.6),superman=(0.4,0.8))
+T.LOOP.update(tempo_squat=6.0,glute_bridge_march=3.6,pushup=3.4,wall_sit=4.0,deep_squat_hold=4.5,cobra=4.0,legs_up_wall=4.5,butterfly=4.5,clamshell=3.4,superman=3.6)
 ORDER='seated_breath savasana warrior_1 supine_twist happy_baby ankle_rocker incline_pushup reverse_lunge dead_bug sl_glute_bridge'.split()
 # incline push up: the box takes the figure's own four tone steps, each one step lighter
 import inspect
@@ -18,7 +21,7 @@ src=src.replace(a,a+"\n        if move in PROP4: wallc=sum(w[i][...,None]*psteps
 a="    whitec=oklch(0.985,0.01,h)"; assert src.count(a)==1
 src=src.replace(a,"    psteps=[oklch(top+0.08,C*0.85,h),steps[0],steps[1],steps[2]]\n"+a)
 # rest, breathing and passive moves: no muscle is working, so no white region (figure stays in its four tone steps)
-NOWHITE={'seated_breath','savasana'}
+NOWHITE={'seated_breath','savasana','legs_up_wall'}
 a="gmn=np.clip(p['gm']/gn,0,1); fig=mix("; assert src.count(a)==1
 src=src.replace(a,"gmn=np.clip(p['gm']/gn,0,1)*(0 if move in NOWHITE else 1); fig=mix(")
 a="    top=B-0.20 if B>0.7 else B-0.27"; assert src.count(a)==1

@@ -23,9 +23,13 @@ M={'cat_cow':('1','spine flexion (head drop as the back rounds)','head',2,'mm'),
    'tibialis_raise':('2','toe height','toe2-1.L_tail',2,'mm'),'incline_pushup':('2','elbow angle','elbow.L',None,'deg'),'dead_bug':('2','hip angle of the reaching leg','hip',None,'deg'),
    'bird_dog':('2','knee angle of the reaching leg','kneeang.L',None,'deg'),'plank':('2','knee angle (knees lift into the plank)','kneeang.L',None,'deg'),
    'side_plank':('2','hip height','spine05',2,'mm'),'warrior_1':('2','front knee angle','kneeang.L',None,'deg'),'warrior_2':('2','front knee angle','kneeang.L',None,'deg'),
+   'tempo_squat':('2','knee angle','kneeang.L',None,'deg'),'glute_bridge_march':('3','hips held high (isometric; the legs march)','head',2,'mm'),
+   'pushup':('2','elbow angle','elbow.L',None,'deg'),'wall_sit':('3','held position (isometric)','head',2,'mm'),'deep_squat_hold':('1s','settling into the squat (head height)','head',2,'mm'),
+   'cobra':('1','chest lift (head height)','head',2,'mm'),'legs_up_wall':('0','none','',None,''),'butterfly':('1s','forward hinge (head height)','head',2,'mm'),
+   'clamshell':('2','top knee lift (knee height)','lowerleg01.L',2,'mm'),'superman':('2','leg lift (ankle height)','foot.L',2,'mm'),
    'chair_pose':('2','knee angle','kneeang.L',None,'deg'),'savasana':('0','none','',None,''),'seated_breath':('0','none','',None,'')}
 def rawdir(move):
-    for d in ('raw9hbL','rawfix','raw8a','raw7a','raw6a'):
+    for d in ('raw9a','raw9hbL','rawfix','raw8a','raw7a','raw6a'):
         if glob.glob(f'{HERE}/{d}/{move}-claylight-a*.png'): return d
 def depth(move,fs):
     cls,name,key,comp,unit=M[move]
@@ -39,6 +43,7 @@ def depth(move,fs):
     d=json.load(open(f'{HERE}/motion_{move}.json')); ts=sorted(d,key=float); tv=[float(t) for t in ts]
     v=[(d[t][key][comp]*1000 if comp is not None else d[t][key]) for t in ts]
     val=lambda t:float(np.interp(t,tv,v)); v0,v1=val(0.0),val(1.0)
+    if abs(v1-v0)<1e-6: v1=v0+1.0       # a held pose that does not move on this joint: depth stays 0 (guard against a zero division)
     if move=='happy_baby':
         return {f:abs(2*(val(f/100)-v0)/(v1-v0)-1) for f in fs},(v0,v1)
     return {f:min(max((val(f/100)-v0)/(v1-v0),0.0),1.0) for f in fs},(v0,v1)
