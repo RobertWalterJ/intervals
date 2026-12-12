@@ -1,12 +1,14 @@
 package io.github.robertwalterj.intervals;
 
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
+import com.getcapacitor.JSObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.PrintWriter;
@@ -27,6 +29,18 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(IntervalsNativePlugin.class);
         installCrashHandler(getApplicationContext());
         super.onCreate(savedInstanceState);
+    }
+
+    /** The End button on the workout card opens the app with an action id; the page shows its end confirm. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String id = intent == null ? null : intent.getStringExtra(CardNotifier.EXTRA_ACTION);
+        if (id == null) return;
+        intent.removeExtra(CardNotifier.EXTRA_ACTION);
+        JSObject o = new JSObject();
+        o.put("id", id);
+        IntervalsNativePlugin.emit("action", o);
     }
 
     /** The bridge exists once load() returns, so the renderer-death hook goes in here. */

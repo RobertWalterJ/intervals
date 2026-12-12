@@ -44,11 +44,22 @@ final class CardNotifier {
         nm.createNotificationChannel(c);
     }
 
-    static PendingIntent openApp(Context ctx) {
+    /** Card buttons that open the app instead of acting in the background. */
+    static final java.util.Set<String> OPEN_ACTIONS = java.util.Collections.singleton("end");
+    static final String EXTRA_ACTION = "io.github.robertwalterj.intervals.CARD_OPEN_ACTION";
+
+    static PendingIntent openApp(Context ctx) { return openApp(ctx, null, 0); }
+
+    /** Opens the app; with an action id, MainActivity hands it to the page as an "action" event. */
+    static PendingIntent openApp(Context ctx, String action, int code) {
         Intent i = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
         if (i == null) i = new Intent();
         i.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-        return PendingIntent.getActivity(ctx, 0, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        if (action != null) {
+            i.setAction(ACTION_CARD + ".open." + action); // a distinct action keeps this PendingIntent apart from the plain open
+            i.putExtra(EXTRA_ACTION, action);
+        }
+        return PendingIntent.getActivity(ctx, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     static int parseColor(String s, int fallback) {
@@ -93,8 +104,16 @@ final class CardNotifier {
             for (int i = 0; i < acts.length() && i < 3; i++) {
                 JSONObject a = acts.optJSONObject(i);
                 if (a == null) continue;
-                Intent in = new Intent(ctx, ActionReceiver.class).setAction(ACTION_CARD + "." + a.optString("id")).putExtra("id", a.optString("id"));
-                PendingIntent pi = PendingIntent.getBroadcast(ctx, 100 + i, in, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                String id = a.optString("id");
+                PendingIntent pi;
+                if (OPEN_ACTIONS.contains(id)) {
+                    // End opens the app and asks there, so a stray tap in a pocket never ends a workout.
+                    // Android 12+ blocks starting an activity from a broadcast, so this is an activity intent.
+                    pi = openApp(ctx, id, 100 + i);
+                } else {
+                    Intent in = new Intent(ctx, ActionReceiver.class).setAction(ACTION_CARD + "." + id).putExtra("id", id);
+                    pi = PendingIntent.getBroadcast(ctx, 100 + i, in, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                }
                 b.addAction(0, a.optString("title", a.optString("id")), pi);
             }
         }

@@ -292,8 +292,8 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
 .pbar{width:100%;max-width:300px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--on) 22%,transparent);margin:14px auto 0;overflow:hidden}
 .pbar b{display:block;height:100%;width:100%;background:var(--on);transform-origin:left center;transform:scaleX(0)}
 .rrep{font-weight:800;font-stretch:70%;letter-spacing:.1em;text-transform:uppercase;font-size:1rem;margin-top:12px;min-height:1.4em}
-.rnext{display:flex;gap:10px;align-items:baseline;justify-content:center;font-stretch:62%;font-weight:900;text-transform:uppercase;font-size:1.5rem;letter-spacing:.01em;min-height:1.4em}
-.rnext .k{color:inherit;opacity:.65;font-size:.85rem;font-stretch:70%}
+.rnext{display:flex;gap:10px;align-items:baseline;justify-content:center;line-height:1.05;text-align:left;font-stretch:62%;font-weight:900;text-transform:uppercase;font-size:1.5rem;letter-spacing:.01em;min-height:1.4em}
+.rnext .k{color:inherit;opacity:.65;font-size:.85rem;font-stretch:70%;white-space:nowrap;flex:none}
 .rstrip{--sh:48px;padding-top:6px}
 .rstats{display:flex;justify-content:space-between}
 .rstats div{display:flex;flex-direction:column}
@@ -475,6 +475,10 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 .mvdots{display:flex;gap:4px;justify-content:center;width:100%;max-width:340px;height:10px;align-items:center}
 .mvdots i{flex:0 1 8px;height:8px;border-radius:50%;background:var(--on);opacity:.25}
 .mvdots i.done{opacity:.7} .mvdots i.cur{opacity:1;transform:scale(1.4)}
+/* guided, not lib: the middle block sizes to the space it is given, so the cue and dots never spill onto the Next row */
+#run.guided:not(.lib) .rmid{container-type:size;overflow:clip}
+#run.guided:not(.lib) .count{font-size:min(clamp(120px,34vw,220px),max(64px,calc(100cqh - 250px)))}
+@container (max-height:420px){#run.guided .mvname{font-size:clamp(1.9rem,9vw,2.6rem)}#run.guided .mvbot{margin-top:10px;gap:0}#run.guided .mvcue{min-height:0;font-size:.92rem}#run.guided .mvdots{display:none}}
 .pk-act{text-align:center;padding:0 28px}
 /* set-up sheet */
 .steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
@@ -875,7 +879,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.7.5'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.7.6'; /* keep in step with VERSION in sw.js */
 /* Native Android shell (Capacitor). Every native path is gated on NATIVE, so the browser app is untouched. */
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const nplug = n => { try { return Capacitor.registerPlugin(n); } catch (e) { return null; } };
@@ -2896,7 +2900,7 @@ function cardInfo() {
   return { title, head, endsAt: segEnd || endMs || 0, body: parts.join(' · '), d: { seq: R.seq, cum: R.cum, cumTot: R.cumTot, idx: R.idx, frac: R.frac || 0, name, label, time } };
 }
 function cardActions() {
-  const a = [{ action: 'toggle', title: R && R.paused ? 'Resume' : 'Pause' }, { action: 'skip', title: 'Skip' }];
+  const a = [{ action: 'toggle', title: R && R.paused ? 'Resume' : 'Pause' }, { action: 'skip', title: 'Skip' }, { action: 'end', title: 'End' }];
   const mx = typeof Notification.maxActions === 'number' ? Notification.maxActions : a.length; return a.slice(0, mx);
 }
 /* loud = a phase change with the screen off: it renotifies and vibrates that activity's pattern. Every other update is silent. */
@@ -2919,6 +2923,7 @@ function cardSync(force) {
   cardPost(info, false);
 }
 function cardAction(a) {   /* from the web card or, natively, the foreground service */
+  if (a === 'end') { if (R && $('conf').hidden) { kick(); askEnd(); } return; }   /* End opens the app; the confirm decides */
   if (!R || R.pre) return; kick(); if (a === 'toggle') togglePause(); else if (a === 'skip') nextStep(); }
 function closeNotifs() { if (NATIVE) return; try { if (swReg) swReg.getNotifications({ tag: 'intervals-session' }).then(l => l.forEach(n => n.close())).catch(() => {}); } catch (e) {} }
 function cardDone(ended, dist, dur, gain, quiet) {
@@ -3327,7 +3332,7 @@ function nativeSessionStart() {
   renderUpdate(); crumb('nativeSessionStart');
   const s0 = R.seq[0], r0 = R;
   IN.startSession({ title: 'Get ready', text: R.w.name, endsAt: R.pre ? R.pre.end : 0, color: HEX[AK[s0.act]], paused: false, gps: !!R.use,
-    actions: [{ id: 'toggle', title: 'Pause' }, { id: 'skip', title: 'Skip' }] })
+    actions: [{ id: 'toggle', title: 'Pause' }, { id: 'skip', title: 'Skip' }, { id: 'end', title: 'End' }] })
     .then(res => {
       crumb('startSession resolved');
       if (R !== r0) { IN.stopSession({}).catch(() => {}); return; }   /* the run ended while the service was starting */
@@ -3349,7 +3354,7 @@ function nativeCardPost(info) {
   const live = !R.paused && info.endsAt > Date.now();
   IN.updateCard({ title: (R.paused ? 'PAUSED · ' : '') + (live || R.paused ? info.head : info.title), text: info.body, endsAt: live ? Math.round(info.endsAt) : 0,
     color: R.paused ? HEX.rest : HEX[key], paused: !!R.paused, progress: pct,
-    actions: [{ id: 'toggle', title: R.paused ? 'Resume' : 'Pause' }, { id: 'skip', title: 'Skip' }] }).catch(() => {});
+    actions: [{ id: 'toggle', title: R.paused ? 'Resume' : 'Pause' }, { id: 'skip', title: 'Skip' }, { id: 'end', title: 'End' }] }).catch(() => {});
 }
 /* every upcoming change of step that does not depend on GPS, so the service can vibrate and banner it on time */
 function nativeSched() {
