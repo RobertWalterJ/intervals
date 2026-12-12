@@ -82,7 +82,7 @@ def encode(move,c,outs,OUT):
         '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','pc',
         '-c:v','libx264','-crf','26','-preset','veryslow','-movflags','+faststart',p],capture_output=True,text=True)
     dec=f'{tmp}/dec_{os.getpid()}'; os.makedirs(dec,exist_ok=True)
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',p,'-vf','select=not(mod(n\\,15)),scale=in_color_matrix=bt709:in_range=pc:out_range=pc','-vsync','0',f'{dec}/d%02d.png'],capture_output=True,text=True)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',p,'-vf','select=not(mod(n\\,15)),scale=in_color_matrix=bt709:in_range=pc:out_range=pc','-fps_mode','passthrough',f'{dec}/d%02d.png'],capture_output=True,text=True)
     worst=0; first=None; nd=0
     for dn in sorted(glob.glob(f'{dec}/d*.png')):
         a=np.asarray(Image.open(dn).convert('RGB'),np.int32); nd+=1

@@ -56,6 +56,13 @@ if (-not (Test-Path (Join-Path $env:FONT_DIR 'DejaVuSans-Bold.ttf'))) {
     Copy-Item (Join-Path $x 'dejavu-fonts-ttf-2.37\ttf\DejaVuSans.ttf'), (Join-Path $x 'dejavu-fonts-ttf-2.37\ttf\DejaVuSans-Bold.ttf') $env:FONT_DIR
 }
 
+Write-Host '== MPFB2 shape file (render_v2.py reads it from $env:MPFB_TARGETS; MakeHuman CC0 data)'
+$mt = Join-Path $env:MPFB_TARGETS 'buttocks\buttocks-volume-incr.target.gz'
+if (-not (Test-Path $mt)) {
+    New-Item -ItemType Directory -Force (Split-Path $mt -Parent) | Out-Null
+    Invoke-WebRequest 'https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/buttocks/buttocks-volume-incr.target.gz' -OutFile $mt
+}
+
 Write-Host '== Move library and the current app clips (from main, read only)'
 & git -C $ROOT fetch --depth 1 origin main
 $tmpHtml = Join-Path $env:TEMP 'intervals-index.html'
