@@ -882,7 +882,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.7.7'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.7.8'; /* keep in step with VERSION in sw.js */
 /* Native Android shell (Capacitor). Every native path is gated on NATIVE, so the browser app is untouched. */
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const nplug = n => { try { return Capacitor.registerPlugin(n); } catch (e) { return null; } };
@@ -1145,7 +1145,8 @@ const DEMO_REV = { squat_bw: 2, chair_pose: 2, warrior_1: 2, warrior_2: 2, bridg
 const demoUrl = (id, tail) => 'moves/' + id + tail + (DEMO_REV[id] ? '?r=' + DEMO_REV[id] : '');
 const HAS_DEMO = new Set(['split_squat', 'tibialis_raise', 'downward_dog', 'side_plank', 'pigeon',
   'cat_cow', 'sl_calf_raise', 'low_lunge', 'half_split', 'bridge_pose', 'squat_bw', 'plank', 'bird_dog', 'warrior_2', 'chair_pose',
-  'seated_breath', 'warrior_1', 'supine_twist', 'ankle_rocker', 'incline_pushup', 'reverse_lunge', 'dead_bug', 'sl_glute_bridge', 'happy_baby', 'savasana']);
+  'seated_breath', 'warrior_1', 'supine_twist', 'ankle_rocker', 'incline_pushup', 'reverse_lunge', 'dead_bug', 'sl_glute_bridge', 'happy_baby', 'savasana',
+  'tempo_squat', 'pushup', 'cobra', 'clamshell', 'superman', 'wall_sit', 'glute_bridge_march', 'deep_squat_hold', 'butterfly', 'legs_up_wall']);
 const EVID = { high: 'Strong evidence', moderate: 'Moderate evidence', low: 'Limited evidence', expert: 'Expert opinion' };
 const SUBN = { lower: 'Legs', posterior: 'Glutes and hamstrings', core: 'Core', upper: 'Upper body', plyo: 'Jumps', ankle: 'Ankles', hip: 'Hips', spine: 'Spine', 'full body': 'Whole body', calf: 'Calves', hamstring: 'Hamstrings', adductor: 'Inner thigh', stretch: 'Held stretch', pose: 'Poses', flow: 'Flow', 'after a run': 'After a run' };
 const SUBK = { knee: { lower: 'Knee loading', ankle: 'Ankles and shins', posterior: 'Hamstrings' }, stretch: { ankle: 'Shins and ankles' }, mobility: {} };
