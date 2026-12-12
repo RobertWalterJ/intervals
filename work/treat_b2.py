@@ -24,6 +24,10 @@ a="wallc=kw[...,None]*wsteps[0]+(1-kw[...,None])*wsteps[1]"; assert src.count(a)
 src=src.replace(a,a+"\n        if move in PROP4: wallc=sum(w[i][...,None]*psteps[i] for i in range(4))")
 a="    whitec=oklch(0.985,0.01,h)"; assert src.count(a)==1
 src=src.replace(a,"    psteps=[oklch(top+0.08,C*0.85,h),steps[0],steps[1],steps[2]]\n"+a)
+# stretch moves (fade classes 1 and 1s): the "feel it here" region takes a cooler, icy-blue tint instead of the white used for working muscles
+TINT=set(); TINTC=(0.92,0.09,255)
+a="    whitec=oklch(0.985,0.01,h); shc=oklch(B-0.12,C,h)"; assert src.count(a)==1
+src=src.replace(a,a+"\n    if move in TINT: whitec=oklch(*TINTC)")
 # rest, breathing and passive moves: no muscle is working, so no white region (figure stays in its four tone steps)
 NOWHITE={'seated_breath','savasana','legs_up_wall'}
 a="gmn=np.clip(p['gm']/gn,0,1); fig=mix("; assert src.count(a)==1
@@ -39,7 +43,7 @@ src=src.replace(a,"P.append(dict(f=f,a=a,")
 a="fig=mix(fig,whitec,np.clip(gmn*1.35,0,0.97)[...,None])"; assert src.count(a)==1
 src=src.replace(a,"fig=mix(fig,whitec,(np.clip(gmn*1.35,0,0.97)*OPF.get(move,{}).get(p['f'],1.0))[...,None])")
 OPF={}; PFX='b2'
-ns=dict(vars(T)); ns['PROP4']=PROP4; ns['FIXN']=FIXN; ns['RAWN']=RAWN; ns['OPF']=OPF; ns['NOWHITE']=NOWHITE; exec(src,ns); T.treat=ns['treat']
+ns=dict(vars(T)); ns['PROP4']=PROP4; ns['FIXN']=FIXN; ns['RAWN']=RAWN; ns['OPF']=OPF; ns['NOWHITE']=NOWHITE; ns['TINT']=TINT; ns['TINTC']=TINTC; exec(src,ns); T.treat=ns['treat']
 HERE=T.HERE; APP=T.APP; N=T.N
 def one(move):
     c,fs,full,info=T.treat(move); outs=[T.down(x,N) for x in full]; pk=outs[-1]
@@ -68,7 +72,8 @@ def encode_cycle(move,c,outs,fps):
     r=subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate',str(fps),'-i',f'{tmp}/c%03d.png','-an',
         '-vf','scale=in_range=pc:out_range=pc:out_color_matrix=bt709,format=yuv420p',
         '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','pc',
-        '-c:v','libx264','-crf','26','-preset','veryslow','-movflags','+faststart',p],capture_output=True,text=True)
+        '-c:v','libx264','-crf','26','-preset','veryslow','-movflags','+faststart',
+        '-bsf:v','h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=1',p],capture_output=True,text=True)
     dec=f'{tmp}/dec_{os.getpid()}'; os.makedirs(dec,exist_ok=True)
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',p,'-vf','select=not(mod(n\\,12)),scale=in_color_matrix=bt709:in_range=pc:out_range=pc','-fps_mode','passthrough',f'{dec}/d%02d.png'],capture_output=True,text=True)
     worst=0; first=None; nd=0; N_=T.N

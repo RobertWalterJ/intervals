@@ -80,7 +80,8 @@ def encode(move,c,outs,OUT):
     r=subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i',f'{tmp}/list.txt','-an',
         '-vf','fps=30,scale=in_range=pc:out_range=pc:out_color_matrix=bt709,format=yuv420p',
         '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','pc',
-        '-c:v','libx264','-crf','26','-preset','veryslow','-movflags','+faststart',p],capture_output=True,text=True)
+        '-c:v','libx264','-crf','26','-preset','veryslow','-movflags','+faststart',
+        '-bsf:v','h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=1',p],capture_output=True,text=True)
     dec=f'{tmp}/dec_{os.getpid()}'; os.makedirs(dec,exist_ok=True)
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',p,'-vf','select=not(mod(n\\,15)),scale=in_color_matrix=bt709:in_range=pc:out_range=pc','-fps_mode','passthrough',f'{dec}/d%02d.png'],capture_output=True,text=True)
     worst=0; first=None; nd=0

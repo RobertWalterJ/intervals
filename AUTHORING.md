@@ -30,7 +30,15 @@ Read these first. They are the model to copy:
 6. **Finals:** add `work/run_b3c.sh` (then `run_b3d.sh`, `run_b3e.sh`), a copy of `run_b3b.sh` with raw folder `raw11a`/`raw12a`/`raw13a`, markers `b3c_`/`b3cr_` (and so on), and the batch's moves. Add the raw folder to `treat_fade.py`'s rawdir.
 7. **Clip checks:** `jj` clean, and in the treat log `corner_max_diff` at most 2 and `loop_border_max_diff` 0. Wall moves (`wall_slide`, `lat_wall`, `supine_hamstring_wall`, `doorway_chest`) are the exception: the wall reaches the frame edge, so those two numbers are expected to be high, as they were for `wall_sit` and `legs_up_wall`.
 8. **Colour tags:** the mp4 must carry bt709 primaries, transfer and matrix, plus full range. With ffmpeg 9.1 the 3B clips came out missing primaries and transfer. Fix it in the encode (treat_b2 and treat_fade) with `-color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range pc`, or remux afterwards with `-c copy -bsf:v h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=1`. Check with ffprobe.
-9. **Push:** commit `app\<move>.mp4`, `.webp` and `-thumb.webp` into `clips/batch3c/` (then `3d`, `3e`) with `git add -f`, plus each batch's 5-frame sheets in `clips/batch3c/sheets/`. Commit the scripts and poses too. Push only to `render-pipeline`, never to `main`.
+9. **Push:** commit both versions with `git add -f`: `app\<move>.mp4`, `.webp` and `-thumb.webp` into `clips/batch3c/` (then `3d`, `3e`), and the timed-highlight copies from `app_fade\` into `clips/batch3c/fade/`. Commit them plus each batch's 5-frame sheets in `clips/batch3c/sheets/`. Commit the scripts and poses too. Push only to `render-pipeline`, never to `main`.
+
+## Highlight: timed white, icy blue for stretches (Robert's decision)
+
+The app will ship the **timed** copies from `treat_fade.py` (`app_fade\`), not the steady-white ones:
+- **Strength (class 2):** white always on, pulsing from 55% to 100% with the load. **Holds (class 3):** constant. **Rest (class 0):** none.
+- **Stretches (classes 1 and 1s):** the highlight fades in near full depth and is tinted **icy blue** (`TINTC=(0.92,0.09,255)` in `treat_b2.py`), so stretch reads differently from work. `treat_fade.py` applies the tint automatically to every move whose M class is 1 or 1s.
+- Every new move needs a correct M row in `treat_fade.py`: class, driving joint, motion key, component and unit, as the existing rows show. Choose the class from the cue: holding a stretch or mobilising a joint is 1 or 1s; working against load is 2; a static strength hold is 3.
+- **Batch 3B:** please push the `app_fade\` copies of the nine 3B moves into `clips/batch3b/fade/`. They are all class 2 or 3, so they need no re-render and no tint.
 
 ## Move notes
 

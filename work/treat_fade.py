@@ -54,6 +54,7 @@ def depth(move,fs):
         return {f:abs(2*(val(f/100)-v0)/(v1-v0)-1) for f in fs},(v0,v1)
     return {f:min(max((val(f/100)-v0)/(v1-v0),0.0),1.0) for f in fs},(v0,v1)
 def one(move):
+    B.TINT.clear(); B.TINT.update(m for m,v in M.items() if v[0] in ('1','1s'))   # stretches get the cooler tint (treat_b2 TINT)
     raw=rawdir(move); T.RAW=raw; B.ns['RAW']=raw; B.ns['FILL_RENDER']=0.85 if raw=='raw6a' else T.FILL
     cls=M[move][0]; fn=CLS[cls][1]
     if move in B.CYCLE:
