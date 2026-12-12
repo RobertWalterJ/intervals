@@ -311,6 +311,9 @@ button.srow{width:100%;background:none;border-left:0;border-right:0;border-top:0
 .hold .trk{stroke:currentColor;opacity:.3;fill:none}
 .hold .ring{stroke:currentColor;fill:none;stroke-linecap:round;stroke-dasharray:125.66;stroke-dashoffset:125.66;transform:rotate(-90deg);transform-origin:center}
 .hold .sqr{fill:currentColor}
+.hold{transform:scale(calc(1 + var(--hp,0) * .3));transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.hold.on{transition:none}
+.hold.on .trk{opacity:.45}
 #rPause{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.94);color:#fff;--focus:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
 #rPause .disp{font-size:clamp(4.5rem,24vw,7rem);font-stretch:62%}
 #rPause .btn{width:min(100%,320px);background:#fff;color:#000}
@@ -879,7 +882,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.7.6'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.7.7'; /* keep in step with VERSION in sw.js */
 /* Native Android shell (Capacitor). Every native path is gated on NATIVE, so the browser app is untouched. */
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const nplug = n => { try { return Capacitor.registerPlugin(n); } catch (e) { return null; } };
@@ -3238,9 +3241,10 @@ function askEnd() {
 /* hold to end: the ring fills over 1.5 s, then the workout ends. A keyboard click falls back to the confirm. */
 function holdEnd(btn) {
   const ring = btn.querySelector('.ring'), C = 125.66; let t0 = 0, raf = 0;
-  const stop = () => { cancelAnimationFrame(raf); t0 = 0; ring.style.strokeDashoffset = C; };
-  const step = () => { if (!t0) return; const p = Math.min(1, (performance.now() - t0) / 1500); ring.style.strokeDashoffset = String(C * (1 - p)); if (p >= 1) { stop(); if (R) finish(true); return; } raf = requestAnimationFrame(step); };
-  btn.addEventListener('pointerdown', () => { if (!R || t0) return; t0 = performance.now(); raf = requestAnimationFrame(step); });
+  /* while held the button grows with the ring; let go and it springs back */
+  const stop = () => { cancelAnimationFrame(raf); t0 = 0; ring.style.strokeDashoffset = C; btn.classList.remove('on'); btn.style.setProperty('--hp', 0); };
+  const step = () => { if (!t0) return; const p = Math.min(1, (performance.now() - t0) / 1500); ring.style.strokeDashoffset = String(C * (1 - p)); btn.style.setProperty('--hp', (1 - (1 - p) * (1 - p)).toFixed(3)); if (p >= 1) { stop(); if (R) finish(true); return; } raf = requestAnimationFrame(step); };
+  btn.addEventListener('pointerdown', () => { if (!R || t0) return; t0 = performance.now(); btn.classList.add('on'); raf = requestAnimationFrame(step); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
   btn.addEventListener('contextmenu', e => e.preventDefault());
   btn.addEventListener('click', e => { if (e.detail === 0) askEnd(); });
