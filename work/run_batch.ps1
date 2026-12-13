@@ -1,7 +1,7 @@
 # Windows runner for the batch queue scripts (run_b3b.sh and later). Same commands and settings as the bash script;
 # only paths and the device differ. Reads the raw folders and the move list from the .sh file.
 # Per move: app layers (resumable), motion check (c), joint audit (j), treat_b2, treat_fade, then the checks:
-# jj.py must print no flags, corner_max_diff at most 2, loop_border_max_diff 0, frames_checked above 0.
+# jj.py must print no flags, corner_max_diff at most 2 (3 for knee moves), loop_border_max_diff 0, frames_checked above 0.
 # A passing move's mp4, webp and thumb go to clips/<batch>/ and are pushed to render-pipeline. A failing move stops the run.
 # usage: .\run_batch.ps1 run_b3b.sh [-Skip sit_to_stand]
 param([Parameter(Mandatory)][string]$Script, [string[]]$Skip = @())
@@ -53,7 +53,8 @@ def f(o,k):
             else: yield from f(b,k)
 c=list(f(d,'corner_max_diff')); l=list(f(d,'loop_border_max_diff')); n=list(f(d,'frames_checked'))
 wall='$m' in ('wall_slide','lat_wall','supine_hamstring_wall','doorway_chest','couch_stretch','soleus_stretch','pnf_hamstring','short_foot')   # the wall (or, for short_foot, the close-up legs) reaches the frame edge (AUTHORING.md step 7)
-ok=bool(c) and bool(l) and bool(n) and (wall or (max(c)<=2 and max(l)==0)) and min(n)>0
+knee='$m' in ('seated_tibialis','heel_squat','atg_split_squat','nordic_curl','patrick_step','heel_walk','toe_walk','backward_walk','sissy_squat','deep_lunge_hold','couch_stretch')   # knee lime #A6F20D decodes 3 off on this encoder even on an empty frame (Robert approved 3 for knee)
+ok=bool(c) and bool(l) and bool(n) and (wall or (max(c)<=(3 if knee else 2) and max(l)==0)) and min(n)>0
 print(('PASS' if ok else 'FAIL'),'corner',c,'border',l,'checked',n)
 "@
     "{0}  {1:N1} min  {2}  jj flags: {3}" -f $m, $sw.Elapsed.TotalMinutes, $chk, $jj.Count
