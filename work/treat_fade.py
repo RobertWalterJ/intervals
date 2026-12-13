@@ -34,8 +34,24 @@ M.update({'sit_to_stand':('2','knee angle','kneeang.L',None,'deg'),'step_up':('2
    'good_morning':('2','hip hinge (head height)','head',2,'mm'),'bent_knee_calf':('2','heel height (ankle joint)','foot.L',2,'mm'),
    'fire_hydrant':('2','top knee lift (knee height)','lowerleg01.L',2,'mm'),'chair_dip':('2','elbow angle','elbow.L',None,'deg'),
    'mountain_climber':('3','alternating knee drive (constant white)','head',2,'mm'),'squat_jump':('3','jump (constant white)','head',2,'mm')})
+# batches 3C to 3E (cycle moves use the 'phase' key their cycle json carries, constant white)
+M.update({'skater_hop':('3','lateral bound (constant white)','head',2,'mm'),'split_jump':('3','jump (constant white)','head',2,'mm'),
+   'seated_tibialis':('2','toe lift (toe height)','toe2-1.L',2,'mm'),'heel_walk':('3','walking on the heels (constant white)','phase',None,''),
+   'toe_walk':('3','walking on the toes (constant white)','phase',None,''),'backward_walk':('3','walking backward (constant white)','phase',None,''),
+   'atg_split_squat':('2','front knee angle','kneeang.L',None,'deg'),'patrick_step':('2','knee angle of the step leg','kneeang.L',None,'deg'),
+   'heel_squat':('2','knee angle','kneeang.L',None,'deg'),'nordic_curl':('2','forward lean (head height)','head',2,'mm'),
+   'sissy_squat':('2','knee angle','kneeang.L',None,'deg'),'deep_lunge_hold':('1s','hip drop (pelvis height)','upperleg01.L',2,'mm'),
+   'cossack_squat':('1','side squat (head height)','head',2,'mm'),'couch_stretch':('1s','torso rise (head height)','head',2,'mm'),
+   'open_book':('1','top arm opening (wrist height)','wrist.L',2,'mm'),'worlds_greatest':('1','top arm reach (wrist height)','wrist.L',2,'mm'),
+   'hip_9090':('1','knee switch (knee height)','lowerleg01.L',2,'mm'),'ankle_circles':('3','ankle circles (constant white)','phase',None,''),
+   'wall_slide':('1','arm slide (wrist height)','wrist.L',2,'mm'),'short_foot':('3','foot shortening (constant white)','head',2,'mm'),
+   'malasana':('1s','squat depth (pelvis height)','upperleg01.L',2,'mm'),'kneeling_shin':('1s','lean back (head height)','head',2,'mm'),
+   'cross_body_shoulder':('1s','arm across (wrist side shift)','wrist.R',0,'mm'),'soleus_stretch':('1s','knee bend','kneeang.L',None,'deg'),
+   'doorway_chest':('1s','chest through the door (head forward)','head',1,'mm'),'lat_wall':('1s','hips back (pelvis height)','upperleg01.L',2,'mm'),
+   'supine_hamstring_wall':('1s','leg up the wall (ankle height)','foot.L',2,'mm'),'pnf_hamstring':('1','leg rises up the wall (ankle height)','foot.L',2,'mm'),
+   'sun_salute_a':('1','forward fold (head height)','head',2,'mm')})
 def rawdir(move):
-    for d in ('raw9a','raw9hbL','rawfix','raw8a','raw7a','raw6a','raw10a'):
+    for d in ('raw9a','raw9hbL','rawfix','raw8a','raw7a','raw6a','raw10a','raw11a','raw12a','raw13a'):
         if glob.glob(f'{HERE}/{d}/{move}-claylight-a*.png'): return d
 def depth(move,fs):
     cls,name,key,comp,unit=M[move]

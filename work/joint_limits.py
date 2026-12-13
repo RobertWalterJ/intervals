@@ -162,3 +162,23 @@ MOVE_CTX.update({
  'mountain_climber':{**_ctx('wrist_loaded')},
  'squat_jump':    {**_ctx('ankle_loaded')},
 })
+# batches 3C to 3E
+MOVE_CTX.update({
+ 'skater_hop':      {**_ctx('ankle_loaded')},
+ 'split_jump':      {**_ctx('ankle_loaded'),**_ctx('hip_back_leg')},
+ 'atg_split_squat': {**_ctx('ankle_loaded'),**_ctx('hip_back_leg'),**_ctx('hip_deep_squat',('L',))},
+ 'patrick_step':    {**_ctx('ankle_loaded')},
+ 'heel_squat':      {**_ctx('ankle_loaded'),**_ctx('hip_deep_squat')},
+ 'nordic_curl':     {**_ctx('foot_top_floor')},
+ 'sissy_squat':     {**_ctx('ankle_loaded')},
+ 'deep_lunge_hold': {**_ctx('ankle_loaded',('L',)),**_ctx('foot_top_floor',('R',)),**_ctx('hip_back_leg'),**_ctx('hip_deep_squat',('L',))},
+ 'cossack_squat':   {**_ctx('ankle_loaded'),**_ctx('hip_deep_squat')},
+ 'couch_stretch':   {**_ctx('ankle_loaded',('L',)),**_ctx('foot_top_floor',('R',)),**_ctx('hip_back_leg',('R',))},
+ 'worlds_greatest': {**_ctx('ankle_loaded',('L',)),**_ctx('foot_top_floor',('R',)),**_ctx('hip_back_leg',('R',)),**_ctx('hip_deep_squat',('L',)),**_ctx('wrist_loaded')},
+ 'hip_9090':        {**_ctx('wrist_loaded')},
+ 'malasana':        {**_ctx('ankle_loaded'),**_ctx('hip_deep_squat')},
+ 'kneeling_shin':   {**_ctx('foot_top_floor')},
+ 'soleus_stretch':  {**_ctx('ankle_loaded')},
+ 'lat_wall':        {**_ctx('wrist_loaded')},
+ 'sun_salute_a':    {**_ctx('hip_deep_stretch'),**_ctx('wrist_loaded')},
+})

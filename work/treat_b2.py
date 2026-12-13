@@ -14,11 +14,19 @@ T.LOOP.update(tempo_squat=6.0,glute_bridge_march=3.6,pushup=3.4,wall_sit=4.0,dee
 # batch 3B (raw10a)
 T.HOLD.update(sit_to_stand=(0.5,0.8),step_up=(0.4,0.8),bulgarian_split=(0.4,0.6),sl_rdl=(0.4,0.8),good_morning=(0.4,0.8),bent_knee_calf=(0.4,0.8),fire_hydrant=(0.3,0.7),chair_dip=(0.4,0.6),mountain_climber=(0.0,0.0),squat_jump=(0.4,0.1))
 T.LOOP.update(sit_to_stand=4.0,step_up=3.6,bulgarian_split=3.8,sl_rdl=4.0,good_morning=3.8,bent_knee_calf=3.2,fire_hydrant=3.4,chair_dip=3.4,mountain_climber=1.2,squat_jump=3.0)
+# batch 3C (raw11a), 3D (raw12a), 3E (raw13a)
+T.HOLD.update(skater_hop=(0.0,0.0),split_jump=(0.0,0.0),seated_tibialis=(0.4,0.6),atg_split_squat=(0.4,0.8),patrick_step=(0.4,0.6),heel_squat=(0.4,0.8),nordic_curl=(0.5,0.6),
+  sissy_squat=(0.4,0.6),deep_lunge_hold=(0.5,1.0),cossack_squat=(0.4,0.8),couch_stretch=(0.5,1.0),open_book=(0.4,1.0),worlds_greatest=(0.4,1.0),hip_9090=(0.3,0.3),wall_slide=(0.4,0.6),short_foot=(0.5,0.8),
+  malasana=(0.5,1.0),kneeling_shin=(0.5,1.0),cross_body_shoulder=(0.5,1.0),soleus_stretch=(0.5,1.0),doorway_chest=(0.5,1.0),lat_wall=(0.5,1.0),supine_hamstring_wall=(0.5,1.0),pnf_hamstring=(0.5,1.0),sun_salute_a=(0.5,0.8))
+T.LOOP.update(skater_hop=2.6,split_jump=2.6,seated_tibialis=3.0,atg_split_squat=4.0,patrick_step=3.2,heel_squat=3.8,nordic_curl=4.4,
+  sissy_squat=4.0,deep_lunge_hold=4.5,cossack_squat=4.4,couch_stretch=4.5,open_book=4.4,worlds_greatest=4.8,hip_9090=6.0,wall_slide=4.0,short_foot=3.4,
+  malasana=4.5,kneeling_shin=4.5,cross_body_shoulder=4.5,soleus_stretch=4.5,doorway_chest=4.5,lat_wall=4.5,supine_hamstring_wall=4.5,pnf_hamstring=4.5,sun_salute_a=6.0)
 ORDER='seated_breath savasana warrior_1 supine_twist happy_baby ankle_rocker incline_pushup reverse_lunge dead_bug sl_glute_bridge'.split()
 # incline push up: the box takes the figure's own four tone steps, each one step lighter
 import inspect
 PROP4={'incline_pushup'}
 PROP4.update({'sit_to_stand','step_up','bulgarian_split','chair_dip'})      # batch 3B props take the figure's own tone steps
+PROP4.update({'seated_tibialis','heel_squat','patrick_step','nordic_curl','sissy_squat','ankle_circles','doorway_chest'})      # batch 3C to 3E props
 src=inspect.getsource(T.treat)
 a="wallc=kw[...,None]*wsteps[0]+(1-kw[...,None])*wsteps[1]"; assert src.count(a)==1
 src=src.replace(a,a+"\n        if move in PROP4: wallc=sum(w[i][...,None]*psteps[i] for i in range(4))")
@@ -63,6 +71,7 @@ def one(move):
     pk.save(f'{HERE}/{PFX}_{move}_peak.png'); outs[0].save(f'{HERE}/{PFX}_{move}_start.png'); outs[len(outs)//2].save(f'{HERE}/{PFX}_{move}_mid.png')
     json.dump(r,open(f'{HERE}/{PFX}_{move}.json','w')); print(move,r,flush=True)
 CYCLE={'dead_bug':'spring_dead_bug.json','happy_baby':'spring_happy_baby.json'}
+CYCLE.update({m:f'cycle_{m}.json' for m in ('heel_walk','toe_walk','backward_walk','ankle_circles')})      # batch 3C/3D cycle moves (moves11/12 calib writes them)
 def encode_cycle(move,c,outs,fps):
     import subprocess,glob
     tmp=f'{HERE}/app_{move}'; os.makedirs(tmp,exist_ok=True)

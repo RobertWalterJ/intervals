@@ -23,9 +23,11 @@ foreach ($m in $moves) {
     $sw = [Diagnostics.Stopwatch]::StartNew()
     Remove-Item Env:REDO, Env:RAWA -ErrorAction SilentlyContinue
     $env:SKIP = '1'; $env:RAW = $rawA
+    $TA = $T13
+    if (Test-Path "ts_$m.txt") { $TA = (Get-Content "ts_$m.txt" -Raw).Trim() }      # cycle moves: one frame per loop step (written below for 3C/3D)
     $try = 0
     while (-not (Test-Path "${tag}r_$m.done")) {
-        $rc = Invoke-Py "log_${tag}_$m.txt" @('render_v8.py', $m, $T13, '960', '16', 'light', 'a')
+        $rc = Invoke-Py "log_${tag}_$m.txt" @('render_v8.py', $m, $TA, '960', '16', 'light', 'a')
         if ($rc -eq 0) { 'done' | Set-Content "${tag}r_$m.done" } elseif (++$try -ge 3) { throw "$m render failed 3 times: see log_${tag}_$m.txt.err" } else { Start-Sleep 5 }
     }
     Remove-Item Env:SKIP
@@ -50,7 +52,8 @@ def f(o,k):
             if a==k: yield b
             else: yield from f(b,k)
 c=list(f(d,'corner_max_diff')); l=list(f(d,'loop_border_max_diff')); n=list(f(d,'frames_checked'))
-ok=bool(c) and bool(l) and bool(n) and max(c)<=2 and max(l)==0 and min(n)>0
+wall='$m' in ('wall_slide','lat_wall','supine_hamstring_wall','doorway_chest')   # the wall reaches the frame edge (AUTHORING.md step 7)
+ok=bool(c) and bool(l) and bool(n) and (wall or (max(c)<=2 and max(l)==0)) and min(n)>0
 print(('PASS' if ok else 'FAIL'),'corner',c,'border',l,'checked',n)
 "@
     "{0}  {1:N1} min  {2}  jj flags: {3}" -f $m, $sw.Elapsed.TotalMinutes, $chk, $jj.Count
@@ -60,8 +63,15 @@ print(('PASS' if ok else 'FAIL'),'corner',c,'border',l,'checked',n)
     $dst = Join-Path $ROOT "clips\$batch"; New-Item -ItemType Directory -Force $dst | Out-Null
     foreach ($e in 'mp4', 'webp') { Copy-Item (Join-Path $ROOT "app\$m.$e") $dst }
     Copy-Item (Join-Path $ROOT "app\$m-thumb.webp") $dst
+    $fd = Join-Path $dst 'fade'; $sd = Join-Path $dst 'sheets'; New-Item -ItemType Directory -Force $fd, $sd | Out-Null
+    foreach ($f in "$m.mp4", "$m.webp", "$m-thumb.webp") { Copy-Item (Join-Path $ROOT "app_fade\$f") $fd }
+    & $PY sheet5.py clip (Join-Path $ROOT "app_fade\$m.mp4") (Join-Path $sd "$m.png") | Out-Null
+    foreach ($f in (Join-Path $dst "$m.mp4"), (Join-Path $fd "$m.mp4")) {
+        $tags = (& ffprobe -v error -show_entries stream=color_range,color_space,color_transfer,color_primaries -of csv=p=0 $f) -join ''
+        if ($tags -ne 'pc,bt709,bt709,bt709') { throw "$m colour tags wrong in ${f}: $tags" }
+    }
     $g = @('-C', $ROOT, '-c', 'user.name=Claude', '-c', 'user.email=noreply@anthropic.com')
-    & git @g add -f "clips/$batch/$m.mp4" "clips/$batch/$m.webp" "clips/$batch/$m-thumb.webp"
+    & git @g add -f "clips/$batch/$m.mp4" "clips/$batch/$m.webp" "clips/$batch/$m-thumb.webp" "clips/$batch/fade/$m.mp4" "clips/$batch/fade/$m.webp" "clips/$batch/fade/$m-thumb.webp" "clips/$batch/sheets/$m.png"
     & git @g commit -q -m "$batch final: $m (Windows GPU render, 960/16)" -m 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'
     for ($i = 0; $i -lt 5; $i++) {
         & git @g pull -q --rebase --autostash origin render-pipeline

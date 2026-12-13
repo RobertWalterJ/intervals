@@ -4,6 +4,12 @@ import bpy,bmesh,studio as S,pose,moves3d as M,render_v2 as R2
 import moves7,moves8,moves9
 try: import moves10
 except Exception as _ex10: print('MOVES10 import failed',repr(_ex10),flush=True)
+try: import moves11
+except Exception as _ex11: print('MOVES11 import failed',repr(_ex11),flush=True)
+try: import moves12
+except Exception as _ex12: print('MOVES12 import failed',repr(_ex12),flush=True)
+try: import moves13
+except Exception as _ex13: print('MOVES13 import failed',repr(_ex13),flush=True)
 from mathutils import Vector as V, Matrix
 from mathutils.bvhtree import BVHTree
 Rx_=pose.Rx
@@ -518,6 +524,7 @@ def main(move,ts,size,samples,settings,tag):
                 for o in bpy.data.objects:
                     if o.type!='MESH' or o.name.startswith('st_') or o.hide_render or 'eyebrow' in o.name or 'eyelash' in o.name: continue
                     ev=o.evaluated_get(dg); me=ev.to_mesh(); pts+=[ev.matrix_world@v.co for v in list(me.vertices)[::5]]; ev.to_mesh_clear()
+            if mv.get("frame_pts"): pts=mv["frame_pts"](pts)      # optional close framing (moves12 short_foot)
             a_,e_=math.radians(az),math.radians(el); d_=V((math.sin(a_)*math.cos(e_),-math.cos(a_)*math.cos(e_),math.sin(e_)))
             rt=(-d_).cross(V((0,0,1))); rt.normalize(); up=rt.cross(-d_)
             if mv.get('prop') and mv.get('prop_frame'):
