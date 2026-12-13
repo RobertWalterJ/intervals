@@ -161,7 +161,12 @@ svg{display:block}
 .resume .tx b{font-size:1.25rem;font-stretch:62%;font-weight:900;text-transform:uppercase;line-height:1.02;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .resume .tx span{font-size:.82rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .resume .btn{flex:none;min-height:48px;padding:0 20px}
-.hero h2{font-size:clamp(1.5rem,7vw,2rem)}
+.hero{padding:14px 16px;gap:10px;border-radius:20px}
+.hero h2{font-size:clamp(1.4rem,6.5vw,1.8rem)}
+.hero .sm{display:block;white-space:nowrap;text-overflow:ellipsis;margin-top:4px}
+.hero .stats{--ns:1.9rem;gap:22px;flex-wrap:nowrap}
+.hero .btn.primary{min-height:52px}
+.hero #heroMore{min-height:40px}
 #sQuick .sh-body.quick{background:none;border-radius:0;padding:4px 20px 20px;gap:16px}
 #sQuick .qchips{margin:0 -20px;padding-left:20px;padding-right:20px}
 #sQuick .qsum{text-align:center;display:flex;flex-direction:column;gap:6px;padding:12px 0}
@@ -181,7 +186,7 @@ svg{display:block}
 .homeacts .btn:first-child{flex:1}
 #sBrowse{z-index:70;height:calc(100% - var(--sa-t) - 12px);max-height:none}
 .bfil{display:flex;flex-direction:column;gap:8px}
-.fchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px 2px}
+.fchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px 2px;scroll-padding:0 20px}
 .fchips::-webkit-scrollbar{display:none}
 .fchips .chip{min-height:44px;padding:0 16px;font-size:.92rem}
 .bgrp{display:flex;flex-direction:column;gap:2px}
@@ -643,10 +648,9 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
       <div class="qrow"><button class="btn" id="qTime" type="button">Run for time</button><button class="btn" id="qDist" type="button">Run a distance</button></div>
       <section class="hero" aria-label="Selected workout">
         <div class="hero-top"><div style="min-width:0"><h2 id="heroName"></h2><div class="sm" id="heroSum"></div></div><button class="btn text" id="heroMore" type="button">Details</button></div>
-        <div class="hg" id="heroGuided" hidden></div>
         <div class="stats" id="heroStats"></div>
-        <div id="heroStrip" style="--sh:44px"></div>
-        <button class="btn primary full tall" id="btnStart" type="button"><svg viewBox="0 0 24 24" fill="currentColor" style="width:24px;height:24px"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Start</button>
+        <div id="heroStrip" style="--sh:24px"></div>
+        <button class="btn primary full" id="btnStart" type="button"><svg viewBox="0 0 24 24" fill="currentColor" style="width:24px;height:24px"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Start</button>
       </section>
       <div class="sechead"><h2 class="lbl">For you</h2></div>
       <div class="fy" id="foryou" role="group" aria-label="Workouts for you"></div>
@@ -1582,8 +1586,6 @@ function renderWorkouts() {
   $('heroName').textContent = w.name; $('heroSum').textContent = summary(w.items);
   const hs = $('heroStats'); hs.textContent = ''; hs.append(timeStat(ct.t, 'Total time')); if (ct.d > 0) hs.append(distStat(ct.d, 'Est. distance'));
   $('heroStrip').replaceChildren(strip(ct.f));
-  const hg = $('heroGuided'); hg.textContent = ''; const gsteps = w.items.filter(it => it.type === 'step' && isGuided(it));
-  gsteps.forEach(it => hg.append(planRO(it, 'Guided ' + (it.act === 'Warm-up' ? 'warm-up' : 'cool-down')))); hg.hidden = !gsteps.length;
   renderForYou(); if (sheetOpen.sBrowse) renderBrowse();
 }
 
@@ -1655,6 +1657,7 @@ const BTYPES = [['all', 'All'], ['run', 'Runs'], ['strength', 'Strength'], ['str
 function renderBrowse() {
   const chips = (box, list, key) => box.replaceChildren(...list.map(([v, l]) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(settings[key] === v), text: l, onclick: () => { settings[key] = v; saveSettings(); renderBrowse(); } })));
   chips($('brType'), BTYPES, 'bType'); chips($('brFor'), BFORS, 'bFor');
+  if (!sheetOpen.sBrowse) { $('brType').scrollLeft = 0; $('brFor').scrollLeft = 0; }
   const ok = x => { const t = tagsOf(x); return (settings.bType === 'all' || t.type === settings.bType) && (settings.bFor === 'any' || t.fors.has(settings.bFor)); };
   const mine = user.filter(ok), ready = PRESETS.filter(ok), n = mine.length + ready.length, box = $('brList');
   $('brCount').textContent = n ? n + (n === 1 ? ' workout' : ' workouts') : '';
