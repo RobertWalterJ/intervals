@@ -46,16 +46,20 @@ try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(
   --yoga:#C9A8FF; --on-yoga:#000000;
   --inv:0; --f:"Archivo","Arial Narrow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --shadow:0 -8px 32px rgba(0,0,0,.18);
+  /* raised surface for bottom sheets: sheet, and the fills used inside it */
+  --sheet:#FFFFFF; --sheet-surface:#F4F4F4; --sheet-sunk:#EAEAEA; --sheet-line:#E2E2E2; --sheet-inset:#FFFFFF; --sheet-edge:rgba(0,0,0,.08);
   --nav-h:64px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   color-scheme:dark;
   --bg:#000000; --surface:#111111; --sunk:#1A1A1A; --ink:#FFFFFF; --muted:#9B9B9B; --line:#272727; --stop:#FF5A6E; --inv:1;
-  --shadow:0 -8px 32px rgba(0,0,0,.7)}}
+  --shadow:0 -8px 32px rgba(0,0,0,.7);
+  --sheet:#1B1B1E; --sheet-surface:#27272B; --sheet-sunk:#323237; --sheet-line:#3C3C42; --sheet-inset:#27272B; --sheet-edge:rgba(255,255,255,.14);}}
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#000000; --surface:#111111; --sunk:#1A1A1A; --ink:#FFFFFF; --muted:#9B9B9B; --line:#272727; --stop:#FF5A6E; --inv:1;
-  --shadow:0 -8px 32px rgba(0,0,0,.7)}
+  --shadow:0 -8px 32px rgba(0,0,0,.7);
+  --sheet:#1B1B1E; --sheet-surface:#27272B; --sheet-sunk:#323237; --sheet-line:#3C3C42; --sheet-inset:#27272B; --sheet-edge:rgba(255,255,255,.14);}
 :root[data-theme="light"]{color-scheme:light}
 
 html,body{height:100%;margin:0;overscroll-behavior:none}
@@ -191,14 +195,20 @@ svg{display:block}
 /* ---------- sheets ---------- */
 .scrim{position:absolute;inset:0;z-index:60;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:absolute;z-index:70;left:0;right:0;bottom:0;max-height:90%;background:var(--bg);color:var(--ink);border-radius:28px 28px 0 0;box-shadow:var(--shadow);transform:translateY(105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s;display:flex;flex-direction:column;max-width:720px;margin:0 auto}
+.sheet{position:absolute;z-index:70;left:0;right:0;bottom:0;max-height:90%;background:var(--sheet);color:var(--ink);border-radius:28px 28px 0 0;box-shadow:var(--shadow),0 -1px 0 var(--sheet-edge);--bg:var(--sheet);--surface:var(--sheet-surface);--sunk:var(--sheet-sunk);--line:var(--sheet-line);transform:translateY(105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s;display:flex;flex-direction:column;max-width:720px;margin:0 auto}
 .sheet.on{transform:none;visibility:visible;transition-delay:0s}
 #sBuild{z-index:75;height:calc(100% - var(--sa-t) - 12px);max-height:none}
-.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 4px;flex:none}
+.sheet .grab{position:relative;z-index:0;height:44px;margin:0 0 -25px;flex:none;cursor:grab;touch-action:none}
+.sheet .grab::after{content:"";position:absolute;left:50%;top:10px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--muted);opacity:.55}
+.sheet.dragging .grab{cursor:grabbing}
+.sheet .sh-head{position:relative;z-index:1;touch-action:none}
+.sheet .sh-body{overscroll-behavior:contain}
+.sheet .numin,.sheet .mmss input,.sheet .mvpick,.sheet .advice,.sheet details.plan{background:var(--sheet-inset)}
+.sheet .rail details.plan,.sheet .hg details.plan{background:var(--surface)}
 .sh-head{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 10px;gap:10px}
 .sh-head h2{font-size:2.1rem;font-stretch:62%;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:.95;min-width:0;overflow-wrap:anywhere}
 .sh-body{overflow-y:auto;overflow-x:hidden;padding:4px 20px 20px;display:flex;flex-direction:column;gap:20px;flex:1;min-height:0}
-.sh-foot{padding:14px 20px calc(14px + var(--sa-b));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px;flex:none;background:var(--bg);border-radius:0}
+.sh-foot{padding:14px 20px calc(14px + var(--sa-b));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px;flex:none;background:var(--sheet);border-radius:0}
 .sh-foot .row{display:flex;gap:8px;flex-wrap:wrap}
 .sh-foot .row .btn{flex:1}
 .sh-foot .stats{--ns:2.2rem;gap:24px}
@@ -930,7 +940,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.8.2'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.8.3'; /* keep in step with VERSION in sw.js */
 /* Native Android shell (Capacitor). Every native path is gated on NATIVE, so the browser app is untouched. */
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const nplug = n => { try { return Capacitor.registerPlugin(n); } catch (e) { return null; } };
@@ -1654,6 +1664,72 @@ function hideSheet(id) { $(id).classList.remove('on'); sheetOpen[id] = false; if
 function openSheet(id) { if (sheetOpen[id]) return; showSheet(id); pushLayer(id, () => hideSheet(id)); }
 const closeTop = () => popLayersTo(layers.length - 1);
 $('scrim').addEventListener('click', closeTop);
+
+/* ---------- drag a sheet down to close ---------- */
+(function () {
+  const LAYER = { sEnergy: 'en', sMove: 'mvd' }, SCRIM = { sEnergy: 'enScrim', sMove: 'mvScrim' };
+  let D = null, lastDrag = 0;
+  const isTop = sh => { const t = layers[layers.length - 1]; return !!t && t.name === (LAYER[sh.id] || sh.id); };
+  const scrimOf = sh => $(SCRIM[sh.id] || 'scrim');
+  function begin(sh, y, pid) {
+    D = { sh, y0: y, dy: 0, h: sh.offsetHeight || 1, s: [{ t: performance.now(), y }], pid, scrim: scrimOf(sh) };
+    sh.style.transition = 'none'; sh.classList.add('dragging'); D.scrim.style.transition = 'none';
+  }
+  function move(y) {
+    D.dy = Math.max(0, y - D.y0); D.sh.style.transform = 'translateY(' + D.dy + 'px)';
+    D.scrim.style.opacity = String(Math.max(0, 1 - D.dy / D.h));
+    const t = performance.now(); D.s.push({ t, y }); while (D.s.length > 2 && t - D.s[0].t > 100) D.s.shift();
+  }
+  function end(cancel) {
+    const d = D; D = null; if (!d) return;
+    const a = d.s[0], b = d.s[d.s.length - 1], v = b.t > a.t ? (b.y - a.y) / (b.t - a.t) : 0;
+    const close = !cancel && (d.dy > d.h * 0.3 || v > 0.5);
+    d.sh.classList.remove('dragging'); d.sh.style.transition = ''; d.scrim.style.transition = '';
+    d.sh.style.transform = ''; d.scrim.style.opacity = '';
+    lastDrag = performance.now();
+    if (close) closeTop();
+  }
+  /* pointer drag: grabber and header (touch-action:none there) */
+  addEventListener('pointerdown', e => {
+    if (D || e.button > 0) return;
+    const sh = e.target.closest && e.target.closest('.sheet'); if (!sh || !sh.classList.contains('on') || !isTop(sh)) return;
+    if (!e.target.closest('.grab, .sh-head')) return;
+    D = null; sh._p = { id: e.pointerId, y: e.clientY, sh };
+  }, true);
+  addEventListener('pointermove', e => {
+    if (!D) {
+      const sh = [...document.querySelectorAll('.sheet.on')].find(x => x._p && x._p.id === e.pointerId); if (!sh) return;
+      if (e.clientY - sh._p.y < 6) { if (Math.abs(e.clientY - sh._p.y) > 6) sh._p = null; return; }
+      begin(sh, sh._p.y, e.pointerId); sh._p = null; try { sh.setPointerCapture(e.pointerId); } catch (x) {}
+    }
+    if (D && D.pid === e.pointerId) move(e.clientY);
+  }, true);
+  const up = cancel => e => {
+    document.querySelectorAll('.sheet').forEach(x => { if (x._p && x._p.id === e.pointerId) x._p = null; });
+    if (D && D.pid === e.pointerId) end(cancel);
+  };
+  addEventListener('pointerup', up(false), true); addEventListener('pointercancel', up(true), true);
+  /* touch drag from the body, only when scrolled to the top and pulling down */
+  let T = null;
+  addEventListener('touchstart', e => {
+    const bd = e.target.closest && e.target.closest('.sh-body'), sh = bd && bd.closest('.sheet');
+    if (!sh || !sh.classList.contains('on') || !isTop(sh) || e.touches.length !== 1 || bd.scrollTop > 0) { T = null; return; }
+    T = { sh, bd, y: e.touches[0].clientY, x: e.touches[0].clientX };
+  }, { passive: true, capture: true });
+  addEventListener('touchmove', e => {
+    if (!T) return; const y = e.touches[0].clientY, dy = y - T.y;
+    if (!D) {
+      if (dy < -4 || T.bd.scrollTop > 0) { T = null; return; }
+      if (dy < 8 || Math.abs(e.touches[0].clientX - T.x) > dy) return;
+      begin(T.sh, T.y, -1);
+    }
+    if (e.cancelable) e.preventDefault(); move(y);
+  }, { passive: false, capture: true });
+  const tend = cancel => () => { if (D && D.pid === -1) end(cancel); T = null; };
+  addEventListener('touchend', tend(false), true); addEventListener('touchcancel', tend(true), true);
+  /* a drag that started on a button must not also click it */
+  addEventListener('click', e => { if (performance.now() - lastDrag < 350 && e.target.closest && e.target.closest('.sheet')) { e.stopPropagation(); e.preventDefault(); } }, true);
+})();
 $('dClose').addEventListener('click', closeTop);
 $('bClose').addEventListener('click', closeTop);
 $('cClose').addEventListener('click', closeTop);
