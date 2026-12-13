@@ -47,9 +47,11 @@ def sissy_squat(P,g,e):
     f,n=_ssq_grip(P,W)
     p['arms']['R']=dict(wrist=W,pole=(-0.3,0.9,-0.15),hand=(f,n),clav=2,curl=78,unsplay=0.6,thumb=0.6)      # elbow points back so the thumb-up grip is a neutral forearm
     return p
+SSQ_PALM=-1.0
+SSQ_DEV=-25.0
 def _ssq_grip(P,W):
     # the right hand grips a vertical post, thumb up, wrist straight: fingers run along the shoulder-to-hand line, the palm faces the post
-    f=(W-P.head('upperarm01.R')).normalized(); n=V((0,0,1)).cross(f).normalized(); return f,n
+    f=(W-P.head('upperarm01.R')).normalized(); n=V((0,0,1)).cross(f).normalized(); n=f.cross(n).normalized()*SSQ_PALM; f=(f*math.cos(rad(SSQ_DEV))+n.cross(f)*math.sin(rad(SSQ_DEV))).normalized(); return f,n      # palm a quarter turn from facing forward; fingers turned in the palm plane to keep the wrist straight
 def cal_ssq(P,g,meas):
     p=sissy_squat(P,g,0.5); P.apply(p); W=_ssq_wall_hand(P,g); f,n=_ssq_grip(P,W); CAL['ssq_post']=tuple(W+n*0.035)
     print('CAL sissy squat post',[round(c,4) for c in CAL['ssq_post']],flush=True)
@@ -69,7 +71,7 @@ def deep_lunge_hold(P,g,e):
         p=body(1.0); P.apply(p); H=P.head('upperleg01.L'); kzf=az+sh*math.cos(l); MEM[mk]=H.y-math.sqrt(max(th*th-(kzf-H.z)**2,0.01))+sh*math.sin(l)
     p=body(e); P.apply(p); back_leg(P,g,p,K,0.045+CAL.get('dlh_foot',0.0))
     p['legs']['L']=dict(ankle=V((P.h('upperleg01.L').x+0.01,MEM[mk],az)),pole=(0.05,-1,0.3),foot=flat(P,'L'))
-    return _thigh_hands(P,p,sides=(('L',1,'L'),('R',-1,'L')),fr=0.80,off=0.10,dx=0.045,curl=60)
+    p=_thigh_hands(P,p,sides=(('L',1,'L'),),fr=0.80,off=0.10,dx=0.045,curl=60); p['arms']['R']=M.hips_hands(p['hip'],p['rot'])['R']; return p      # right hand on the right hip
 # ------------------------------------------------------------------ cossack squat (wide stance, sit to the left, right leg straight with the toes up)
 CK=dict(ax=0.40,z1=0.60,back=0.07,toeL=28.0,toeR=26.0,lean=26.0,roll=16.0,side=-12.0,arm=80.0,heel=40.0)
 @fast
@@ -105,7 +107,7 @@ def couch_stretch(P,g,e):
         q=couch_stretch.__wrapped__(P,g,1.0) if False else None
         HL=H+V((2*hx,0,0)); l=rad(CCH['lam']); kzf=az+sh*math.cos(l); MEM[mk]=HL.y-math.sqrt(max(th*th-(kzf-HL.z)**2,0.01))+sh*math.sin(l)
     p['legs']['L']=dict(ankle=V((P.h('upperleg01.L').x+0.01,MEM[mk],az)),pole=(0.05,-1,0.3),foot=flat(P,'L'))
-    return _thigh_hands(P,p,sides=(('L',1,'L'),('R',-1,'L')),fr=0.82-0.25*k,off=0.10,dx=0.045,curl=60)
+    p=_thigh_hands(P,p,sides=(('L',1,'L'),),fr=0.82-0.25*k,off=0.10,dx=0.045,curl=60); p['arms']['R']=M.hips_hands(p['hip'],p['rot'])['R']; return p      # right hand on the right hip (reaching across turned the forearm too far)
 def cal_cch(P,g,meas):
     M7.cal_knee('cch',couch_stretch,'footL')(P,g,meas)
     ys=[]
@@ -128,7 +130,7 @@ def open_book(P,g,e):
     return p
 def cal_obk(P,g,meas): M7.cal_knee('obk',open_book)(P,g,meas)
 # ------------------------------------------------------------------ world's greatest stretch (right knee down lunge, right hand on the floor inside the left foot, left arm rotates up to the ceiling)
-WG=dict(phi=30.0,lam=10.0,hx=-0.03,a0=8.0,a1=172.0,tw=36.0,sg=1.0)
+WG=dict(phi=60.0,lam=10.0,hx=-0.03,a0=8.0,a1=172.0,tw=36.0,sg=1.0)
 @fast
 def worlds_greatest(P,g,e):
     th=P.L['L']['thigh']; sh=P.L['L']['shin']; az=az0(P,g); kz=0.050+CAL.get('wgs',0.0); hxj=abs(P.h('upperleg01.L').x); K=V((-hxj,0.30,kz)); k=ss(0.0,1.0,e)
@@ -138,24 +140,24 @@ def worlds_greatest(P,g,e):
         return put(P,p,'upperleg01.R',HR)
     mk=('wgs',id(P),round(kz,5))
     if mk not in MEM:
-        p=body(40.0); P.apply(p); HL=P.head('upperleg01.L'); l=rad(WG['lam']); kzf=az+sh*math.cos(l); MEM[mk]=HL.y-math.sqrt(max(th*th-(kzf-HL.z)**2,0.01))+sh*math.sin(l)
-    ay=MEM[mk]; Wr=V((WG['hx'],ay-0.02,0.035)); lo,hi=10.0,85.0
+        p=body(55.0); P.apply(p); HL=P.head('upperleg01.L'); l=rad(WG['lam']); kzf=az+sh*math.cos(l); MEM[mk]=HL.y-math.sqrt(max(th*th-(kzf-HL.z)**2,0.01))+sh*math.sin(l)
+    ay=MEM[mk]; Wr=V((WG['hx'],ay+0.10,0.035)); lo,hi=20.0,75.0      # hand beside the instep, within reach of a 45 degree trunk
     for it in range(14):
         m=(lo+hi)/2; p=body(m); P.apply(p); d=(P.head('upperarm01.R')-Wr).length
         if d>A*0.955: lo=m
         else: hi=m
     p=body((lo+hi)/2); P.apply(p); back_leg(P,g,p,K,0.045+CAL.get('wgs_foot',0.0))
     p['legs']['L']=dict(ankle=V((P.h('upperleg01.L').x+0.01,ay,az)),pole=(0.05,-1,0.3),foot=flat(P,'L'))
-    p['arms']['R']=dict(wrist=Wr,pole=(-0.3,0.3,1),hand=(V((0,-1,0)),V((0,0,-1))),clav=2,curl=10,unsplay=0.8,planted=1)
+    p['arms']['R']=dict(wrist=Wr,pole=(-0.5,1,0.2),hand=(V((0,-1,0)),V((0,0,-1))),clav=2,curl=10,unsplay=0.8,planted=1)
     a=rad(WG['a0']+(WG['a1']-WG['a0'])*k); d=V((math.sin(a),-0.15*math.sin(a),-math.cos(a))).normalized(); d2=V((math.sin(a+0.1),-0.15*math.sin(a),-math.cos(a+0.1))).normalized()
     p['arms']['L']=dict(upper=d,fore=d2,pole=V((0,1,0)),curl=50,unsplay=1.0)
     return p
 def cal_wgs(P,g,meas): M7.cal_knee('wgs',worlds_greatest,'footR')(P,g,meas)
 # ------------------------------------------------------------------ 90 90 hip switch (seated, both knees drop to the left, rise, and drop to the right; mirror half played back)
-H9=dict(lean=-6.0,tw=10.0,ky=-0.06,kz=0.06,az=0.055,my=-0.46,mx=0.20,lift=0.0)
+H9=dict(lean=-6.0,tw=10.0,ky=-0.06,kz=0.06,az=0.055,my=-0.62,mx=0.20,lift=0.0)
 def _h9_half(P,g,u,sg):
     th=P.L['L']['thigh']; sh=P.L['L']['shin']; hz=0.105+CAL.get('h99',0.0); w=ss(0.0,0.5,u)
-    p=dict(hip=V((0,0,hz)),rot=Rx(H9['lean']),spine=(4,0,sg*H9['tw']*(1-w)),neck=(-4,0,-sg*6*(1-w)),breath=0.0,legs=dummy_legs(),arms=dummy_arms())
+    p=dict(hip=V((0,0,hz)),rot=Rx(H9['lean']-8.0*w),spine=(4,0,sg*H9['tw']*(1-w)),neck=(-4,0,-sg*6*(1-w)),breath=0.0,legs=dummy_legs(),arms=dummy_arms())
     P.apply(p); fr,bk=('L','R') if sg>0 else ('R','L')
     ends={}
     H=P.head('upperleg01.'+fr); td=V((sg*0.70,-0.70,0)).normalized(); K=V((H.x,H.y,H9['kz']))+td*math.sqrt(max(th*th-(H.z-H9['kz'])**2,0.01)); sd_=V((-sg*0.70,-0.70,0)).normalized()
@@ -172,8 +174,7 @@ def _h9_half(P,g,u,sg):
         fu=(fu-fd*fu.dot(fd)).normalized()
         p['legs'][sd]=dict(ankle=A,pole=pole,foot=(fd,fu))
     P.apply(p)
-    for sd,sgl in (('L',1),('R',-1)):
-        S=P.head('upperarm01.'+sd); p['arms'][sd]=dict(wrist=V((S.x+sgl*0.13,S.y+0.06,0.035)),pole=(sgl*0.4,1,0.3),hand=(V((sgl*0.15,-1,0)),V((0,0,-1))),clav=2,curl=12,unsplay=0.8,planted=1)
+    for sd,sgl in (('L',1),('R',-1)): p['arms'][sd]=sweep(sgl,62.0,out=0.10,curl=60,bend=38)      # arms forward for balance (hands-free switch)
     return p
 @fast
 def hip_9090(P,g,e): return _h9_half(P,g,e,1) if e<=0.5 else _h9_half(P,g,1.0-e,-1)
@@ -181,11 +182,11 @@ def cal_h99(P,g,meas):
     for it in range(3):
         m=meas(hip_9090(P,g,0.0)); CAL['h99']=CAL.get('h99',0.0)+(0.002-m['pelv']); print('CAL 90 90',it,round(m['pelv']*1000,1),round(m['body']*1000,1),flush=True)
 # ------------------------------------------------------------------ ankle circles (seated on the chair, left leg out, the foot draws slow circles; cycle move)
-AC=dict(amp_p=16.0,amp_i=14.0,kf=38.0,base=-6.0,n=24,fps=12)
+AC=dict(amp_p=11.0,amp_i=14.0,kf=38.0,base=-6.0,n=24,fps=12)
 @fast
 def ankle_circles(P,g,e):
     th=P.L['L']['thigh']; sh=P.L['L']['shin']; az,H=M11._stb_hip(P,g); a=2*math.pi*e
-    legs={'R':dict(ankle=V((-M11.STB['half'],0,az)),pole=(-0.1,-1,0),foot=flat(P,'R',Rz(-4.0)))}
+    legs={'L':dummy_legs()['L'],'R':dict(ankle=V((-M11.STB['half'],0,az)),pole=(-0.1,-1,0),foot=flat(P,'R',Rz(-4.0)))}
     p=dict(hip=V((0,0,H.z)),rot=Rx(4.0),spine=(0,0,0),neck=(-6.0,0,0),breath=0.0,legs=legs,arms=dummy_arms())
     put(P,p,'upperleg01.L',H); P.apply(p); HL=P.head('upperleg01.L'); kf=rad(AC['kf'])
     K=HL+V((0,-math.cos(rad(6)),math.sin(rad(6))))*th; sv=V((0,-math.cos(kf),-math.sin(kf))); A=K+sv*sh
@@ -193,10 +194,10 @@ def ankle_circles(P,g,e):
     Rb=Matrix.Rotation(rad(-AC['base']),3,V((1,0,0)))
     R=Matrix.Rotation(rad(AC['amp_p']*math.sin(a)),3,V((1,0,0)))@Matrix.Rotation(rad(AC['amp_i']*math.cos(a)),3,fd0)@Rb
     p['legs']['L']=dict(ankle=A,pole=(0.05,-0.3,1),foot=(R@fd0,R@fu0))
-    return _thigh_hands(P,p,fr=0.45)
+    p=_thigh_hands(P,p,sides=(('R',-1,'R'),),fr=0.45); p['arms']['L']=M.hips_hands(p['hip'],p['rot'])['L']; return p      # left hand on the hip (the raised working thigh turned the forearm)
 def cal_ac(P,g,meas): M11.cal_stib(P,g,meas); _cyc('ankle_circles',AC['n'],AC['fps'],AC['n']//4)
 # ------------------------------------------------------------------ wall angel (back flat on the wall, arms slide from goal posts up to a Y)
-WSL=dict(half=0.11,kf=10.0,a0=84.0,a1=150.0,f0=94.0,f1=22.0,lean=-2.0,neck=2.0,yb=0.0)
+WSL=dict(half=0.11,kf=10.0,a0=84.0,a1=145.0,f0=94.0,f1=36.0,lean=-2.0,neck=2.0,yb=0.0)
 @fast
 def wall_slide(P,g,e):
     th=P.L['L']['thigh']; sh=P.L['L']['shin']; az=az0(P,g); k=ss(0.0,1.0,e); d=_dflex(th,sh,WSL['kf']); H=V((0,0.03,az+math.sqrt(d*d-0.03**2)))

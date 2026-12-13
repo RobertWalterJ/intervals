@@ -174,7 +174,7 @@ MOVE_CTX.update({
  'deep_lunge_hold': {**_ctx('ankle_loaded',('L',)),**_ctx('foot_top_floor',('R',)),**_ctx('hip_back_leg'),**_ctx('hip_deep_squat',('L',))},
  'cossack_squat':   {**_ctx('ankle_loaded'),**_ctx('hip_deep_squat')},
  'couch_stretch':   {**_ctx('ankle_loaded',('L',)),**_ctx('foot_top_floor',('R',)),**_ctx('hip_back_leg',('R',))},
- 'worlds_greatest': {**_ctx('ankle_loaded',('L',)),**_ctx('foot_top_floor',('R',)),**_ctx('hip_back_leg',('R',)),**_ctx('hip_deep_squat',('L',)),**_ctx('wrist_loaded')},
+ 'worlds_greatest': {**_ctx('ankle_loaded',('L',)),**_ctx('foot_top_floor',('R',)),**_ctx('hip_back_leg',('R',)),**_ctx('hip_deep_stretch',('L',)),**_ctx('wrist_loaded')},
  'hip_9090':        {**_ctx('wrist_loaded')},
  'malasana':        {**_ctx('ankle_loaded'),**_ctx('hip_deep_squat')},
  'kneeling_shin':   {**_ctx('foot_top_floor')},

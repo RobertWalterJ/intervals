@@ -33,7 +33,7 @@ def kneeling_shin(P,g,e):
     for sd,sg in (('L',1),('R',-1)):
         K=V((sg*hx,0,kz)); H=P.head('upperleg01.'+sd)
         p['legs'][sd]=dict(thigh=K-H,shin=V((0,math.sqrt(sh*sh-dz*dz),dz)),foot=(V((0,1,-0.10)),V((0,0,-1))))
-    return _thigh_hands(P,p,fr=0.30,off=0.10,curl=45)      # hands high on the thighs so the elbows stay soft
+    k=ss(0.0,1.0,e); p['arms']={'L':sweep(1,-18*k,out=0.09,curl=50,bend=20),'R':sweep(-1,-18*k,out=0.09,curl=50,bend=20)}; return p      # arms hang relaxed, soft elbows, drifting back as the body leans back
 # ------------------------------------------------------------------ cross body shoulder stretch (left arm across the chest, right hand pulls above the elbow)
 CBS=dict(half=0.11,a0=(-0.45,-0.85,-0.30),a1=(-0.88,-0.42,-0.12),bend=10.0,rot=12.0)
 @fast
@@ -45,7 +45,7 @@ def cross_body_shoulder(P,g,e):
            arms={'L':dict(upper=u,fore=fo,pole=V((0,0,1)),curl=40,unsplay=1.0),'R':M.hang(-1)})
     put(P,p,'upperleg01.L',H); P.apply(p)
     S=P.head('upperarm01.L'); E=P.head('lowerarm01.L'); Q=S.lerp(E,0.80)+V((0,-0.065,0.0))
-    p['arms']['R']=dict(wrist=Q+V((-0.03,-0.01,-0.01)),pole=(-0.5,0.2,-1),hand=(V((1,0.15,0.1)).normalized(),V((0,1,0))),clav=2,curl=45,unsplay=1.0,even=1,thumb=-0.3,contact=1)
+    p['arms']['R']=dict(wrist=Q+V((-0.03,-0.01,-0.01)),pole=(-0.5,0.2,-1),hand=(V((1,0.15,0.30+0.40*k)).normalized(),V((0,1,0))),clav=2,curl=45,unsplay=1.0,even=1,thumb=-0.3,contact=1)
     return p
 from moves9 import _wall
 from moves8 import supine,cal_supine,floor_arm
@@ -66,14 +66,14 @@ def _sol_body(P,g,e):
 def soleus_stretch(P,g,e):
     p=_sol_body(P,g,e); P.apply(p); wy=CAL.get('sol_wall',-0.40)
     for sd,sg in (('L',1),('R',-1)):
-        S=P.head('upperarm01.'+sd); W=V((S.x+sg*0.15,wy+0.030,S.z+0.30)); d=W-S; d.y=0; d.normalize()      # hands up and out on the wall, fingers in line with the arm
+        S=P.head('upperarm01.'+sd); W=V((S.x+sg*0.15,wy+0.030,S.z+0.30)); d=V((-sg*0.14,0,1)).normalized()      # hands up and out on the wall, fingers in line with the arm
         p['arms'][sd]=dict(wrist=W,pole=(sg*0.2,0.4,-1),hand=(d,V((0,-1,0))),clav=3,curl=15,unsplay=0.9)      # elbows point down so the forearm meets the wall from below
     return p
 def cal_sol(P,g,meas):
     P.apply(_sol_body(P,g,0.0)); CAL['sol_wall']=_part_ext('L',1,min,pref=('toe','foot'))-0.001; print('CAL soleus wall y',round(CAL['sol_wall'],4),flush=True)
 def sol_wall(setting): return _wall(setting,CAL['sol_wall'],7.0,4.0,1)
 # ------------------------------------------------------------------ doorway chest stretch (right forearm on the door frame, staggered stance, the chest moves forward through the door)
-DC=dict(half=0.11,yl=-0.22,yr=0.22,y0=0.10,y1=-0.08,l0=2.0,l1=10.0,tw=8.0,sg=1.0,ext=0.97)
+DC=dict(half=0.11,yl=-0.18,yr=0.05,y0=0.08,y1=-0.03,l0=2.0,l1=10.0,tw=8.0,sg=1.0,ext=0.97)
 def _dc_body(P,g,e):
     az=az0(P,g); k=ss(0.0,1.0,e); Lr=LG(P)*DC['ext']; hy=DC['y0']+(DC['y1']-DC['y0'])*k
     hz=az+math.sqrt(max(Lr*Lr-max(abs(hy-DC['yl']),abs(hy-DC['yr']))**2,0.01)); lean=DC['l0']+(DC['l1']-DC['l0'])*k
@@ -88,7 +88,7 @@ def _dc_hand(P,g):
 @fast
 def doorway_chest(P,g,e):
     p=_dc_body(P,g,e); P.apply(p); W=_dc_hand(P,g)
-    p['arms']['R']=dict(wrist=W,pole=(-1,0.3,-0.4),hand=(V((0,0,1)),V((0,1,0))),clav=3,curl=20,unsplay=0.9)
+    p['arms']['R']=dict(wrist=W,pole=(-1,0.3,-0.4),hand=(V((0,0,1)),V((0,-1,0))),clav=3,curl=20,unsplay=0.9)      # goal-post arm: palm faces forward
     p['arms']['L']=M.hips_hands(p['hip'],p['rot'])['L']; return p
 def cal_dc(P,g,meas):
     P.apply(doorway_chest(P,g,0.5)); CAL['dc_face']=_part_ext('R',1,max,pref=('wrist','lowerarm'))+0.001; CAL['dc_x']=_dc_hand(P,g).x
@@ -121,9 +121,11 @@ def lw_wall(setting): return _wall(setting,CAL['lw_wall'],7.0,4.0,1)
 # ------------------------------------------------------------------ hamstring stretches on the wall (lying in a doorway: left leg up the wall, right leg through the door)
 def _shw(P,g,e,key,b,kf,dy=0.0):
     p,S0=supine(P,key,e,spine=(0,0,0),neck=(0,0,0),breath=1.0*e); P.apply(p)
-    p['legs']['L']=dict(thigh=V((0.02,-math.tan(rad(b)),1)),shin=V((0.01,-math.tan(rad(b+kf)),1)),foot=(V((0,0.92,0.39)),V((0,0.39,-0.92))),pole=(0,-1,0))
+    fa=rad(b+kf+9.0)      # the foot follows the shin (about 5 of dorsiflexion whatever the leg angle)
+    p['legs']['L']=dict(thigh=V((0.02,-math.tan(rad(b)),1)),shin=V((0.01,-math.tan(rad(b+kf)),1)),foot=(V((0,math.cos(fa),math.sin(fa))),V((0,math.sin(fa),-math.cos(fa)))),pole=(0,-1,0))
     p['legs']['R']=dict(thigh=V((-0.03,-1,0.05)),shin=V((-0.03,-1,-0.06)),foot=(V((0,-0.15,1)).normalized(),V((0,1,0.15)).normalized()),pole=(0,0,1))
-    for sd,sg in (('L',1),('R',-1)): p['arms'][sd]=floor_arm(S0,P,sg,out=0.16)
+    for sd,sg in (('L',1),('R',-1)):
+        p['arms'][sd]=floor_arm(S0,P,sg,out=0.16,up=False); p['arms'][sd]['wrist']=V((sg*(abs(S0.x)+0.16),S0.y-ARM(P)*0.90,0.034)); p['arms'][sd]['pole']=(sg,0,0.25)      # soft elbows pointing out, palms down
     return M.xform(p,I3,V((0,dy,0))) if dy else p
 SHW=dict(b=9.0,kf=7.0)
 @fast
@@ -145,7 +147,8 @@ def _door_wall(key):
         y=CAL[key+'_wall']-0.002; return _boxes(setting,[(1.80,y-0.03,1.2,3.5,0.06,2.4)])
     return mk
 # ------------------------------------------------------------------ sun salutation A, standing half (mountain, arms up, swan dive to a forward fold, half lift); the ping-pong rises back up
-SUN=dict(half=0.10,fy=-0.10,fx=0.20,kf=18.0,sp=30.0,lift=72.0,b0=-8.0)
+SUN=dict(half=0.10,fy=-0.10,fx=0.20,kf=26.0,sp=34.0,lift=72.0,b0=-8.0)
+SUN_DEV=-25.0
 def _sun_body(P,g,pitch,sp,kf,hy):
     th=P.L['L']['thigh']; sh=P.L['L']['shin']; az=az0(P,g); d=_dflex(th,sh,kf); hz=az+math.sqrt(max(d*d-hy*hy,0.01))
     p=dict(hip=V((0,0,hz)),rot=Rx(pitch),spine=(sp,0,0),neck=(-0.3*max(pitch,0)+0.5*min(sp,0),0,0),breath=0.0,
@@ -164,7 +167,7 @@ def _sun_fold(P,g):
 def sun_salute_a(P,g,e):
     A=ARM(P); pf=_sun_fold(P,g); u=e
     a_up=ss(0.0,0.25,u); dive=ss(0.25,0.70,u); lift=ss(0.85,1.0,u)
-    pitch=pf*dive+(SUN['lift']-pf)*lift; sp=SUN['b0']*a_up*(1-dive)+SUN['sp']*dive*(1-lift)-8*lift; kf=4+(SUN['kf']-4)*dive; hy=0.01+0.09*dive
+    pitch=pf*dive+(SUN['lift']-pf)*lift; sp=SUN['b0']*a_up*(1-dive)+SUN['sp']*dive*(1-lift)-8*lift; kf=8+(SUN['kf']-8)*dive; hy=0.01+0.09*dive
     p=_sun_body(P,g,pitch,sp,kf,hy); P.apply(p)
     for sd,sg in (('L',1),('R',-1)):
         S=P.head('upperarm01.'+sd); al=rad(5+170*a_up-pitch*0.0)
@@ -176,9 +179,10 @@ def sun_salute_a(P,g,e):
         W=Wa.lerp(Wf,ss(0.45,0.70,u)); W=W.lerp(Wl,lift)
         dw=W-S
         if dw.length>A*0.97: W=S+dw.normalized()*A*0.97
-        hd=(W-S).normalized(); hn=V((0,0,-1)) if u>0.5 else V((-sg,0,0))
+        hd=(W-S).normalized(); hn=V((-sg,0,0))      # palms face in toward the body all the way through (neutral forearm)
+        th_=rad(-sg*SUN_DEV*ss(0.25,0.60,u)*(1-lift)); hd=(hd*math.cos(th_)+hn.cross(hd)*math.sin(th_)).normalized()      # dive: fingers turn in the palm plane so the wrist stays straight
         hn=(hn-hd*hn.dot(hd)).normalized()
-        p['arms'][sd]=dict(wrist=W,pole=(sg*0.5,0.5,0),hand=(hd,hn),clav=4 if u<0.4 else 2,curl=20,unsplay=1.0)
+        p['arms'][sd]=dict(wrist=W,pole=(sg*0.15,-hd.z,hd.y),hand=(hd,hn),clav=4 if u<0.4 else 2,curl=20,unsplay=1.0)      # elbow direction turns with the arm (back when down, down when forward), so the forearm stays neutral
     return p
 NEW={
  'malasana':dict(mus=('adduct','glutes'),param=malasana,char='ana_bare',cam=(None,None,24,8)),
