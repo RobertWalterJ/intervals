@@ -930,7 +930,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.8.1'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.8.2'; /* keep in step with VERSION in sw.js */
 /* Native Android shell (Capacitor). Every native path is gated on NATIVE, so the browser app is untouched. */
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const nplug = n => { try { return Capacitor.registerPlugin(n); } catch (e) { return null; } };
@@ -1188,14 +1188,21 @@ MOVES.filter(m => m.phase === 'cool' && m.block === 'stretch').forEach(m => { LI
 /* moves with a rendered demonstration in moves/<id>.webp (still) and moves/<id>.mp4 (muted loop); the rest show a coloured tile */
 /* Clips that were re-rendered after release. The service worker keeps move clips across versions, keyed by URL,
    so a revised clip needs a new URL: bump its number here whenever moves/<id>.* is replaced. */
-const DEMO_REV = { squat_bw: 2, chair_pose: 2, warrior_1: 2, warrior_2: 2, bridge_pose: 2, sl_glute_bridge: 2, plank: 2, bird_dog: 2,
-  half_split: 2, incline_pushup: 2, side_plank: 2, downward_dog: 2, supine_twist: 2, happy_baby: 2, dead_bug: 2 };
+const DEMO_REV = { squat_bw: 3, chair_pose: 3, warrior_1: 3, warrior_2: 3, bridge_pose: 3, sl_glute_bridge: 3, plank: 3, bird_dog: 3, half_split: 3,
+  incline_pushup: 3, side_plank: 3, downward_dog: 3, supine_twist: 3, happy_baby: 3, dead_bug: 3, split_squat: 2,
+  tibialis_raise: 2, pigeon: 2, cat_cow: 2, sl_calf_raise: 2, low_lunge: 2, seated_breath: 2, ankle_rocker: 2, reverse_lunge: 2,
+  savasana: 2, tempo_squat: 2, pushup: 2, cobra: 2, clamshell: 2, superman: 2, wall_sit: 2, glute_bridge_march: 2,
+  deep_squat_hold: 2, butterfly: 2, legs_up_wall: 2 };
 const demoUrl = (id, tail) => 'moves/' + id + tail + (DEMO_REV[id] ? '?r=' + DEMO_REV[id] : '');
-const HAS_DEMO = new Set(['split_squat', 'tibialis_raise', 'downward_dog', 'side_plank', 'pigeon',
-  'cat_cow', 'sl_calf_raise', 'low_lunge', 'half_split', 'bridge_pose', 'squat_bw', 'plank', 'bird_dog', 'warrior_2', 'chair_pose',
-  'seated_breath', 'warrior_1', 'supine_twist', 'ankle_rocker', 'incline_pushup', 'reverse_lunge', 'dead_bug', 'sl_glute_bridge', 'happy_baby', 'savasana',
-  'tempo_squat', 'pushup', 'cobra', 'clamshell', 'superman', 'wall_sit', 'glute_bridge_march', 'deep_squat_hold', 'butterfly', 'legs_up_wall',
-  'sit_to_stand', 'step_up', 'bulgarian_split', 'sl_rdl', 'good_morning', 'bent_knee_calf', 'fire_hydrant', 'chair_dip', 'mountain_climber', 'squat_jump']);
+const HAS_DEMO = new Set(['split_squat', 'tibialis_raise', 'downward_dog', 'side_plank', 'pigeon', 'cat_cow', 'sl_calf_raise', 'low_lunge', 'half_split',
+  'bridge_pose', 'squat_bw', 'plank', 'bird_dog', 'warrior_2', 'chair_pose', 'seated_breath', 'warrior_1', 'supine_twist', 'ankle_rocker',
+  'incline_pushup', 'reverse_lunge', 'dead_bug', 'sl_glute_bridge', 'happy_baby', 'savasana', 'tempo_squat', 'pushup', 'cobra',
+  'clamshell', 'superman', 'wall_sit', 'glute_bridge_march', 'deep_squat_hold', 'butterfly', 'legs_up_wall', 'sit_to_stand', 'step_up',
+  'bulgarian_split', 'sl_rdl', 'good_morning', 'bent_knee_calf', 'fire_hydrant', 'chair_dip', 'mountain_climber', 'squat_jump',
+  'skater_hop', 'split_jump', 'seated_tibialis', 'heel_walk', 'toe_walk', 'atg_split_squat', 'patrick_step', 'backward_walk', 'heel_squat',
+  'nordic_curl', 'sissy_squat', 'deep_lunge_hold', 'couch_stretch', 'open_book', 'worlds_greatest', 'hip_9090', 'ankle_circles',
+  'cossack_squat', 'wall_slide', 'short_foot', 'soleus_stretch', 'doorway_chest', 'cross_body_shoulder', 'lat_wall', 'kneeling_shin',
+  'supine_hamstring_wall', 'pnf_hamstring', 'sun_salute_a', 'malasana']);
 const EVID = { high: 'Strong evidence', moderate: 'Moderate evidence', low: 'Limited evidence', expert: 'Expert opinion' };
 const SUBN = { lower: 'Legs', posterior: 'Glutes and hamstrings', core: 'Core', upper: 'Upper body', plyo: 'Jumps', ankle: 'Ankles', hip: 'Hips', spine: 'Spine', 'full body': 'Whole body', calf: 'Calves', hamstring: 'Hamstrings', adductor: 'Inner thigh', stretch: 'Held stretch', pose: 'Poses', flow: 'Flow', 'after a run': 'After a run' };
 const SUBK = { knee: { lower: 'Knee loading', ankle: 'Ankles and shins', posterior: 'Hamstrings' }, stretch: { ankle: 'Shins and ankles' }, mobility: {} };
