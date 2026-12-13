@@ -148,7 +148,7 @@ def worlds_greatest(P,g,e):
         else: hi=m
     p=body((lo+hi)/2); P.apply(p); back_leg(P,g,p,K,0.045+CAL.get('wgs_foot',0.0))
     p['legs']['L']=dict(ankle=V((P.h('upperleg01.L').x+0.01,ay,az)),pole=(0.05,-1,0.3),foot=flat(P,'L'))
-    p['arms']['R']=dict(wrist=Wr,pole=(-0.5,1,0.2),hand=(V((0,-1,0)),V((0,0,-1))),clav=2,curl=10,unsplay=0.8,planted=1)
+    p['arms']['R']=dict(wrist=Wr+V((0,0,0.05)),pole=(-0.5,1,0.2),hand=(V((0.5*0.866,-0.5*0.866,-0.87*0.866)).normalized(),V((0,0.87,-0.5))),clav=2,curl=40,unsplay=0.9)      # fingertip support (a flat palm bent the wrist back past its range)
     a=rad(WG['a0']+(WG['a1']-WG['a0'])*k); d=V((math.sin(a),-0.15*math.sin(a),-math.cos(a))).normalized(); d2=V((math.sin(a+0.1),-0.15*math.sin(a),-math.cos(a+0.1))).normalized()
     p['arms']['L']=dict(upper=d,fore=d2,pole=V((0,1,0)),curl=50,unsplay=1.0)
     return p
@@ -223,7 +223,7 @@ def cal_wsl(P,g,meas):
     print('CAL wall angel wall y',round(CAL['wsl_wall'],4),flush=True)
 def wsl_wall(setting): return _wall(setting,CAL['wsl_wall']+0.002,7.0,4.0,-1)
 # ------------------------------------------------------------------ short foot (standing; the left foot shortens: toes press, arch lifts a little; close low camera on the feet)
-SF=dict(half=0.11,toe=-12.0,roll=5.0)
+SF=dict(half=0.11,toe=-20.0,roll=8.0)
 @fast
 def short_foot(P,g,e):
     az=az0(P,g); k=ss(0.0,1.0,e); H=V((0,0.01,az+LG(P)*SOFT)); R=Matrix.Rotation(rad(SF['roll']*k),3,f0(P,'L'))

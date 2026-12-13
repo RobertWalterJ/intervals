@@ -52,7 +52,7 @@ def f(o,k):
             if a==k: yield b
             else: yield from f(b,k)
 c=list(f(d,'corner_max_diff')); l=list(f(d,'loop_border_max_diff')); n=list(f(d,'frames_checked'))
-wall='$m' in ('wall_slide','lat_wall','supine_hamstring_wall','doorway_chest','couch_stretch','soleus_stretch','pnf_hamstring')   # the wall reaches the frame edge (AUTHORING.md step 7)
+wall='$m' in ('wall_slide','lat_wall','supine_hamstring_wall','doorway_chest','couch_stretch','soleus_stretch','pnf_hamstring','short_foot')   # the wall (or, for short_foot, the close-up legs) reaches the frame edge (AUTHORING.md step 7)
 ok=bool(c) and bool(l) and bool(n) and (wall or (max(c)<=2 and max(l)==0)) and min(n)>0
 print(('PASS' if ok else 'FAIL'),'corner',c,'border',l,'checked',n)
 "@
