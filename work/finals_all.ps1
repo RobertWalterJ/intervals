@@ -7,6 +7,7 @@ function Note($s) { "$(Get-Date -Format 'yyyy-MM-dd HH:mm')  $s" | Tee-Object -F
 while (Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -match 'rq_all' }) { Start-Sleep 15 }      # wait for the preview queue
 & "$W\prevq.ps1" -N 12 -Render worlds_greatest *>&1 | Tee-Object -FilePath $log -Append
 & "$W\prevq.ps1" -N 11 -Render atg_split_squat *>&1 | Tee-Object -FilePath $log -Append
+& "$W\prevq.ps1" -N 13 -Render soleus_stretch doorway_chest supine_hamstring_wall pnf_hamstring sun_salute_a *>&1 | Tee-Object -FilePath $log -Append
 foreach ($b in 'run_b3c.sh', 'run_b3d.sh', 'run_b3e.sh') {
     $tag = $b -replace '^run_(b\w+)\.sh$', '$1'
     if (Test-Path "${tag}_all.pushed") { continue }

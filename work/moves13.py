@@ -89,7 +89,7 @@ def _dc_hand(P,g):
 def doorway_chest(P,g,e):
     p=_dc_body(P,g,e); P.apply(p); W=_dc_hand(P,g)
     p['arms']['R']=dict(wrist=W,pole=(-1,0.3,-0.4),hand=(V((0,0,1)),V((0,-1,0))),clav=3,curl=20,unsplay=0.9)      # goal-post arm: palm faces forward
-    p['arms']['L']=M.hips_hands(p['hip'],p['rot'])['L']; return p
+    p['arms']['L']=sweep(1,6.0,out=0.07,curl=55,bend=16); return p      # free arm hangs relaxed
 def cal_dc(P,g,meas):
     P.apply(doorway_chest(P,g,0.5)); CAL['dc_face']=_part_ext('R',1,max,pref=('wrist','lowerarm'))+0.001; CAL['dc_x']=_dc_hand(P,g).x
     print('CAL doorway jamb face y',round(CAL['dc_face'],4),'x',round(CAL['dc_x'],4),flush=True)
@@ -147,8 +147,8 @@ def _door_wall(key):
         y=CAL[key+'_wall']-0.002; return _boxes(setting,[(1.80,y-0.03,1.2,3.5,0.06,2.4)])
     return mk
 # ------------------------------------------------------------------ sun salutation A, standing half (mountain, arms up, swan dive to a forward fold, half lift); the ping-pong rises back up
-SUN=dict(half=0.10,fy=-0.10,fx=0.20,kf=26.0,sp=34.0,lift=72.0,b0=-8.0)
-SUN_DEV=-25.0
+SUN=dict(half=0.10,fy=-0.10,fx=0.20,kf=26.0,sp=28.0,lift=72.0,b0=-8.0)
+SUN_DEV=-34.0
 def _sun_body(P,g,pitch,sp,kf,hy):
     th=P.L['L']['thigh']; sh=P.L['L']['shin']; az=az0(P,g); d=_dflex(th,sh,kf); hz=az+math.sqrt(max(d*d-hy*hy,0.01))
     p=dict(hip=V((0,0,hz)),rot=Rx(pitch),spine=(sp,0,0),neck=(-0.3*max(pitch,0)+0.5*min(sp,0),0,0),breath=0.0,
@@ -157,7 +157,7 @@ def _sun_body(P,g,pitch,sp,kf,hy):
 def _sun_fold(P,g):
     mk=('sun',id(P))
     if mk in MEM: return MEM[mk]
-    A=ARM(P); Wf=V((SUN['fx'],SUN['fy'],0.035)); lo,hi=60.0,120.0
+    A=ARM(P); Wf=V((SUN['fx'],SUN['fy'],0.035)); lo,hi=60.0,100.0      # capped: a deeper fold curled the head down to the shins
     for it in range(14):
         m=(lo+hi)/2; p=_sun_body(P,g,m,SUN['sp'],SUN['kf'],0.10); P.apply(p); dd=(P.head('upperarm01.L')-Wf).length
         if dd>A*0.95: lo=m
@@ -188,11 +188,11 @@ NEW={
  'malasana':dict(mus=('adduct','glutes'),param=malasana,char='ana_bare',cam=(None,None,24,8)),
  'kneeling_shin':dict(mus=('tib',),param=kneeling_shin,calib=M7.cal_knee('ksh',kneeling_shin,'footL'),char='ana_bare',cam=(None,None,72,10)),
  'cross_body_shoulder':dict(mus=('delts.L',),param=cross_body_shoulder,char='kai_v6',cam=(None,None,22,8)),
- 'soleus_stretch':dict(mus=('calfwide.L',),param=soleus_stretch,calib=cal_sol,char='ana',cam=(None,None,80,6),prop=sol_wall),
- 'doorway_chest':dict(mus=('pecs.R',),param=doorway_chest,calib=cal_dc,char='kai_v6',cam=(None,None,64,10),prop=dc_jamb),
- 'lat_wall':dict(mus=('back',),param=lat_wall,calib=cal_lw,char='kai_v6',cam=(None,None,86,6),prop=lw_wall),
- 'supine_hamstring_wall':dict(mus=('hams.L',),param=supine_hamstring_wall,calib=_wall_cal('shw',supine_hamstring_wall),char='ana',cam=(None,None,118,12),prop=_door_wall('shw')),
- 'pnf_hamstring':dict(mus=('hams.L',),param=pnf_hamstring,calib=_wall_cal('pnf',pnf_hamstring),char='kai_v6',cam=(None,None,118,12),prop=_door_wall('pnf')),
+ 'soleus_stretch':dict(mus=('calfwide.L',),param=soleus_stretch,calib=cal_sol,char='ana',cam=(None,None,100,6),prop=sol_wall),
+ 'doorway_chest':dict(mus=('pecs.R',),param=doorway_chest,calib=cal_dc,char='kai_v6',cam=(None,None,-58,10),prop=dc_jamb),
+ 'lat_wall':dict(mus=('back',),param=lat_wall,calib=cal_lw,char='kai_v6',cam=(None,None,98,6),prop=lw_wall),
+ 'supine_hamstring_wall':dict(mus=('hams.L',),param=supine_hamstring_wall,calib=_wall_cal('shw',supine_hamstring_wall),char='ana',cam=(None,None,-110,14),prop=_door_wall('shw')),
+ 'pnf_hamstring':dict(mus=('hams.L',),param=pnf_hamstring,calib=_wall_cal('pnf',pnf_hamstring),char='kai_v6',cam=(None,None,-110,14),prop=_door_wall('pnf')),
  'sun_salute_a':dict(mus=('hams','back'),param=sun_salute_a,char='ana_bare',cam=(None,None,80,6)),
 }
 M.MOVES.update(NEW)
