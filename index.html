@@ -969,7 +969,8 @@ const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce
 const mem = {};
 const S = {
   get(k) { try { const v = localStorage.getItem('intervals:' + k); if (v != null) return JSON.parse(v); } catch (e) {} return k in mem ? mem[k] : null; },
-  set(k, v) { mem[k] = v; try { localStorage.setItem('intervals:' + k, JSON.stringify(v)); } catch (e) {} }
+  set(k, v) { mem[k] = v; try { localStorage.setItem('intervals:' + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { delete mem[k]; try { localStorage.removeItem('intervals:' + k); } catch (e) {} }
 };
 
 /* ---------- model ---------- */
@@ -1857,6 +1858,11 @@ function clipEl(id, onFail) {
   v.addEventListener('error', onFail, { once: true });
   if (!reduced()) { v.autoplay = true; try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
   return v;
+}
+/* empty a demo box and release its video decoders: a removed element alone can hold its decoder until garbage collection, and a long session leaks them */
+function clearDemo(box) {
+  try { box.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); v.removeAttribute('poster'); v.load(); } catch (e) {} }); } catch (e) {}
+  box.textContent = '';
 }
 /* the demonstration: a muted looping clip when there is one, otherwise a clean tile with the name and cue */
 function demoEl(id, onTile) {
@@ -3195,6 +3201,7 @@ function cardSync(force) {
   cardPost(info, false);
 }
 function cardAction(a) {   /* from the web card or, natively, the foreground service */
+  if (!R && NATIVE) { nativeSessionStop(); runClear(); return; }   /* a card button with no run behind it: the card is dead, so clear it */
   if (a === 'end') { if (R && $('conf').hidden) { kick(); askEnd(); } return; }   /* End opens the app; the confirm decides */
   if (!R || R.pre) return; kick(); if (a === 'toggle') togglePause(); else if (a === 'skip') nextStep(); }
 function closeNotifs() { if (NATIVE) return; try { if (swReg) swReg.getNotifications({ tag: 'intervals-session' }).then(l => l.forEach(n => n.close())).catch(() => {}); } catch (e) {} }
@@ -3322,10 +3329,9 @@ function requestStart() {
   if (hasDistSteps(w)) { warmGps(w); if (!settings.distPocket) { openSheet('sChoice'); return; } return startRun({ pocket: true }); }
   startRun({});
 }
-function startRun(opts) {
-  crumb('startRun');
-  opts = opts || {};
-  const w = pendW || cur(), seq = flatten(w.items); pendW = null; if (!seq.length) return;
+/* flatten a workout and attach the guided segments; startRun and restoreRun share it so both build the same steps */
+function prepSeq(w) {
+  const seq = flatten(w.items); if (!seq.length) return seq;
   seq.forEach(q => { if (!q.mv || q.kind !== 'time') return;   /* a training move plays as one or two segments: left then right, switching at the middle */
     const m = MV[q.mv], L = m.sides ? Math.floor(q.val / 2) : q.val;
     q.segs = m.sides ? [{ moveId: q.mv, side: 'left', secs: L, lib: 1 }, { moveId: q.mv, side: 'right', secs: q.val - L, lib: 1 }] : [{ moveId: q.mv, side: null, secs: q.val, lib: 1 }];
@@ -3334,33 +3340,109 @@ function startRun(opts) {
   seq.forEach(q => { if (!q.g) return; const sg = fit(phaseOf(q.act), q.val, { beginner: !settings.drills, ov: q.ov }); if (!sg.length) { q.g = false; return; }
     let c = 0, gi = 0; q.segs = sg; q.segCum = sg.map(g => { const a = c; c += g.secs; return a; });
     q.segGi = sg.map((g, i) => { if (i > 0 && !(g.side === 'right' && sg[i - 1].moveId === g.moveId && sg[i - 1].side === 'left')) gi++; return gi; }); });
-  if (!w.quick) S.set('last', w.id); ensureAudio(); SCH.clear();
-  let plan = 0; seq.forEach(s => { plan += planSec(s); });
-  const t0 = Date.now();
-  const hasDist = seq.some(s => s.kind === 'dist'), trav = totals(w.items).travel, use = trav && (hasDist || settings.route);   /* no run, jog or walk steps: no GPS, no route */
-  R = { w, seq, idx: 0, stepMs: 0, el: 0, paused: false, hold: false, last: t0, gpsTot: 0, stepGps: 0, gps: 'off', gpsT0: t0, fixAt: 0, done: 0, carry: 0, plan, hasDist, trav, use, rec: trav && settings.route, ri: -1, rk: null, mj: -1, frac: 0, cardIdx: -1, cardAt: 0, cardTitle: '', cardMj: -2, vis: [], d100: 0, d50: false, t0,
-    pre: { end: t0 + 3000, n: 4, go: 0 }, cum: [], trk: [], brk: [], win: [], sm: null, ref: null, segNew: null, hid: false, gaps: 0, log: [], cur: null };
-  let c = 0; seq.forEach(s => { R.cum.push(c); c += planSec(s); }); R.cumTot = c || 1;
-  if (use) {
-    R.gps = G.denied ? 'denied' : G.na ? 'fail' : 'wait'; startWatch();
-    if (G.pos && t0 - G.goodAt < 10000 && !G.denied) { R.gps = 'ok'; R.fixAt = t0; }
-  }
-  getWL(); syncAwake(); bedStart(); msInit(); msState('playing'); warmClips(seq); crumb('warmClips began'); nativeSessionStart();
-  /* the 3, 2, 1 and the first tag: one clip in "Pause for cues", or ticks and a tag on the audio clock in "Mix over" */
-  if (settings.sound && !pauseMode()) [3, 2, 1].forEach(i => schedule({ id: 'pre' + i, at: R.pre.end - i * 1000, kind: 'audio', pin: true, play: x => SND.tick(AC, CH.bus, SND.note('E5'), x, 0.16) }));
-  stepCues(0, 1, R.pre.end, true, 'l').forEach(schedule);
+  return seq;
+}
+/* the run screen for a run in progress: name, bars, strip, the history layer and the timers */
+function mountRun(w, seq, opts) {
+  getWL(); syncAwake(); bedStart(); msInit(); msState('playing'); warmClips(seq); crumb('warmClips began');
   $('rName').textContent = w.name; $('pName').textContent = w.name;
   const bars = $('rBars'); bars.textContent = ''; seq.forEach(() => bars.append(h('i', {}, [h('b')])));
   const sw = $('rStrip'); sw.querySelectorAll('.strip').forEach(x => x.remove()); sw.prepend(strip(seq, true));
   hideSheet('sDetail'); hideSheet('sBuild'); hideSheet('sChoice'); hideSheet('sBrowse'); hideSheet('sQuick');
   $('run').className = 'a-' + AK[seq[0].act]; $('run').setAttribute('data-act', AK[seq[0].act]);
   $('rPause').hidden = true; $('rWipe').classList.remove('go'); $('gpsCard').hidden = true;
-  $('runFin').hidden = true; $('runLive').hidden = true; $('runPre').hidden = false; $('pNum').className = ''; $('pNum').textContent = '3';
+  $('runFin').hidden = true;
+}
+function startRun(opts) {
+  crumb('startRun');
+  opts = opts || {};
+  const w = pendW || cur(), seq = prepSeq(w); pendW = null; if (!seq.length) return;
+  if (!w.quick) S.set('last', w.id); ensureAudio(); SCH.clear();
+  let plan = 0; seq.forEach(s => { plan += planSec(s); });
+  const t0 = Date.now();
+  const hasDist = seq.some(s => s.kind === 'dist'), trav = totals(w.items).travel, use = trav && (hasDist || settings.route);   /* no run, jog or walk steps: no GPS, no route */
+  R = newRun(w, seq, t0, { plan, hasDist, trav, use });
+  R.pre = { end: t0 + 3000, n: 4, go: 0 };
+  if (use) {
+    R.gps = G.denied ? 'denied' : G.na ? 'fail' : 'wait'; startWatch();
+    if (G.pos && t0 - G.goodAt < 10000 && !G.denied) { R.gps = 'ok'; R.fixAt = t0; }
+  }
+  mountRun(w, seq, opts); nativeSessionStart();
+  /* the 3, 2, 1 and the first tag: one clip in "Pause for cues", or ticks and a tag on the audio clock in "Mix over" */
+  if (settings.sound && !pauseMode()) [3, 2, 1].forEach(i => schedule({ id: 'pre' + i, at: R.pre.end - i * 1000, kind: 'audio', pin: true, play: x => SND.tick(AC, CH.bus, SND.note('E5'), x, 0.16) }));
+  stepCues(0, 1, R.pre.end, true, 'l').forEach(schedule);
+  $('runLive').hidden = true; $('runPre').hidden = false; $('pNum').className = ''; $('pNum').textContent = '3';
   $('run').hidden = false;
   pushLayer('run', () => { $('run').hidden = true; if (FIN) { FIN.kill(); FIN = null; } });
   if (opts.pocket) enterPocket(); else exitPocket();
   timer = setInterval(tick, 100); pumpT = setInterval(pump, 250);
   tick();
+}
+function newRun(w, seq, t0, f) {
+  const r = { w, seq, idx: 0, stepMs: 0, el: 0, paused: false, hold: false, last: t0, gpsTot: 0, stepGps: 0, gps: 'off', gpsT0: t0, fixAt: 0, done: 0, carry: 0, plan: f.plan, hasDist: f.hasDist, trav: f.trav, use: f.use, rec: f.trav && settings.route, ri: -1, rk: null, mj: -1, frac: 0, cardIdx: -1, cardAt: 0, cardTitle: '', cardMj: -2, vis: [], d100: 0, d50: false, t0,
+    pre: null, cum: [], trk: [], brk: [], win: [], sm: null, ref: null, segNew: null, hid: false, gaps: 0, log: [], cur: null };
+  let c = 0; seq.forEach(s => { r.cum.push(c); c += planSec(s); }); r.cumTot = c || 1;
+  return r;
+}
+
+/* ---------- a run survives the page reloading (the WebView renderer can be killed in a long session) ----------
+   A compact snapshot goes to localStorage on every step change, pause and resume, and every 5 s from tick().
+   On boot a recent snapshot rebuilds R and catches up on the wall clock. */
+const RUN_MAX_AGE = 6 * 3600e3, RUN_TRK_CAP = 2000;
+let runSavedAt = 0;
+function runSave(force) {
+  if (!R || R.pre || R.hold) return; const now = Date.now();
+  if (!force && now - runSavedAt < 5000) return; runSavedAt = now;
+  const r = R, keepTrk = r.trk.length <= RUN_TRK_CAP;
+  S.set('run', { v: 1, at: now, w: r.w, n: r.seq.length, pocket: pocketOn, idx: r.idx, stepMs: r.stepMs, el: r.el, paused: !!r.paused, t0: r.t0, gpsTot: r.gpsTot, stepGps: r.stepGps,
+    done: r.done, vis: r.vis, log: r.log, gaps: r.gaps, hasDist: r.hasDist, trav: r.trav, use: r.use, rec: r.rec, trk: keepTrk ? r.trk : [], brk: keepTrk ? r.brk : [] });
+}
+function runClear() { runSavedAt = 0; S.del('run'); }
+function restoreRun() {
+  const snap = S.get('run'); if (!snap) return false;
+  try {
+    const now = Date.now();
+    if (snap.v !== 1 || !snap.w || !(now - snap.at < RUN_MAX_AGE) || now < snap.at) { runClear(); return false; }
+    const seq = prepSeq(snap.w);
+    if (!seq.length || seq.length !== snap.n || !(snap.idx >= 0 && snap.idx < seq.length)) { runClear(); return false; }
+    let plan = 0; seq.forEach(s => { plan += planSec(s); });
+    ensureAudio(); SCH.clear();
+    R = newRun(snap.w, seq, now, { plan, hasDist: !!snap.hasDist, trav: !!snap.trav, use: !!snap.use });
+    R.rec = !!snap.rec; R.idx = snap.idx; R.stepMs = snap.stepMs || 0; R.el = snap.el || 0; R.paused = !!snap.paused; R.t0 = snap.t0 || now;
+    R.gpsTot = snap.gpsTot || 0; R.stepGps = snap.stepGps || 0; R.done = snap.done || 0; R.vis = Array.isArray(snap.vis) ? snap.vis : []; R.log = Array.isArray(snap.log) ? snap.log : [];
+    R.gaps = (snap.gaps || 0) + 1; R.trk = Array.isArray(snap.trk) ? snap.trk : []; R.brk = Array.isArray(snap.brk) ? snap.brk : [];
+    if (R.trk.length && R.rec) R.brk.push([R.trk.length, 'g']);   /* the gap while the page was gone shows as a break in the route */
+    R.cur = R.log[R.log.length - 1] || null;
+    if (!R.cur) { const s = seq[R.idx]; R.cur = { a: s.act, d: 0, ms: 0, mv: s.mv || null, g: !!s.g, ov: s.ov, auto: !!s.auto }; R.log.push(R.cur); R.vis[R.idx] = (R.vis[R.idx] || 0) + 1; }
+    if (!R.paused) {   /* catch up on the wall clock, without replaying the cues of the steps that went by */
+      const gap = now - snap.at; R.stepMs += gap; R.el += gap;
+      for (let guard = 0; guard < 2000; guard++) {
+        const s = seq[R.idx]; if (s.kind !== 'time') break;
+        const lim = s.val * 1000; if (R.stepMs < lim) break;
+        closeStep(R); R.done++; R.idx++;
+        if (R.idx >= seq.length) { R.idx = seq.length - 1; R.el -= R.stepMs - lim; R.endTs = now - (R.stepMs - lim); R.over = true; break; }
+        R.stepMs -= lim; R.stepGps = 0;
+        const ns = seq[R.idx]; R.cur = { a: ns.act, d: 0, ms: 0, mv: ns.mv || null, g: !!ns.g, ov: ns.ov, auto: !!ns.auto }; R.log.push(R.cur); R.vis[R.idx] = (R.vis[R.idx] || 0) + 1;
+      }
+    }
+    R.d100 = Math.floor(R.stepGps / 100); R.dHalf = !!(seq[R.idx].half && R.stepGps >= seq[R.idx].val / 2); R.d50 = false;
+    R.gps = R.use ? 'wait' : 'off'; R.gpsT0 = now; R.last = now;
+    const w = R.w; mountRun(w, seq, {});
+    $('runPre').hidden = true; $('runLive').hidden = false; $('run').hidden = false;
+    pushLayer('run', () => { $('run').hidden = true; if (FIN) { FIN.kill(); FIN = null; } });
+    if (snap.pocket) enterPocket(); else exitPocket();
+    if (R.paused) { msState('paused'); bedPause(); }
+    if (R.use && !R.over) startWatch();
+    timer = setInterval(tick, 100); pumpT = setInterval(pump, 250);
+    if (R.over) { finish(false, true); toast('Workout finished while the app was closed'); return true; }
+    renderRun(); runSave(true); toast('Workout restored');
+    if (NATIVE) nativeResume();
+    return true;
+  } catch (e) {
+    crumb('restoreRun failed: ' + nErr(e));
+    try { if (R) { stopRun(); R = null; } } catch (x) {}
+    runClear(); return false;
+  }
 }
 const covered = () => R.stepGps;
 const closeStep = r => { const s = r.seq[r.idx]; if (r.cur && s) r.cur.ms = s.kind === 'time' ? Math.min(r.stepMs, s.val * 1000) : r.stepMs; };
@@ -3374,7 +3456,7 @@ function enterStep(mode, delay) {
     if (mode === 'manual' || !SCH.has(R.idx + '.' + R.vis[R.idx] + ':tag')) stepCues(R.idx, R.vis[R.idx], Date.now() + (delay || 0)).forEach(schedule);
     if (!document.hidden && !(NATIVE && mode === 'auto')) vib(HAP[key]);   /* natively the service vibrates on time */
   }
-  nativeSched(); syncAwake();
+  nativeSched(); syncAwake(); runSave(true);
   renderRun();
 }
 function advance(mode) { closeStep(R); R.done++; R.idx++; if (R.idx >= R.seq.length) { finish(false); return false; } enterStep(mode || 'auto'); return true; }
@@ -3410,7 +3492,7 @@ function tick() {
       else { if (covered(s) >= s.val) { R.carry = 0; if (!advance()) return; } else break; } }
     if (R) distCues(R.seq[R.idx]);
   }
-  renderRun();
+  runSave(); renderRun();
 }
 function drawShape(key) {
   const box = $('rShape'); box.textContent = ''; box.classList.remove('go');
@@ -3423,8 +3505,8 @@ const libTxt = s => s.act + ' · ' + (s.rep ? 'Round ' + s.rep.i + ' of ' + s.re
 const dotsN = s => s.lib ? (s.rep ? s.wn : s.mn <= 24 ? s.mn : 0) : s.segGi[s.segs.length - 1] + 1;
 function setDemo(id) {
   const d = $('rDemo'); if (R.dm === id && !d.hidden) return; R.dm = id;
-  const m = LIBX[id] || MV[id]; d.textContent = ''; d.hidden = false;
-  const fb = () => { $('run').dataset.demo = '0'; d.textContent = ''; d.hidden = true; };
+  const m = LIBX[id] || MV[id]; clearDemo(d); d.hidden = false;
+  const fb = () => { $('run').dataset.demo = '0'; clearDemo(d); d.hidden = true; };
   if (!HAS_DEMO.has(id)) { fb(); return; }
   $('run').dataset.demo = '1'; d.append(clipEl(id, fb));
 }
@@ -3451,7 +3533,7 @@ function renderRun() {
   if (changed) {
     const old = R.rk; R.rk = key;
     $('run').setAttribute('data-act', key); $('run').className = 'a-' + key + (gd ? ' guided' : '') + (s.lib ? ' lib' : '');
-    if (!s.lib) { $('rDemo').hidden = true; $('rDemo').textContent = ''; R.dm = null; }
+    if (!s.lib) { $('rDemo').hidden = true; clearDemo($('rDemo')); R.dm = null; }
     if (old && old !== key && R.ri >= 0 && !reduced()) {
       const w = $('rWipe'); w.style.background = 'var(--' + old + ')'; w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
       clearTimeout(wipeT); wipeT = setTimeout(() => w.classList.remove('go'), 340);
@@ -3494,7 +3576,7 @@ function togglePause() {
   if (!R || R.pre) return; R.last = Date.now(); R.paused = !R.paused;
   if (R.paused) { try { speechSynthesis.cancel(); } catch (e) {} cancelPending(); pauseCues(); bedPause(); R.ref = null; R.win = []; R.sm = null; R.segNew = 'p'; cueNow('pause', w => SND.pauseS(AC, CH.bus, w)); msState('paused'); }
   else { bedStart(); kick(); cueNow('resume', w => SND.resumeS(AC, CH.bus, w)); msState('playing'); pump(); }
-  nativeSched(); syncAwake(); renderRun(); cardSync(true); if (!pocketOn) (R.paused ? $('cResume') : $('cPause')).focus();
+  nativeSched(); syncAwake(); runSave(true); renderRun(); cardSync(true); if (!pocketOn) (R.paused ? $('cResume') : $('cPause')).focus();
 }
 $('cPause').addEventListener('click', togglePause);
 $('cResume').addEventListener('click', togglePause);
@@ -3524,17 +3606,17 @@ holdEnd($('cEnd')); holdEnd($('cEnd2'));
 function stopRun() {
   if (timer) { clearInterval(timer); timer = null; } if (pumpT) { clearInterval(pumpT); pumpT = null; }
   stopWatch(); relWL(); awakeSet(false); try { speechSynthesis.cancel(); } catch (e) {}
-  bedStop(); msClear(); closeNotifs(); exitPocket(); nativeSessionStop();
+  bedStop(); msClear(); closeNotifs(); exitPocket(); nativeSessionStop(); runClear();
 }
 let FIN = null;
-function finish(ended) {
+function finish(ended, quiet) {
   if (!R) return; const r = R;
   if (ended) { cancelPending(); fadeRinging(); } else cancelPending(['fin']);
   closeStep(r); stopRun(); R = null;
-  if (!ended) { if (!SCH.has('fin')) cueNow('tag:n:finish:0', w => SND.tag('finish', AC, CH.bus, w)); vib(HAP.finish); if (settings.voice !== 'off') setTimeout(() => speak('Workout complete.'), 900); }
+  if (!ended && !quiet) { if (!SCH.has('fin')) cueNow('tag:n:finish:0', w => SND.tag('finish', AC, CH.bus, w)); vib(HAP.finish); if (settings.voice !== 'off') setTimeout(() => speak('Workout complete.'), 900); }
   const dur = Math.round(r.el / 1000), keep = dur >= 5, id = Date.now().toString(36), dist = Math.round(r.gpsTot);
   const rec = keep ? buildTrack(r, id, dur) : null;
-  const e = { id, v: 2, ts: Date.now(), t0: r.t0, wid: r.w.id || null, name: r.w.name, dur, dist, measured: dist > 0, completed: !ended, mov: rec ? rec.mov : dur, gain: null, gaps: r.gaps, trackId: rec ? id : null, th: rec ? thumbOf(rec) : null, travel: !!r.trav };
+  const e = { id, v: 2, ts: r.endTs || Date.now(), t0: r.t0, wid: r.w.id || null, name: r.w.name, dur, dist, measured: dist > 0, completed: !ended, mov: rec ? rec.mov : dur, gain: null, gaps: r.gaps, trackId: rec ? id : null, th: rec ? thumbOf(rec) : null, travel: !!r.trav };
   if (keep && enReady()) {
     const er = energy({ steps: r.log.map(x => ({ act: x.a, kind: 'time', val: x.ms / 1000, mv: x.mv, g: x.g, ov: x.ov })), gpsDist: dist, gpsMov: e.mov }, enOpts());
     if (er.kcal > 0) { e.kcal = er.kcal; e.lo = er.lo; e.hi = er.hi; e.en = { run: er.run, moves: er.moves, kg: settings.wtKg, gps: dist > 0 && e.mov > 0, corr: !!rmrMl(enOpts(), settings.wtKg) }; }
@@ -3545,7 +3627,7 @@ function finish(ended) {
     if (!r.w.quick && all().some(x => x.id === r.w.id)) { selId = r.w.id; S.set('sel', selId); }
     renderWorkouts();
   }
-  $('run').className = ''; $('run').setAttribute('data-act', 'done'); $('rDemo').hidden = true; $('rDemo').textContent = ''; $('rWipe').classList.remove('go'); $('rPause').hidden = true;
+  $('run').className = ''; $('run').setAttribute('data-act', 'done'); $('rDemo').hidden = true; clearDemo($('rDemo')); $('rWipe').classList.remove('go'); $('rPause').hidden = true;
   $('fEyebrow').textContent = ended ? 'Ended early' : 'Workout complete';
   $('fTitle').textContent = ended ? 'Ended' : 'Done';
   $('fName').textContent = r.w.name;
@@ -3615,8 +3697,22 @@ function nativeSessionStart() {
       if (R !== r0) { IN.stopSession({}).catch(() => {}); return; }   /* the run ended while the service was starting */
       nSess = !!(res && res.started);
       if (R.use && res && res.gps === false && !G.pos) R.gps = 'denied';
-      nativeSched();
+      nativeSched(); if (!R.pre) { R.cardIdx = -1; cardSync(true); }   /* a restored run has no countdown, so show its real step now */
     }).catch(e => { crumb('startSession rejected: ' + nErr(e)); nSess = false; });
+}
+/* after a reload: reuse the foreground service if it is still running, otherwise start a new one, then bring the card up to date */
+async function nativeResume() {
+  if (!NATIVE || !IN || !R) return;
+  const r0 = R; let active = false;
+  try { const a = await IN.sessionActive(); active = !!(a && a.active); } catch (e) {}
+  if (R !== r0) return;
+  if (active) { nSess = true; nativeSched(); R.cardIdx = -1; cardSync(true); }
+  else nativeSessionStart();
+}
+/* the page booted with no run to restore but the service is still holding a card: stop it so a dead card never lingers */
+async function nativeOrphanStop() {
+  if (!NATIVE || !IN || R) return;
+  try { const a = await IN.sessionActive(); if (a && a.active && !R) { nSess = false; await IN.stopSession({}); } } catch (e) {}
 }
 function nativeSessionStop() {
   if (!NATIVE) return;
@@ -3811,6 +3907,7 @@ applyTheme(); renderWorkouts(); renderInstall(); go('workouts'); idleWarm();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {}
 (() => { const q = new URLSearchParams(location.search);
   if (q.get('start') === 'last') { const id = S.get('last'); if (id && all().some(w => w.id === id)) { selId = id; renderWorkouts(); } history.replaceState({ iv: 'root' }, '', location.pathname); startRun({ pocket: hasDistSteps(cur()) && settings.distPocket }); } })();
+if (!R && !restoreRun() && NATIVE) nativeOrphanStop();
 try { document.addEventListener('pointerdown', () => { if (R && !R.paused) kick(); }); } catch (e) {}
 })();
 </script>

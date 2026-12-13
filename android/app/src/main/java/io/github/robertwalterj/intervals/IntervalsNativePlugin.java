@@ -159,6 +159,14 @@ public class IntervalsNativePlugin extends Plugin {
         for (String k : keys) { if (from.has(k)) { try { to.put(k, from.get(k)); } catch (Exception ignored) {} } }
     }
 
+    /** True while the foreground service (and so its card) is running. A reloaded page asks this to restore or clear an orphaned card. */
+    @PluginMethod
+    public void sessionActive(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("active", WorkoutService.running != null);
+        call.resolve(r);
+    }
+
     @PluginMethod
     public void updateCard(PluginCall call) {
         WorkoutService s = WorkoutService.running;
