@@ -154,8 +154,38 @@ svg{display:block}
 .quick .qval b{min-width:5.5ch;text-align:center;font-size:2rem;font-weight:800;font-stretch:70%;font-variant-numeric:tabular-nums}
 .quick .qval b small{font-size:.9rem;color:var(--muted);margin-left:4px;letter-spacing:.06em;text-transform:uppercase}
 .quick .qstep{width:48px;padding:0;font-size:1.5rem;line-height:1}
+.qrow{display:flex;gap:10px}
+.qrow .btn{flex:1;min-height:48px;font-size:.95rem}
+.resume{background:var(--surface);border-radius:18px;padding:12px 12px 12px 16px;display:flex;align-items:center;gap:12px;min-width:0}
+.resume .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.resume .tx b{font-size:1.25rem;font-stretch:62%;font-weight:900;text-transform:uppercase;line-height:1.02;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resume .tx span{font-size:.82rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resume .btn{flex:none;min-height:48px;padding:0 20px}
+.hero h2{font-size:clamp(1.5rem,7vw,2rem)}
+#sQuick .sh-body.quick{background:none;border-radius:0;padding:4px 20px 20px;gap:16px}
+#sQuick .qchips{margin:0 -20px;padding-left:20px;padding-right:20px}
+#sQuick .qsum{text-align:center;display:flex;flex-direction:column;gap:6px;padding:12px 0}
+#sQuick .qsum .disp{font-size:2.4rem;font-stretch:62%;font-weight:900;text-transform:uppercase;line-height:1}
 .quick .qgo{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .quick .qgo .grow{gap:12px;min-height:48px}
+.quick .qtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.quick .qtop .seg.mini{width:176px}
+.fy{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:2px 20px 4px;scroll-padding:0 20px}
+.fy::-webkit-scrollbar{display:none}
+.fcard{flex:none;width:148px;scroll-snap-align:start;text-align:left;background:var(--surface);color:var(--ink);border:2px solid transparent;border-radius:18px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:4px;min-height:96px;min-width:0}
+.fcard[aria-pressed="true"]{border-color:var(--ink)}
+.fcard b{font-size:1.15rem;font-stretch:62%;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:1.02;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.fcard .ty{font-size:.8rem;color:var(--muted);font-weight:700}
+.fcard .tm{margin-top:auto;font-size:1.1rem;font-stretch:62%;font-weight:800;font-variant-numeric:tabular-nums}
+.homeacts{display:flex;gap:8px;align-items:center}
+.homeacts .btn:first-child{flex:1}
+#sBrowse{z-index:70;height:calc(100% - var(--sa-t) - 12px);max-height:none}
+.bfil{display:flex;flex-direction:column;gap:8px}
+.fchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px 2px}
+.fchips::-webkit-scrollbar{display:none}
+.fchips .chip{min-height:44px;padding:0 16px;font-size:.92rem}
+.bgrp{display:flex;flex-direction:column;gap:2px}
+.bcount{font-size:.85rem;color:var(--muted)}
 .sechead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:-8px}
 .wlist{display:flex;flex-direction:column}
 .wrow{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:16px 0 14px;display:grid;grid-template-columns:1fr auto;gap:2px 14px;min-width:0;color:var(--ink);min-height:48px}
@@ -609,17 +639,18 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
         <div class="tx"><b>The app closed unexpectedly last time</b><span class="muted small" id="crashSub"></span></div>
         <div class="acts"><button class="btn text" id="crashDismiss" type="button">Dismiss</button><button class="btn primary" id="crashCopy" type="button">Copy details</button></div>
       </div>
-      <section class="quick" id="quick" aria-label="Just run"></section>
+      <section class="resume" id="resume" aria-label="Pick up where you left off" hidden></section>
+      <div class="qrow"><button class="btn" id="qTime" type="button">Run for time</button><button class="btn" id="qDist" type="button">Run a distance</button></div>
       <section class="hero" aria-label="Selected workout">
         <div class="hero-top"><div style="min-width:0"><h2 id="heroName"></h2><div class="sm" id="heroSum"></div></div><button class="btn text" id="heroMore" type="button">Details</button></div>
         <div class="hg" id="heroGuided" hidden></div>
         <div class="stats" id="heroStats"></div>
-        <div id="heroStrip" style="--sh:72px"></div>
+        <div id="heroStrip" style="--sh:44px"></div>
         <button class="btn primary full tall" id="btnStart" type="button"><svg viewBox="0 0 24 24" fill="currentColor" style="width:24px;height:24px"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Start</button>
       </section>
-      <div class="sechead"><h2 class="lbl">Workouts</h2></div>
-      <div class="wlist" id="wlist"></div>
-      <div><button class="btn text" id="btnNew" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New workout</button></div>
+      <div class="sechead"><h2 class="lbl">For you</h2></div>
+      <div class="fy" id="foryou" role="group" aria-label="Workouts for you"></div>
+      <div class="homeacts"><button class="btn full" id="btnBrowse" type="button">Browse all workouts</button><button class="btn text" id="btnNew" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New workout</button></div>
     </div>
   </section>
 
@@ -763,6 +794,24 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
   </div>
 
   <!-- distance workout start choice -->
+  <div class="sheet" id="sQuick" role="dialog" aria-modal="true" aria-labelledby="qTitle">
+    <div class="grab"></div>
+    <div class="sh-head"><h2 id="qTitle">Run for time</h2><button class="sq" type="button" id="qClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sh-body quick" id="qBody"></div>
+    <div class="sh-foot" id="qFoot"></div>
+  </div>
+
+  <div class="sheet" id="sBrowse" role="dialog" aria-modal="true" aria-labelledby="brTitle">
+    <div class="grab"></div>
+    <div class="sh-head"><h2 id="brTitle">All workouts</h2><button class="sq" type="button" id="brClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sh-body">
+      <div class="bfil"><span class="lbl">Type</span><div class="fchips" id="brType" role="group" aria-label="Type"></div><span class="lbl">For</span><div class="fchips" id="brFor" role="group" aria-label="For"></div></div>
+      <div class="bcount" id="brCount" aria-live="polite"></div>
+      <div id="brList" style="display:flex;flex-direction:column;gap:18px"></div>
+    </div>
+    <div class="sh-foot"><button class="btn full" id="brNew" type="button">New workout</button></div>
+  </div>
+
   <div class="sheet" id="sChoice" role="dialog" aria-modal="true" aria-labelledby="cTitle">
     <div class="grab"></div>
     <div class="sh-head"><h2 id="cTitle">Keep GPS live</h2><button class="sq" type="button" id="cClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -890,7 +939,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.8.0'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.8.1'; /* keep in step with VERSION in sw.js */
 /* Native Android shell (Capacitor). Every native path is gated on NATIVE, so the browser app is untouched. */
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const nplug = n => { try { return Capacitor.registerPlugin(n); } catch (e) { return null; } };
@@ -1184,9 +1233,9 @@ const PRESETS = [
   { id: 'p4', name: 'Pyramid', preset: true, items: [gst('Warm-up',300), st('Run','time',60), st('Walk','time',60), st('Run','time',120), st('Walk','time',60), st('Run','time',180), st('Walk','time',90), st('Run','time',120), st('Walk','time',60), st('Run','time',60), gst('Cool-down',300)] },
   { id: 'p5', name: 'Strength circuit', preset: true, items: [gst('Warm-up',120),
     circ(2, ['squat_bw', 'incline_pushup', 'reverse_lunge', 'dead_bug', 'sl_glute_bridge', 'plank', 'step_up', 'bird_dog', 'sl_calf_raise'], 40, 20)] },
-  { id: 'p6', name: 'Runner’s mobility', preset: true, items: [ms('cat_cow', 60), ms('open_book', 85), ms('worlds_greatest', 85), ms('hip_9090', 60), ms('ankle_rocker', 85), ms('deep_squat_hold', 60),
+  { id: 'p6', name: 'Runner’s mobility', preset: true, for: ['Runners', 'Recovery'], items: [ms('cat_cow', 60), ms('open_book', 85), ms('worlds_greatest', 85), ms('hip_9090', 60), ms('ankle_rocker', 85), ms('deep_squat_hold', 60),
     ms('soleus_stretch', 85), ms('supine_hamstring_wall', 85), { type: 'step', act: 'Stretch', kind: 'time', val: 85, mv: 'hip_flexor', rest: 0 }] },
-  { id: 'p7', name: 'Knee health', preset: true, items: [
+  { id: 'p7', name: 'Knee health', preset: true, for: ['Runners', 'Recovery'], items: [
     circ(2, ['seated_tibialis', 'tibialis_raise', 'ankle_rocker', 'patrick_step', 'atg_split_squat', 'backward_walk', 'heel_squat'], 40, 20), ms('couch_stretch', 65, 0)] },
   { id: 'p8', name: 'Yoga 10 min', preset: true, items: [ms('seated_breath', 90), ms('cat_cow', 60), ms('downward_dog', 45), ms('low_lunge', 95), ms('half_split', 95), ms('bridge_pose', 45), ms('savasana', 120, 0)] },
   { id: 'p9', name: 'Yoga 20 min', preset: true, items: [ms('seated_breath', 90), ms('cat_cow', 60), rp(3, [ms('sun_salute_a', 60, 10)]),
@@ -1194,10 +1243,10 @@ const PRESETS = [
   { id: 'p10', name: 'Yoga 30 min', preset: true, items: [ms('seated_breath', 120), ms('cat_cow', 60), rp(5, [ms('sun_salute_a', 60, 10)]),
     ms('warrior_2', 95), ms('warrior_1', 95), ms('chair_pose', 40), ms('low_lunge', 95), ms('half_split', 95), ms('malasana', 60), ms('downward_dog', 40), ms('cobra', 30), ms('pigeon', 125), ms('bridge_pose', 45), ms('happy_baby', 45), ms('supine_twist', 65), ms('legs_up_wall', 180), ms('savasana', 180, 0)] },
   { id: 'p11', name: 'Run and strength', preset: true, items: [gst('Warm-up',300), rp(4,[st('Jog','time',180), st('Walk','time',60)]), rp(3, [moveStep('split_squat', 40, 20), moveStep('plank', 40, 20), moveStep('sl_calf_raise', 40, 20)]), gst('Cool-down',300)] },
-  { id: 'p12', name: 'Pre-run activation', preset: true, items: [circ(2, ['glute_bridge_march', 'clamshell', 'bird_dog', 'sl_calf_raise'], 30, 15), ms('squat_bw', 30, 0)] }
+  { id: 'p12', name: 'Pre-run activation', preset: true, for: ['Runners'], items: [circ(2, ['glute_bridge_march', 'clamshell', 'bird_dog', 'sl_calf_raise'], 30, 15), ms('squat_bw', 30, 0)] }
 ];
 let user = [], hist = [], selId = 'p1';
-const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, volume: 0.9, vib: true, cd: true, theme: 'system', screenOff: true, lockCard: true, drills: false, distPocket: true, audioMode: 'pause', lockCtl: false, route: true, bed: false, awake: 'moves', moveRest: 20, energyOn: false, wtKg: 0, wtUnit: 'kg', age: 0, sex: '', htCm: 0, qKind: 'time', qMin: 30, qKm: 5, qHalf: true };
+const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, volume: 0.9, vib: true, cd: true, theme: 'system', screenOff: true, lockCard: true, drills: false, distPocket: true, audioMode: 'pause', lockCtl: false, route: true, bed: false, awake: 'moves', moveRest: 20, energyOn: false, wtKg: 0, wtUnit: 'kg', age: 0, sex: '', htCm: 0, qKind: 'time', qMin: 30, qKm: 5, qHalf: true, bType: 'all', bFor: 'any' };
 (() => {
   const u = S.get('workouts'); if (Array.isArray(u)) user = u;
   const hh = S.get('history'); if (Array.isArray(hh)) hist = hh;
@@ -1216,6 +1265,7 @@ const settings = { runPace: 390, walkPace: 600, voice: 'short', sound: true, vol
     settings.htCm = +settings.htCm >= 100 && +settings.htCm <= 230 ? Math.round(+settings.htCm) : 0;
     settings.sex = settings.sex === 'F' || settings.sex === 'M' ? settings.sex : '';
     settings.volume = Math.min(1, Math.max(0, +settings.volume || 0.9));
+    settings.bType = ['all', 'run', 'strength', 'stretch', 'yoga', 'mix'].includes(settings.bType) ? settings.bType : 'all'; settings.bFor = ['any', 'Runners', 'Relaxing', 'Recovery'].includes(settings.bFor) ? settings.bFor : 'any';
     settings.qKind = settings.qKind === 'dist' ? 'dist' : 'time'; settings.qHalf = settings.qHalf !== false;
     settings.qMin = Math.min(600, Math.max(1, Math.round(+settings.qMin || 30))); settings.qKm = Math.min(100, Math.max(0.5, Math.round((+settings.qKm || 5) * 2) / 2)); }
   const sel = S.get('sel'); if (sel) selId = sel;
@@ -1476,40 +1526,150 @@ function quickW() {
   if (settings.qHalf) step.half = true;
   return { id: 'quick', name: 'Just run · ' + (d ? kmTxt(settings.qKm) + ' km' : settings.qMin + ' min'), quick: true, items: [step] };
 }
+let qStep = 1;
+function openQuick(kind) { settings.qKind = kind; saveSettings(); qStep = 1; renderQuick(); openSheet('sQuick'); }
 function renderQuick() {
-  const q = $('quick'), d = settings.qKind === 'dist', val = d ? settings.qKm : settings.qMin, set = v => { if (d) settings.qKm = Math.min(100, Math.max(0.5, v)); else settings.qMin = Math.min(600, Math.max(1, v)); saveSettings(); renderQuick(); };
+  const body = $('qBody'), foot = $('qFoot'), d = settings.qKind === 'dist', val = d ? settings.qKm : settings.qMin;
+  $('qTitle').textContent = d ? 'Run a distance' : 'Run for time';
+  if (qStep === 2) {
+    body.replaceChildren(h('div', { class: 'qsum' }, [h('div', { class: 'disp', text: 'Just run' }), h('div', { class: 'lbl', text: (d ? kmTxt(val) + ' km' : val + ' min') + ' · Halfway cue ' + (settings.qHalf ? 'on' : 'off') })]));
+    foot.replaceChildren(h('button', { class: 'btn primary full tall', id: 'qGo', type: 'button', text: 'Start', onclick: () => { pendW = quickW(); requestStart(); } }),
+      h('button', { class: 'btn text', id: 'qBack', type: 'button', text: 'Back', onclick: () => { qStep = 1; renderQuick(); } }));
+    return;
+  }
+  const set = v => { if (d) settings.qKm = Math.min(100, Math.max(0.5, v)); else settings.qMin = Math.min(600, Math.max(1, v)); saveSettings(); renderQuick(); };
   const nudge = n => h('button', { class: 'btn qstep', type: 'button', text: n < 0 ? '-' : '+', 'aria-label': (n < 0 ? 'Less ' : 'More ') + (d ? 'distance' : 'time'), onclick: () => set(d ? val + n * 0.5 : Math.max(1, Math.round(val / 5) * 5 + n * 5)) });
   const sw = h('input', { type: 'checkbox', role: 'switch', 'aria-label': 'Halfway cue' }); sw.checked = settings.qHalf;
   sw.addEventListener('change', () => { settings.qHalf = sw.checked; saveSettings(); });
-  q.replaceChildren(h('h2', { class: 'lbl', text: 'Just run' }),
-    h('div', { class: 'seg', role: 'group', 'aria-label': 'Run by' }, ['time', 'dist'].map(k => h('button', { type: 'button', 'aria-pressed': String(settings.qKind === k), text: k === 'time' ? 'Time' : 'Distance', onclick: () => { settings.qKind = k; saveSettings(); renderQuick(); } }))),
-    h('div', { class: 'qval' }, [nudge(-1), h('b', {}, [kmTxt(val), h('small', { text: d ? 'km' : 'min' })]), nudge(1)]),
+  body.replaceChildren(h('div', { class: 'qval' }, [nudge(-1), h('b', {}, [kmTxt(val), h('small', { text: d ? 'km' : 'min' })]), nudge(1)]),
     h('div', { class: 'qchips' }, QCH[d ? 'dist' : 'time'].map(n => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(val === n), text: String(n), onclick: () => set(n) }))),
-    h('div', { class: 'qgo' }, [h('div', { class: 'grow' }, [h('b', { text: 'Halfway cue' }), h('label', { class: 'sw' }, [sw, h('span')])]),
-      h('button', { class: 'btn primary tall', id: 'qGo', type: 'button', text: 'Go', onclick: () => { pendW = quickW(); requestStart(); } })]));
+    h('div', { class: 'qgo' }, [h('div', { class: 'grow' }, [h('b', { text: 'Halfway cue' }), h('label', { class: 'sw' }, [sw, h('span')])])]));
+  foot.replaceChildren(h('button', { class: 'btn primary full tall', id: 'qNext', type: 'button', text: 'Next', onclick: () => { qStep = 2; renderQuick(); } }));
+}
+$('qTime').addEventListener('click', () => openQuick('time'));
+$('qDist').addEventListener('click', () => openQuick('dist'));
+$('qClose').addEventListener('click', () => closeTop());
+
+/* Pick up where you left off: the most recent session whose workout still exists */
+function dayWord(ts) {
+  const a = new Date(ts), n = new Date(), d0 = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), diff = Math.round((d0(n) - d0(a)) / 864e5);
+  return diff <= 0 ? 'Today' : diff === 1 ? 'Yesterday' : diff < 7 ? a.toLocaleDateString('en-CA', { weekday: 'long' }) : a.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+}
+function lastSession() {
+  const byName = new Map(all().map(x => [x.name, x])), list = hist.slice().sort((a, b) => b.ts - a.ts);
+  for (const e of list) {
+    if (!e) continue;
+    if (e.wid === 'quick' || /^Just run/.test(e.name || '')) { const m = /^Just run · ([\d.]+) (min|km)/.exec(e.name || ''); if (m) return { e, quick: { dist: m[2] === 'km', v: +m[1] } }; continue; }
+    const w = (e.wid && all().find(x => x.id === e.wid)) || byName.get(e.name); if (w) return { e, w };
+  }
+  return null;
+}
+function renderResume() {
+  const box = $('resume'), ls = lastSession(); box.hidden = !ls; if (!ls) return;
+  const q = ls.quick, w = ls.w; let meta;
+  if (q) meta = 'Run · ' + (q.dist ? kmTxt(q.v) + ' km' : q.v + ' min');
+  else { const t = totals(w.items), dp = distParts(t.d); meta = TYPE_LBL[tagsOf(w).type] + ' · ' + (t.d > 0 ? dp[0] + ' ' + dp[1] : fmtHM(t.t)); }
+  box.replaceChildren(h('div', { class: 'tx' }, [h('span', { class: 'lbl', text: 'Pick up where you left off' }), h('b', { text: q ? 'Just run' : w.name }), h('span', { text: meta + ' · ' + dayWord(ls.e.ts) })]),
+    h('button', { class: 'btn primary', id: 'resumeGo', type: 'button', text: 'Start', onclick: () => {
+      if (q) { settings.qKind = q.dist ? 'dist' : 'time'; if (q.dist) settings.qKm = q.v; else settings.qMin = q.v; saveSettings(); pendW = quickW(); }
+      else { selId = w.id; S.set('sel', w.id); pendW = null; renderWorkouts(); }
+      requestStart(); } }));
 }
 function renderWorkouts() {
   $('today').textContent = new Date().toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' });
-  renderQuick();
+  renderResume();
   const w = cur(), ct = totals(w.items);
   $('heroName').textContent = w.name; $('heroSum').textContent = summary(w.items);
   const hs = $('heroStats'); hs.textContent = ''; hs.append(timeStat(ct.t, 'Total time')); if (ct.d > 0) hs.append(distStat(ct.d, 'Est. distance'));
   $('heroStrip').replaceChildren(strip(ct.f));
   const hg = $('heroGuided'); hg.textContent = ''; const gsteps = w.items.filter(it => it.type === 'step' && isGuided(it));
   gsteps.forEach(it => hg.append(planRO(it, 'Guided ' + (it.act === 'Warm-up' ? 'warm-up' : 'cool-down')))); hg.hidden = !gsteps.length;
-  const l = $('wlist'); l.textContent = '';
-  all().forEach(x => {
-    const t = totals(x.items), dp = distParts(t.d);
-    l.append(h('button', { class: 'wrow', type: 'button', 'aria-pressed': String(x.id === selId), onclick: () => openDetail(x.id) }, [
-      h('b', { text: x.name }),
-      h('div', { class: 'r' }, [fmtHM(t.t), h('span', { text: t.d > 0 ? 'Est. ' + dp[0] + ' ' + dp[1] : (t.moves && !t.travel ? t.moves + (t.moves === 1 ? ' move' : ' moves') : t.n + ' intervals') })]),
-      h('div', { class: 'sm', text: summary(x.items) }),
-      strip(t.f)]));
-  });
+  renderForYou(); if (sheetOpen.sBrowse) renderBrowse();
 }
 
+/* ---------- tags: what kind of workout is it, and who is it for ---------- */
+const TYPE_LBL = { run: 'Run intervals', strength: 'Strength', stretch: 'Stretch', yoga: 'Yoga', mix: 'Mix' };
+const tagMemo = new WeakMap();
+function tagsOf(w) {
+  const hit = tagMemo.get(w); if (hit && hit.k === JSON.stringify(w.items) + settings.runPace + settings.walkPace) return hit.v;
+  const sec = { run: 0, strength: 0, stretch: 0, yoga: 0 }; let travelSteps = 0, dist = false, knee = false;
+  flatten(w.items).forEach(s => {
+    if (s.g || isWC(s.act) || s.act === 'Rest') return;
+    const t = planSec(s);
+    if (s.mv) { const x = LIBX[s.mv], c = x ? x.category : 'strength';
+      if (c === 'knee') knee = true;
+      sec[c === 'yoga' ? 'yoga' : c === 'strength' || (c === 'knee' && x.subcategory !== 'stretch') ? 'strength' : 'stretch'] += t; }
+    else if (isTravelAct(s.act)) { sec.run += t; travelSteps++; if (s.kind === 'dist') dist = true; }
+  });
+  const tot = sec.run + sec.strength + sec.stretch + sec.yoga;
+  let type = 'mix';
+  if (tot > 0) { if (sec.run / tot >= 0.75) type = 'run'; else { const top = ['strength', 'stretch', 'yoga'].sort((a, b) => sec[b] - sec[a])[0]; if (sec[top] / tot >= 0.6) type = top; } }
+  const fors = new Set();
+  if (Array.isArray(w.for)) w.for.forEach(f => fors.add(f));
+  else {
+    if (travelSteps) fors.add('Runners');
+    if (type === 'yoga' || type === 'stretch' || /yoga/i.test(w.name)) fors.add('Relaxing');
+    if (type === 'stretch' || knee) fors.add('Recovery');
+  }
+  const v = { type, fors, dist, travel: travelSteps > 0 };
+  tagMemo.set(w, { k: JSON.stringify(w.items) + settings.runPace + settings.walkPace, v }); return v;
+}
+
+/* workout row, as used in the browse list */
+function wrow(x) {
+  const t = totals(x.items), dp = distParts(t.d);
+  return h('button', { class: 'wrow', type: 'button', 'data-id': x.id, 'aria-pressed': String(x.id === selId), onclick: () => pickW(x.id, true) }, [
+    h('b', { text: x.name }),
+    h('div', { class: 'r' }, [fmtHM(t.t), h('span', { text: t.d > 0 ? 'Est. ' + dp[0] + ' ' + dp[1] : (t.moves && !t.travel ? t.moves + (t.moves === 1 ? ' move' : ' moves') : t.n + ' intervals') })]),
+    h('div', { class: 'sm', text: summary(x.items) }),
+    strip(t.f)]);
+}
+/* select a workout into the hero; from Browse the sheet closes, from For you the hero scrolls into view */
+function pickW(id, fromBrowse) {
+  selId = id; S.set('sel', id); renderWorkouts(); warmGps(); idleWarm();
+  if (fromBrowse) closeTop();
+  const hero = document.querySelector('#s-workouts .hero'); if (hero) setTimeout(() => hero.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'nearest' }), fromBrowse ? 320 : 0);
+}
+function doneCounts() {
+  const byId = new Map(), byName = new Map(all().map(x => [x.name, x.id])); 
+  hist.forEach(e => { if (!e || e.wid === 'quick' || /^Just run/.test(e.name || '')) return;
+    const id = e.wid && all().some(x => x.id === e.wid) ? e.wid : byName.get(e.name); if (id) byId.set(id, (byId.get(id) || 0) + 1); });
+  return byId;
+}
+function forYouPicks() {
+  const cnt = doneCounts(), ws = all(), out = [];
+  [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).forEach(([id]) => { const w = ws.find(x => x.id === id); if (w) out.push(w); });
+  const slotOf = w => { const t = tagsOf(w); return t.type === 'run' ? (t.dist ? 'dist' : 'run') : t.type; };
+  const slots = ['run', 'dist', 'strength', 'stretch', 'yoga', 'mix'], have = new Set(out.map(slotOf));
+  const order = slots.filter(k => !have.has(k)).concat(slots.filter(k => have.has(k)));
+  order.forEach(k => { if (out.length >= 6) return; const w = ws.find(x => !out.includes(x) && slotOf(x) === k); if (w) out.push(w); });
+  return out;
+}
+function renderForYou() {
+  const box = $('foryou'), x0 = box.scrollLeft;
+  box.replaceChildren(...forYouPicks().map(x => h('button', { class: 'fcard', type: 'button', 'aria-pressed': String(x.id === selId), onclick: () => pickW(x.id, false) }, [
+    h('b', { text: x.name }), h('span', { class: 'ty', text: TYPE_LBL[tagsOf(x).type] }), h('span', { class: 'tm', text: fmtHM(totals(x.items).t) })])));
+  box.scrollLeft = x0;
+}
+const BTYPES = [['all', 'All'], ['run', 'Runs'], ['strength', 'Strength'], ['stretch', 'Stretch'], ['yoga', 'Yoga'], ['mix', 'Mix']], BFORS = [['any', 'Any'], ['Runners', 'Runners'], ['Relaxing', 'Relaxing'], ['Recovery', 'Recovery']];
+function renderBrowse() {
+  const chips = (box, list, key) => box.replaceChildren(...list.map(([v, l]) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(settings[key] === v), text: l, onclick: () => { settings[key] = v; saveSettings(); renderBrowse(); } })));
+  chips($('brType'), BTYPES, 'bType'); chips($('brFor'), BFORS, 'bFor');
+  const ok = x => { const t = tagsOf(x); return (settings.bType === 'all' || t.type === settings.bType) && (settings.bFor === 'any' || t.fors.has(settings.bFor)); };
+  const mine = user.filter(ok), ready = PRESETS.filter(ok), n = mine.length + ready.length, box = $('brList');
+  $('brCount').textContent = n ? n + (n === 1 ? ' workout' : ' workouts') : '';
+  box.replaceChildren();
+  if (!n) { box.append(h('div', { class: 'empty' }, [h('p', { text: 'No workouts match. Try another filter.' })])); return; }
+  const grp = (label, list) => { if (list.length) box.append(h('div', { class: 'bgrp' }, [h('h2', { class: 'lbl', text: label, style: 'margin-bottom:6px' })].concat(list.map(wrow)))); };
+  grp('My workouts', mine); grp('Ready-made', ready);
+}
+function openBrowse() { renderBrowse(); openSheet('sBrowse'); $('brList').parentNode.scrollTop = 0; }
+$('btnBrowse').addEventListener('click', openBrowse);
+$('brClose').addEventListener('click', () => closeTop());
+$('brNew').addEventListener('click', newWorkout);
+
 /* ---------- detail sheet ---------- */
-let sheetOpen = { sDetail: false, sMoves: false, sBuild: false, sChoice: false, sSession: false, sSetup: false, sSetupN: false };
+let sheetOpen = { sDetail: false, sMoves: false, sBuild: false, sChoice: false, sSession: false, sSetup: false, sSetupN: false, sBrowse: false, sQuick: false };
 function showSheet(id) { $(id).classList.add('on'); sheetOpen[id] = true; $('scrim').classList.add('on'); }
 function hideSheet(id) { $(id).classList.remove('on'); sheetOpen[id] = false; if (id === 'sSession') sessionClosed(); if (!Object.values(sheetOpen).some(Boolean)) $('scrim').classList.remove('on'); }
 function openSheet(id) { if (sheetOpen[id]) return; showSheet(id); pushLayer(id, () => hideSheet(id)); }
@@ -3136,7 +3296,7 @@ function startRun(opts) {
   $('rName').textContent = w.name; $('pName').textContent = w.name;
   const bars = $('rBars'); bars.textContent = ''; seq.forEach(() => bars.append(h('i', {}, [h('b')])));
   const sw = $('rStrip'); sw.querySelectorAll('.strip').forEach(x => x.remove()); sw.prepend(strip(seq, true));
-  hideSheet('sDetail'); hideSheet('sBuild'); hideSheet('sChoice');
+  hideSheet('sDetail'); hideSheet('sBuild'); hideSheet('sChoice'); hideSheet('sBrowse'); hideSheet('sQuick');
   $('run').className = 'a-' + AK[seq[0].act]; $('run').setAttribute('data-act', AK[seq[0].act]);
   $('rPause').hidden = true; $('rWipe').classList.remove('go'); $('gpsCard').hidden = true;
   $('runFin').hidden = true; $('runLive').hidden = true; $('runPre').hidden = false; $('pNum').className = ''; $('pNum').textContent = '3';
@@ -3318,7 +3478,7 @@ function finish(ended) {
   if (!ended) { if (!SCH.has('fin')) cueNow('tag:n:finish:0', w => SND.tag('finish', AC, CH.bus, w)); vib(HAP.finish); if (settings.voice !== 'off') setTimeout(() => speak('Workout complete.'), 900); }
   const dur = Math.round(r.el / 1000), keep = dur >= 5, id = Date.now().toString(36), dist = Math.round(r.gpsTot);
   const rec = keep ? buildTrack(r, id, dur) : null;
-  const e = { id, v: 2, ts: Date.now(), t0: r.t0, name: r.w.name, dur, dist, measured: dist > 0, completed: !ended, mov: rec ? rec.mov : dur, gain: null, gaps: r.gaps, trackId: rec ? id : null, th: rec ? thumbOf(rec) : null, travel: !!r.trav };
+  const e = { id, v: 2, ts: Date.now(), t0: r.t0, wid: r.w.id || null, name: r.w.name, dur, dist, measured: dist > 0, completed: !ended, mov: rec ? rec.mov : dur, gain: null, gaps: r.gaps, trackId: rec ? id : null, th: rec ? thumbOf(rec) : null, travel: !!r.trav };
   if (keep && enReady()) {
     const er = energy({ steps: r.log.map(x => ({ act: x.a, kind: 'time', val: x.ms / 1000, mv: x.mv, g: x.g, ov: x.ov })), gpsDist: dist, gpsMov: e.mov }, enOpts());
     if (er.kcal > 0) { e.kcal = er.kcal; e.lo = er.lo; e.hi = er.hi; e.en = { run: er.run, moves: er.moves, kg: settings.wtKg, gps: dist > 0 && e.mov > 0, corr: !!rmrMl(enOpts(), settings.wtKg) }; }
