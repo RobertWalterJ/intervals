@@ -275,8 +275,12 @@ def _spj_half(P,g,u,sg):
 @fast
 def split_jump(P,g,e):
     u=M10._t(e); return _spj_half(P,g,u,1) if u<=0.5 else _spj_half(P,g,1.0-u,-1)
+def _floor_pad(pts):
+    # one extra point under the chair: a wider floor margin (the bottom corners decoded 1 off when the chair legs sat 30 px from the edge)
+    z0=min(p.z for p in pts); cx=sum(p.x for p in pts)/len(pts); cy=sum(p.y for p in pts)/len(pts)
+    return pts+[type(pts[0])((cx,cy,z0-0.10))]
 NEW={
- 'seated_tibialis':dict(mus=('tib',),param=seated_tibialis,calib=cal_stib,char='kai_v6',cam=(None,None,64,6),prop=stib_chair,prop_frame=True),
+ 'seated_tibialis':dict(mus=('tib',),param=seated_tibialis,calib=cal_stib,char='kai_v6',cam=(None,None,64,6),prop=stib_chair,prop_frame=True,frame_pts=_floor_pad),
  'heel_squat':dict(mus=('quads',),param=heel_squat,calib=cal_hsq,char='ana',cam=(None,None,66,6),prop=hsq_board,prop_frame=True),
  'atg_split_squat':dict(mus=('quads.L','glutes.L'),param=atg_split_squat,char='kai_v6',cam=(None,None,66,6)),
  'nordic_curl':dict(mus=('hams',),param=nordic_curl,calib=cal_nord,char='kai_v6',cam=(None,None,90,6),prop=nord_bar,prop_frame=True),
