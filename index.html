@@ -940,7 +940,7 @@ button.pm[aria-expanded="true"]{background:var(--surface)}
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.8.3'; /* keep in step with VERSION in sw.js */
+const APP_VERSION = '1.8.4'; /* keep in step with VERSION in sw.js */
 /* Native Android shell (Capacitor). Every native path is gated on NATIVE, so the browser app is untouched. */
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 const nplug = n => { try { return Capacitor.registerPlugin(n); } catch (e) { return null; } };
@@ -1242,14 +1242,14 @@ const PRESETS = [
   { id: 'p5', name: 'Strength circuit', preset: true, items: [gst('Warm-up',120),
     circ(2, ['squat_bw', 'incline_pushup', 'reverse_lunge', 'dead_bug', 'sl_glute_bridge', 'plank', 'step_up', 'bird_dog', 'sl_calf_raise'], 40, 20)] },
   { id: 'p6', name: 'Runner’s mobility', preset: true, for: ['Runners', 'Recovery'], items: [ms('cat_cow', 60), ms('open_book', 85), ms('worlds_greatest', 85), ms('hip_9090', 60), ms('ankle_rocker', 85), ms('deep_squat_hold', 60),
-    ms('soleus_stretch', 85), ms('supine_hamstring_wall', 85), { type: 'step', act: 'Stretch', kind: 'time', val: 85, mv: 'hip_flexor', rest: 0 }] },
+    ms('soleus_stretch', 85), ms('supine_hamstring_wall', 85), ms('couch_stretch', 85, 0)] },
   { id: 'p7', name: 'Knee health', preset: true, for: ['Runners', 'Recovery'], items: [
     circ(2, ['seated_tibialis', 'tibialis_raise', 'ankle_rocker', 'patrick_step', 'atg_split_squat', 'backward_walk', 'heel_squat'], 40, 20), ms('couch_stretch', 65, 0)] },
   { id: 'p8', name: 'Yoga 10 min', preset: true, items: [ms('seated_breath', 90), ms('cat_cow', 60), ms('downward_dog', 45), ms('low_lunge', 95), ms('half_split', 95), ms('bridge_pose', 45), ms('savasana', 120, 0)] },
-  { id: 'p9', name: 'Yoga 20 min', preset: true, items: [ms('seated_breath', 90), ms('cat_cow', 60), rp(3, [ms('sun_salute_a', 60, 10)]),
-    ms('warrior_2', 85), ms('warrior_1', 85), ms('chair_pose', 30), ms('low_lunge', 85), ms('half_split', 85), ms('pigeon', 95), ms('bridge_pose', 40), ms('happy_baby', 40), ms('supine_twist', 65), ms('savasana', 120, 0)] },
-  { id: 'p10', name: 'Yoga 30 min', preset: true, items: [ms('seated_breath', 120), ms('cat_cow', 60), rp(5, [ms('sun_salute_a', 60, 10)]),
-    ms('warrior_2', 95), ms('warrior_1', 95), ms('chair_pose', 40), ms('low_lunge', 95), ms('half_split', 95), ms('malasana', 60), ms('downward_dog', 40), ms('cobra', 30), ms('pigeon', 125), ms('bridge_pose', 45), ms('happy_baby', 45), ms('supine_twist', 65), ms('legs_up_wall', 180), ms('savasana', 180, 0)] },
+  { id: 'p9', name: 'Yoga 20 min', preset: true, items: [ms('seated_breath', 90), ms('cat_cow', 60), rp(2, [ms('sun_salute_a', 75, 0)]),
+    ms('warrior_2', 85), ms('warrior_1', 85), ms('chair_pose', 30), ms('low_lunge', 85), ms('half_split', 85), ms('pigeon', 95), ms('butterfly', 55), ms('bridge_pose', 40), ms('happy_baby', 40), ms('supine_twist', 65), ms('savasana', 120, 0)] },
+  { id: 'p10', name: 'Yoga 30 min', preset: true, items: [ms('seated_breath', 120), ms('cat_cow', 60), rp(3, [ms('sun_salute_a', 75, 0)]),
+    ms('warrior_2', 95), ms('warrior_1', 95), ms('chair_pose', 40), ms('low_lunge', 95), ms('half_split', 95), ms('malasana', 60), ms('butterfly', 60), ms('downward_dog', 40), ms('cobra', 30), ms('pigeon', 125), ms('bridge_pose', 45), ms('happy_baby', 45), ms('supine_twist', 125), ms('legs_up_wall', 180), ms('savasana', 180, 0)] },
   { id: 'p11', name: 'Run and strength', preset: true, items: [gst('Warm-up',300), rp(4,[st('Jog','time',180), st('Walk','time',60)]), rp(3, [moveStep('split_squat', 40, 20), moveStep('plank', 40, 20), moveStep('sl_calf_raise', 40, 20)]), gst('Cool-down',300)] },
   { id: 'p12', name: 'Pre-run activation', preset: true, for: ['Runners'], items: [circ(2, ['glute_bridge_march', 'clamshell', 'bird_dog', 'sl_calf_raise'], 30, 15), ms('squat_bw', 30, 0)] }
 ];
@@ -1301,6 +1301,7 @@ const flatten = items => { const o = [];
         it.steps.forEach((s, j) => { if (s.mv) wi++; put(s, { i: r, n: it.count }, j, wi, nw); });
         if (it.gap > 0 && r < it.count) { const l = o[o.length - 1]; if (l && l.auto) o.pop(); o.push({ act: 'Rest', kind: 'time', val: it.gap, rep: { i: r, n: it.count }, rj: -1, g: false, auto: true }); } } } });
   const end = o[o.length - 1]; if (end && end.auto) o.pop();
+  for (let i = o.length - 2; i >= 0; i--) if (o[i].auto && o[i + 1].g) o.splice(i, 1);   /* no rest just before a guided cool-down */
   const mn = o.filter(e => e.mv).length; let mi = 0; o.forEach(e => { if (e.mv) { e.mi = ++mi; e.mn = mn; } });
   return o; };
 const planSec = s => s.kind === 'time' ? s.val : s.val / 1000 * pace(s.act);
@@ -3418,7 +3419,7 @@ function drawShape(key) {
 }
 function setNext(nx, label, text) { $('rNext').textContent = ''; $('rNext').append(h('span', { class: 'k', text: label || (nx ? 'Next' : '') }), h('span', { text: text || (nx ? stepTxt(nx) : 'Last step') })); }
 /* where a training move sits: its round and set in a circuit, or its place in the session */
-const libTxt = s => s.act + ' · ' + (s.rep ? 'Round ' + s.rep.i + ' of ' + s.rep.n + ' · Set ' + s.wi + ' of ' + s.wn : 'Move ' + s.mi + ' of ' + s.mn);
+const libTxt = s => s.act + ' · ' + (s.rep ? 'Round ' + s.rep.i + ' of ' + s.rep.n + (s.wn > 1 ? ' · Set ' + s.wi + ' of ' + s.wn : '') : 'Move ' + s.mi + ' of ' + s.mn);
 const dotsN = s => s.lib ? (s.rep ? s.wn : s.mn <= 24 ? s.mn : 0) : s.segGi[s.segs.length - 1] + 1;
 function setDemo(id) {
   const d = $('rDemo'); if (R.dm === id && !d.hidden) return; R.dm = id;
